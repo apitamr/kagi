@@ -1,0 +1,29 @@
+{
+  "query_block": {
+    "select_id": 1,
+    "cost": 0.00282078,
+    "filesort": {
+      "sort_key": "count(0) desc",
+      "temporary_table": {
+        "nested_loop": [
+          {
+            "table": {
+              "table_name": "u",
+              "access_type": "index",
+              "possible_keys": ["PRIMARY"],
+              "key": "u_city",
+              "key_length": "43",
+              "used_key_parts": ["city"],
+              "loops": 1,
+              "rows": 3,
+              "cost": 0.00282078,
+              "filtered": 66.66666412,
+              "attached_condition": "u.`id` > 1",
+              "using_index": true
+            }
+          }
+        ]
+      }
+    }
+  }
+}

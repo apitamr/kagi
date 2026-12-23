@@ -1,0 +1,275 @@
+{
+    "missing_autostats": {
+        "probe": {
+            "`o`": [
+                {"code": "AUTOSTATS_OUTDATED", "autostats_mode": "INCREMENTAL"}
+                ],
+            "`t`": [
+                {"code": "AUTOSTATS_OUTDATED", "autostats_mode": "INCREMENTAL"}
+                ]
+            }
+        },
+    "missing_histograms": {
+        "probe": {
+            "`o`": [
+                "`uid`"
+                ],
+            "`t`": [
+                "`id`",
+                "`n`"
+                ]
+            }
+        },
+    "plan_warnings": {
+},
+    "explain":[
+        {
+            "executor":"Project",
+            "out":[
+                {
+                    "alias":"",
+                    "projection":"SUBQ_VWW_1.id"
+                    },
+                {
+                    "alias":"",
+                    "projection":"SUBQ_VWW_1.`sum(o.total)`"
+                    }
+                ],
+            "est_rows":"1",
+            "est_rows_source":"JOIN",
+            "subselects":[],
+            "inputs":[
+                {
+                    "executor":"TopSort",
+                    "limit":"5",
+                    "order":[
+                        "SUBQ_VWW_1.id"
+                        ],
+                    "inputs":[
+                        {
+                            "executor":"TableScan",
+                            "table":"1tmp",
+                            "alias":"SUBQ_VWW_1",
+                            "storage":"list",
+                            "stream":"yes",
+                            "est_table_rows":"1",
+                            "est_filtered":"1",
+                            "est_filtered_source":"DEFAULT",
+                            "inputs":[
+                                {
+                                    "executor":"Project",
+                                    "out":[
+                                        {
+                                            "alias":"",
+                                            "projection":"remote_0.`sum(o.total)`"
+                                            },
+                                        {
+                                            "alias":"",
+                                            "projection":"remote_0.id"
+                                            }
+                                        ],
+                                    "est_rows":"1",
+                                    "est_rows_source":"JOIN",
+                                    "subselects":[],
+                                    "inputs":[
+                                        {
+                                            "executor":"Gather",
+                                            "partitions":"all",
+                                            "est_rows":"1",
+                                            "est_rows_source":"JOIN",
+                                            "query":"SELECT WITH(PARALLELISM_LEVEL=\"SUB_PARTITION\") STRAIGHT_JOIN SUM(`r0`.`total`) AS `sum(o.total)`, `t`.`id` AS `id` FROM (`probe_0`.`t` as `t`  STRAIGHT_JOIN @ `probe`.REMOTE(:: `probe`.`r0`(0) AS SELECT (1!:>int(11) NULL) AS `total`,(1!:>int(11) NULL) AS `uid`) as `r0` WITH (gen_min_max = TRUE, gen_csi_hash = (`uid`), takeover_conn_type = 1)) WHERE ((`r0`.`uid` = `t`.`id`) AND (`t`.`n` > 0)) GROUP BY `r0`.`uid` \/*!90623 OPTION(NO_QUERY_REWRITE=1, INTERPRETER_MODE=INTERPRET_FIRST)*\/",
+                                            "alias":"remote_0",
+                                            "parallelism_level":"sub_partition",
+                                            "inputs":[
+                                                {
+                                                    "executor":"Project",
+                                                    "out":[
+                                                        {
+                                                            "alias":"",
+                                                            "projection":"`sum(o.total)`"
+                                                            },
+                                                        {
+                                                            "alias":"",
+                                                            "projection":"t.id"
+                                                            }
+                                                        ],
+                                                    "est_rows":"1",
+                                                    "est_rows_source":"JOIN",
+                                                    "est_select_cost":"6",
+                                                    "subselects":[],
+                                                    "inputs":[
+                                                        {
+                                                            "executor":"HashGroupBy",
+                                                            "out":[
+                                                                {
+                                                                    "alias":"sum(o.total)",
+                                                                    "projection":"SUM(r0.total)"
+                                                                    }
+                                                                ],
+                                                            "groups":[
+                                                                "r0.uid"
+                                                                ],
+                                                            "encoded_group_by_unsupported":"at least one join does not meet requirements for push down to columnstore scan",
+                                                            "encoded_join_unsupported":"all columns used in aggregates must come from probe side columnstore scan",
+                                                            "subselects":[],
+                                                            "inputs":[
+                                                                {
+                                                                    "executor":"HashJoin",
+                                                                    "join_id":"2:0:2",
+                                                                    "est_rows_source":"HEURISTIC",
+                                                                    "local_join_id":"5:1:2",
+                                                                    "local_est_rows_source":"CARDINALITY",
+                                                                    "local_est_rows":"1",
+                                                                    "type":"inner",
+                                                                    "subselects":[],
+                                                                    "est_rows":"3",
+                                                                    "inputs":[
+                                                                        {
+                                                                            "executor":"HashTableProbe",
+                                                                            "condition":[
+                                                                                "t.id = r0.uid"
+                                                                                ],
+                                                                            "inputs":[
+                                                                                {
+                                                                                    "executor":"HashTableBuild",
+                                                                                    "alias":"r0",
+                                                                                    "inputs":[
+                                                                                        {
+                                                                                            "executor":"Repartition",
+                                                                                            "out":[
+                                                                                                {
+                                                                                                    "alias":"",
+                                                                                                    "projection":"o.total"
+                                                                                                    },
+                                                                                                {
+                                                                                                    "alias":"",
+                                                                                                    "projection":"o.uid"
+                                                                                                    }
+                                                                                                ],
+                                                                                            "est_rows_source":"AUTOSTATS",
+                                                                                            "alias":"r0",
+                                                                                            "shard_key":[
+                                                                                                "uid"
+                                                                                                ],
+                                                                                            "destination_database":"probe",
+                                                                                            "context_database":"probe",
+                                                                                            "parallelism_level":"segment",
+                                                                                            "est_rows":"3",
+                                                                                            "query":"CREATE RESULT TABLE `r0` PARTITION BY (`uid`) WITH (DEST_DB=`probe`, TAKEOVER_CONN_TYPE=1) AS SELECT WITH(NO_MERGE_THIS_SELECT=1, PARALLELISM_LEVEL=\"SEGMENT\") `o`.`total` AS `total`, `o`.`uid` AS `uid` FROM `probe_0`.`o` as `o`  \/*!90623 OPTION(NO_QUERY_REWRITE=1, INTERPRETER_MODE=INTERPRET_FIRST)*\/",
+                                                                                            "inputs":[
+                                                                                                {
+                                                                                                    "executor":"ColumnStoreScan",
+                                                                                                    "db":"probe",
+                                                                                                    "table":"o",
+                                                                                                    "alias":"o",
+                                                                                                    "index":"SORT KEY __UNORDERED ()",
+                                                                                                    "storage":"columnar",
+                                                                                                    "table_type":"sharded_columnstore",
+                                                                                                    "columnstore_in_memory_scan_type":"TableScan",
+                                                                                                    "columnstore_in_memory_scan_index":"SORT KEY __UNORDERED ()",
+                                                                                                    "est_table_rows":"3",
+                                                                                                    "est_filtered":"3",
+                                                                                                    "est_filtered_source":"DEFAULT",
+                                                                                                    "inputs":[]
+                                                                                                    }
+                                                                                                ]
+                                                                                            }
+                                                                                        ]
+                                                                                    }
+                                                                                ]
+                                                                            },
+                                                                        {
+                                                                            "executor":"ColumnStoreFilter",
+                                                                            "condition":[
+                                                                                "(<after per-thread scan begin> AND <before per-thread scan end> AND t.n > 0) AND t.id = r0.uid join index"
+                                                                                ],
+                                                                            "columnstore_filter_predicates":[
+                                                                                {
+                                                                                    "executor":"ColumnStoreFilterPredicate",
+                                                                                    "condition":[
+                                                                                        "        t.n > 0 AND <after per-thread scan begin> AND <before per-thread scan end>"
+                                                                                        ],
+                                                                                    "columnstore_filter_callback_ordinal":"2",
+                                                                                    "columnstore_filter_execution_type":"regular",
+                                                                                    "inputs":[]
+                                                                                    },
+                                                                                {
+                                                                                    "executor":"ColumnStoreFilterPredicate",
+                                                                                    "condition":[
+                                                                                        "                <after per-thread scan begin> AND <before per-thread scan end>"
+                                                                                        ],
+                                                                                    "columnstore_filter_callback_ordinal":"3",
+                                                                                    "columnstore_filter_execution_type":"regular",
+                                                                                    "inputs":[]
+                                                                                    },
+                                                                                {
+                                                                                    "executor":"ColumnStoreFilterPredicate",
+                                                                                    "condition":[
+                                                                                        "            AND t.n > 0"
+                                                                                        ],
+                                                                                    "columnstore_filter_callback_ordinal":"5",
+                                                                                    "columnstore_filter_execution_type":"regular",
+                                                                                    "inputs":[]
+                                                                                    },
+                                                                                {
+                                                                                    "executor":"ColumnStoreFilterPredicate",
+                                                                                    "condition":[
+                                                                                        "    AND t.id = r0.uid join index"
+                                                                                        ],
+                                                                                    "columnstore_filter_callback_ordinal":"8",
+                                                                                    "columnstore_filter_execution_type":"index",
+                                                                                    "inputs":[]
+                                                                                    }
+                                                                                ],
+                                                                            "subselects":[],
+                                                                            "inputs":[
+                                                                                {
+                                                                                    "executor":"ColumnStoreScan",
+                                                                                    "db":"probe",
+                                                                                    "table":"t",
+                                                                                    "alias":"t",
+                                                                                    "index":"SORT KEY __UNORDERED ()",
+                                                                                    "storage":"columnar",
+                                                                                    "table_type":"sharded_columnstore",
+                                                                                    "columnstore_in_memory_scan_type":"IndexRangeScan",
+                                                                                    "columnstore_in_memory_scan_index":"SORT KEY __UNORDERED ()",
+                                                                                    "columnstore_in_memory_scan_index_scan":[
+                                                                                        "<after per-thread scan begin> AND <before per-thread scan end>"
+                                                                                        ],
+                                                                                    "est_table_rows":"3",
+                                                                                    "est_filtered":"3",
+                                                                                    "est_filtered_source":"SAMPLING",
+                                                                                    "inputs":[]
+                                                                                    }
+                                                                                ]
+                                                                            }
+                                                                        ]
+                                                                    }
+                                                                ]
+                                                            }
+                                                        ]
+                                                    }
+                                                ]
+                                            }
+                                        ]
+                                    }
+                                ]
+                            }
+                        ]
+                    }
+                ]
+            }
+        ],
+    "version":"4",
+    "info":{
+        "memsql_version":"10.8.1",
+        "memsql_version_hash":"feb332facf1083ee4e3535dd31b1e2f62586b283",
+        "num_online_leaves":"1",
+        "num_online_aggs":"1",
+        "context_database":"probe"
+        },
+    "query_info":{
+        "query_text":"explain json select t.id, sum(o.total) from t join o on o.uid = t.id where t.n > 0 group by t.id order by t.id limit 5",
+        "text_explain":"WARNING [AUTOSTATS_OUTDATED]: Automatically computed cardinality statistics are not yet up-to-date on probe.`o` so older statistics have been used instead. See https:\/\/docs.memsql.com\/docs\/analyze#out-of-date-autostats for information and recommendations.\nWARNING [AUTOSTATS_OUTDATED]: Automatically computed cardinality statistics are not yet up-to-date on probe.`t` so older statistics have been used instead. See https:\/\/docs.memsql.com\/docs\/analyze#out-of-date-autostats for information and recommendations.\n\nWARNING: Histograms have not been collected on the following columns. Consider running the following commands to collect them now:\n    ANALYZE TABLE probe.`o` COLUMNS `uid` ENABLE;\n    ANALYZE TABLE probe.`t` COLUMNS `id`, `n` ENABLE;\n\nSee https:\/\/docs.memsql.com\/docs\/analyze for more information on statistics collection.\n\nProject [SUBQ_VWW_1.id, SUBQ_VWW_1.`sum(o.total)`] est_rows:1\nTopSort limit:5 [SUBQ_VWW_1.id]\nTableScan 1tmp AS SUBQ_VWW_1 storage:list stream:yes est_table_rows:1 est_filtered:1\nProject [remote_0.`sum(o.total)`, remote_0.id] est_rows:1\nGather partitions:all est_rows:1 alias:remote_0 parallelism_level:sub_partition\nProject [`sum(o.total)`, t.id] est_rows:1 est_select_cost:6\nHashGroupBy [SUM(r0.total) AS `sum(o.total)`] groups:[r0.uid]\nHashJoin est_rows:3\n|---HashTableProbe [t.id = r0.uid]\n|   HashTableBuild alias:r0\n|   Repartition [o.total, o.uid] AS r0 shard_key:[uid] parallelism_level:segment est_rows:3\n|   ColumnStoreScan probe.o, SORT KEY __UNORDERED () table_type:sharded_columnstore est_table_rows:3 est_filtered:3\nColumnStoreFilter [(<after per-thread scan begin> AND <before per-thread scan end> AND t.n > 0) AND t.id = r0.uid join index]\nColumnStoreScan probe.t, SORT KEY __UNORDERED () table_type:sharded_columnstore est_table_rows:3 est_filtered:3\n"
+        }
+    }

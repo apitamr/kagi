@@ -1,0 +1,37 @@
+{
+  "fill-specializations" : [
+    {
+      "value" : {
+        "linear-gradient" : [
+          "srgb:0.96863,0.48627,0.00000,1.00000",
+          "srgb:0.84314,0.01569,0.36078,1.00000"
+        ]
+      }
+    },
+    {
+      "appearance" : "dark",
+      "value" : {
+        "linear-gradient" : [
+          "srgb:0.36863,0.18431,0.06667,1.00000",
+          "srgb:0.15294,0.05882,0.10588,1.00000"
+        ]
+      }
+    }
+  ],
+  "groups" : [
+    {
+      "layers" : [
+        {
+          "image-name-specializations" : [
+            { "value" : "kagi-foreground.png" },
+            { "appearance" : "dark", "value" : "kagi-dark-foreground.png" }
+          ],
+          "name" : "kagi"
+        }
+      ]
+    }
+  ],
+  "supported-platforms" : {
+    "squares" : "shared"
+  }
+}

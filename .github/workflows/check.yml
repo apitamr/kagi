@@ -1,0 +1,84 @@
+# make check on every push and pull request that touches more than the docs
+# or the website; nightly on Windows too.
+# Needs no secrets, so forks' pull requests run it as well.
+name: Check
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: ["docs/**", "www/**", "**.md"]
+  pull_request:
+    paths-ignore: ["docs/**", "www/**", "**.md"]
+  schedule:
+    - cron: "0 3 * * *"
+  workflow_dispatch:
+    inputs:
+      windows:
+        description: Also on Windows
+        type: boolean
+      macos:
+        description: Also on macOS
+        type: boolean
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+  CARGO_INCREMENTAL: 0
+  # No debug info: a smaller cache and a faster link, enough for tests.
+  CARGO_PROFILE_DEV_DEBUG: 0
+  CARGO_PROFILE_TEST_DEBUG: 0
+
+jobs:
+  check:
+    name: make check (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: ${{ fromJSON(format('["ubuntu-24.04"{0}{1}]',
+          (github.event_name == 'schedule' || inputs.windows) && ',"windows-latest"' || '',
+          inputs.macos && ',"macos-latest"' || '')) }}
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+      # rust-toolchain.toml's `stable` is whatever the runner has; clippy's lints change between releases.
+      - run: rustup update stable --no-self-update
+      - if: runner.os == 'Linux'
+        run: sudo scripts/linux/deps.sh
+      - if: runner.os == 'Windows'
+        run: choco install make --no-progress
+      - uses: Swatinem/rust-cache@v2
+      - run: make check
+
+      # Passwords through the platform's real keyring: the Secret Service on
+      # Linux (GNOME Keyring, unlocked with an empty password), the
+      # Credential Manager on Windows.
+      - name: Keyring (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get install -y --no-install-recommends gnome-keyring dbus-x11
+          dbus-run-session -- sh -c 'echo | gnome-keyring-daemon --unlock --components=secrets >/dev/null && cargo test -p kagi keychain -- --ignored'
+      - name: Keyring (Windows)
+        if: runner.os == 'Windows'
+        run: cargo test -p kagi keychain -- --ignored
+
+      - name: Without DuckDB
+        if: runner.os == 'Linux'
+        run: cargo clippy -p kagi --no-default-features -- -D warnings
+
+  deny:
+    name: cargo deny
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: EmbarkStudios/cargo-deny-action@v2
+        with:
+          command: check licenses sources bans

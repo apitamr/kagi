@@ -1,0 +1,103 @@
+# Packaging and releasing
+
+For maintainers. `.github/workflows/release.yml` builds every package and publishes it as a release of this repository.
+
+## Cutting a release
+
+1. Set the version in the root `Cargo.toml`, and name the changelog's `Unreleased` section after it. That section becomes the release's notes.
+2. Run `make check`, commit and push.
+3. Run `make ci WINDOWS=1 MACOS=1 DRIVERS=1` for the checks a push doesn't run.
+4. Run `make release`. It tags `v<version>` and starts the workflow on the tag.
+5. Run `make www-deploy`, so the website's links name the new version.
+
+To try the packages without publishing, run the workflow by hand on any branch with publish off.
+
+The workflow reads two secrets. Without one, its part is skipped with a warning:
+
+| Secret | For |
+| --- | --- |
+| `REPO_GPG_KEY` | Signing the APT, pacman and Flatpak repositories |
+| `SNAPCRAFT_STORE_CREDENTIALS` | Uploading the snap to the Snap Store |
+
+`make downloads` shows how often each file was downloaded.
+
+## Packages
+
+| Package | Built by | Updates |
+| --- | --- | --- |
+| macOS `.dmg` (Apple silicon) | `make bundle`, `make notarize`, `make dmg` | Kagi says a new one is out |
+| Windows `.msi` | `make msi` | Kagi installs it |
+| Linux tarball, `.deb`, AppImage, Arch | `scripts/linux/package.sh` | APT and pacman repositories, or Kagi |
+| Flatpak | `scripts/linux/flatpak.sh` | The Flatpak repository, or Kagi |
+| Snap | `scripts/linux/snap.sh` | The Snap Store |
+
+Linux packages are built for x86-64 and ARM64, except Arch's, which is x86-64 only.
+
+**File names are a contract.** The updater finds its package by name (`Release::asset_for`), so change both together:
+
+- `kagi-<version>-<x86_64|aarch64>.AppImage`
+- `kagi_<version>_<amd64|arm64>.deb`
+- `kagi-<version>-x64.msi`
+- `kagi-bin-<version>-1-x86_64.pkg.tar.zst`
+- `kagi-<version>-<x86_64|aarch64>.flatpak`
+
+## Signing
+
+- **macOS:** `make dev-cert`, once per Mac, makes a certificate for local builds, so the keychain remembers "Always Allow". To ship, pass `SIGN_IDENTITY="Developer ID Application: …"` and `NOTARY_PROFILE=<notarytool profile>`.
+- **Linux repositories** are signed with one key, made once by `scripts/linux/repo_key.sh`. Its public half is `packaging/repo/kagi.asc`; the private half is the `REPO_GPG_KEY` secret. Without it, packages still build and the repositories aren't published.
+
+## Linux repositories
+
+GitHub Pages serves an APT, a pacman and a Flatpak repository, made again after each release by `scripts/linux/repos.sh` from the last three releases. The `.deb` and the Flatpak carry their repository's address, so both update with the system.
+
+- **Flatpak:** the app's id is `io.github.apitamr.kagi_releases.Kagi`, from when Kagi was published in kagi-releases. It stays, as another id would be another app to the copies already installed. It has no dump tools inside, so dumps say they are missing.
+- **Snap:** strict confinement. `password-manager-service` and `ssh-keys` are connected by hand until the Store connects them itself.
+
+## The updater
+
+`kagi_core::update` reads the latest release and decides what this copy can do; `platform/updater/` does it. An AppImage and the `.msi` are installed after their SHA-256 is checked. The `.deb` and the Arch package are installed through `pkexec`. A Flatpak goes through its portal. Any other copy is only told.
+
+## Generated files
+
+Never edit these by hand:
+
+| File | Made by |
+| --- | --- |
+| `packaging/THIRD-PARTY-LICENSES.txt` | `make licenses`, whenever dependencies change |
+| `brand/icon/*.svg` | `scripts/kagi_icon.py`, then `make icon` |
+| `brand/engines/*.svg` | `scripts/engine_tiles.py` |
+| `crates/kagi-ui/src/theme/terminal_themes.rs` | `crates/kagi-ui/scripts/terminal_themes.py` |
+| `crates/kagi/assets/basemap/world.wkt` | `scripts/basemap.py` |
+| `www/public/assets/` icons and logos | `make www` |
+
+## The website
+
+`www/` is the landing page: see [its README](../www/README.md). It says **Kagi DB**, as does its search metadata, because Kagi Search owns the bare name in search results. The app and its packages say Kagi.
+
+## Moving from kagi-releases
+
+Up to 0.14.0, Kagi was published in [apitamr/kagi-releases](https://github.com/apitamr/kagi-releases), and those copies look for updates there. The first version released here has to be published there too, once, so they can reach it. After that version, a copy looks here.
+
+Before the first release:
+
+1. Make this repository public. `make release` refuses until it is.
+2. In Settings › Pages, set the source to GitHub Actions.
+3. Set `REPO_GPG_KEY` to the **same** key as before, from the backup `repo_key.sh` made: GitHub doesn't show a secret again, and installed copies trust only this key. Set `SNAPCRAFT_STORE_CREDENTIALS` as well.
+4. Turn on Discussions and private vulnerability reporting, and add a `database` label: the issue forms use them.
+
+Then release, check it, and publish the same version in the old repository one last time:
+
+```sh
+make release
+gh workflow run build.yml --repo apitamr/kagi-releases -f tag=v<version> -f publish=true
+```
+
+| Installed from | What happens |
+| --- | --- |
+| AppImage, `.msi`, macOS | Kagi offers the version from the old repository, then looks here |
+| `.deb` | The new package replaces the APT source with this one |
+| Flatpak | The old repository redirects to this one (`repos.sh`) |
+| Snap | Nothing changes: the Snap Store serves it |
+| Arch | Kagi's Update button works; `pacman -Syu` needs `setup.sh` run again |
+
+Last, point the old README here and archive the old repository. **Never delete it**: an archived one still serves its release and its Pages to copies that haven't updated yet.

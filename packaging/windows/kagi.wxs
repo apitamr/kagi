@@ -1,0 +1,33 @@
+<!-- The Windows installer (WiX 5), built by scripts/windows/msi.sh:
+     kagi.exe in Program Files, a Start menu entry carrying the app id
+     the windows set (so the taskbar groups them under it), upgrades in
+     place. Version, Binary, Icon and Licenses (its folder) come from the script. Never change
+     the UpgradeCode, or installs stop upgrading in place. -->
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
+  <Package Name="Kagi" Manufacturer="Kagi" Version="$(var.Version)"
+           UpgradeCode="CAAF1FC2-F3A6-4E01-8858-9CC985ED8544">
+    <MajorUpgrade DowngradeErrorMessage="A newer Kagi is already installed." />
+    <MediaTemplate EmbedCab="yes" />
+    <Icon Id="kagi.ico" SourceFile="$(var.Icon)" />
+    <Property Id="ARPPRODUCTICON" Value="kagi.ico" />
+    <StandardDirectory Id="ProgramFiles64Folder">
+      <Directory Id="INSTALLFOLDER" Name="kagi">
+        <Component>
+          <File Source="$(var.Binary)" KeyPath="yes">
+            <Shortcut Name="Kagi" Directory="ProgramMenuFolder" Advertise="yes"
+                      Icon="kagi.ico" WorkingDirectory="INSTALLFOLDER">
+              <ShortcutProperty Key="System.AppUserModel.ID" Value="dev.kagi" />
+            </Shortcut>
+          </File>
+        </Component>
+        <!-- The licenses: Kagi's, and the third-party software's it includes. -->
+        <Component>
+          <File Source="$(var.Licenses)\LICENSE.txt" KeyPath="yes" />
+        </Component>
+        <Component>
+          <File Source="$(var.Licenses)\THIRD-PARTY-LICENSES.txt" KeyPath="yes" />
+        </Component>
+      </Directory>
+    </StandardDirectory>
+  </Package>
+</Wix>

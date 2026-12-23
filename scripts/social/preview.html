@@ -1,0 +1,32 @@
+<!doctype html>
+<!-- GitHub's social preview card for the repository, and the landing page's
+     link preview, 1280x640: rendered by scripts/social_preview.sh, which
+     fills in the paths, the name and the address. orbit.jpg is a frame of
+     the film's ending. -->
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  @font-face { font-family: Mono; font-weight: 500; src: url("@FONTS@/JetBrainsMono-Medium.ttf"); }
+  @font-face { font-family: Mono; font-weight: 700; src: url("@FONTS@/JetBrainsMono-Bold.ttf"); }
+  html, body { margin: 0; width: 1280px; height: 640px; overflow: hidden; }
+  body {
+    font-family: Mono, monospace;
+    text-align: center;
+    color: #f5f5f7;
+    background: #010101 url("@ORBIT@");
+  }
+  .text { position: absolute; left: 0; right: 0; top: 384px; }
+  h1 { font-size: 96px; line-height: 1.2; font-weight: 700; margin: 0; letter-spacing: -4px; }
+  .tagline { font-size: 27px; font-weight: 500; letter-spacing: -0.5px; color: #b4b4ba; margin: 8px 0 0; }
+  .site { font-size: 22px; font-weight: 500; color: #ffb070; margin: 12px 0 0; }
+</style>
+</head>
+<body>
+  <div class="text">
+    <h1>@NAME@</h1>
+    <p class="tagline">A fast, lightweight database client.</p>
+    <p class="site">Free and open source · @SITE@</p>
+  </div>
+</body>
+</html>

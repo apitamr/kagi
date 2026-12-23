@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+    <linearGradient id="tile" x1="0.15" y1="0" x2="0.85" y2="1"><stop offset="0" stop-color="#5E2F11"/><stop offset="1" stop-color="#270F1B"/></linearGradient>
+    <linearGradient id="fur" x1="0.2" y1="0" x2="0.8" y2="1"><stop offset="0" stop-color="#FFBD6F"/><stop offset="1" stop-color="#FFA765"/></linearGradient>
+    <linearGradient id="ear" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFC577"/><stop offset="1" stop-color="#FC954F"/></linearGradient>
+    <linearGradient id="inner" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFF4E6"/><stop offset="1" stop-color="#FBD7B5"/></linearGradient>
+    <linearGradient id="white" x1="-60" y1="-160" x2="60" y2="313" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#FFFFFF"/><stop offset="0.5" stop-color="#FFFFFF"/><stop offset="1" stop-color="#FAE9DD"/></linearGradient>
+    <linearGradient id="rim" x1="0.2" y1="0" x2="0.7" y2="1"><stop offset="0" stop-color="#FFFFFF" stop-opacity="0.75"/><stop offset="0.5" stop-color="#FFFFFF" stop-opacity="0.12"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/></linearGradient>
+    <radialGradient id="shadow"><stop offset="0" stop-color="#65001C" stop-opacity="0.55"/><stop offset="0.55" stop-color="#65001C" stop-opacity="0.28"/><stop offset="1" stop-color="#65001C" stop-opacity="0"/></radialGradient>
+    <clipPath id="edge"><rect x="64" y="64" width="896" height="896" rx="200"/></clipPath>
+  </defs>
+  <rect x="64" y="64" width="896" height="896" rx="200" fill="url(#tile)"/>
+  <g clip-path="url(#edge)">
+  <g transform="translate(511.8 521.8) scale(1.17) rotate(11.25)">
+    <path d="M24.85,-67.65A384.67,384.67 0 0 1 200.90,-317.61A34.00,34.00 0 0 1 251.68,-296.58A384.67,384.67 0 0 1 199.42,4.66A96.17,96.17 0 0 1 24.85,-67.65Z" fill="url(#ear)"/>
+    <path d="M-200.90,-317.61A384.67,384.67 0 0 1 -24.85,-67.65A96.17,96.17 0 0 1 -199.42,4.66A384.67,384.67 0 0 1 -251.68,-296.58A34.00,34.00 0 0 1 -200.90,-317.61Z" fill="url(#ear)"/>
+    <path d="M63.19,-90.23A384.67,384.67 0 0 1 202.00,-286.55A17.00,17.00 0 0 1 228.93,-275.40A384.67,384.67 0 0 1 188.27,-38.42A68.00,68.00 0 0 1 63.19,-90.23Z" fill="url(#inner)"/>
+    <path d="M-202.00,-286.55A384.67,384.67 0 0 1 -63.19,-90.23A68.00,68.00 0 0 1 -188.27,-38.42A384.67,384.67 0 0 1 -228.93,-275.40A17.00,17.00 0 0 1 -202.00,-286.55Z" fill="url(#inner)"/>
+    <path d="M99.07,-164.85A384.67,384.67 0 0 1 277.82,87.92A120.21,120.21 0 0 1 247.55,194.38A384.67,384.67 0 0 1 32.47,309.78A192.33,192.33 0 0 1 -32.47,309.78A384.67,384.67 0 0 1 -247.55,194.38A120.21,120.21 0 0 1 -277.82,87.92A384.67,384.67 0 0 1 -99.07,-164.85A192.33,192.33 0 0 1 99.07,-164.85Z" fill="url(#fur)"/>
+    <path d="M-31.15,-91.59A34.00,34.00 0 0 1 31.15,-91.59L124.60,122.03A136.00,136.00 0 1 1 -124.60,122.03Z" fill="url(#white)"/>
+    <circle cy="-102.00" r="76.16" fill="url(#white)"/>
+    <ellipse cx="-153.00" cy="48.08" rx="45.90" ry="54.58" fill="#39131B"/>
+    <ellipse cx="153.00" cy="48.08" rx="45.90" ry="54.58" fill="#39131B"/>
+    <path d="M-58.29,59.30A136.00,136.00 0 0 1 58.29,59.30A40.80,40.80 0 0 1 72.27,122.13A136.00,136.00 0 0 1 13.99,163.34A40.80,40.80 0 0 1 -13.99,163.34A136.00,136.00 0 0 1 -72.27,122.13A40.80,40.80 0 0 1 -58.29,59.30Z" fill="#39131B"/>
+  </g>
+  </g>
+</svg>

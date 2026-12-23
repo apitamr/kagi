@@ -1,0 +1,2 @@
+# Product names clippy would otherwise want in backticks; ".." keeps the defaults.
+doc-valid-idents = ["DuckDB", "TiDB", "PlanetScale", "SingleStore", "TablePlus", "DBeaver", "ClickHouse", "AppImage", "PostGIS", "GeoJSON", "GeoPackage", "QoS", "HiveMQ", "VerneMQ", "MessagePack", "RabbitMQ", ".."]

@@ -1,0 +1,6 @@
+# https://www.robotstxt.org/robotstxt.html
+User-agent: *
+Disallow:
+
+# Under SITE_URL (src/lib/site.ts); written by the build.
+Sitemap: https://kagidb.com/sitemap.xml

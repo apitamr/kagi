@@ -1,0 +1,83 @@
+[package]
+name = "kagi-drivers"
+description = "Database engine drivers for kagi, one cargo feature per engine."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[features]
+default = ["postgres", "mysql", "sqlite", "duckdb", "redis", "mongo", "clickhouse", "sqlserver", "s3", "turso", "trino", "mqtt", "nats", "rabbitmq", "kafka", "elastic"]
+postgres = ["dep:postgres", "dep:postgres-protocol", "dep:postgres-native-tls", "dep:native-tls", "dep:chrono"]
+mysql = ["dep:mysql", "dep:rustls"]
+sqlite = ["dep:rusqlite"]
+duckdb = ["dep:duckdb"]
+# rustls with ring: the provider every TLS client here is built on (see
+# `rustls_ready`).
+redis = ["dep:redis", "dep:rustls", "dep:serde_json"]
+mongo = ["dep:rustls", "dep:mongodb", "dep:bson", "dep:serde_json", "dep:tempfile"]
+clickhouse = ["dep:ureq", "dep:serde_json", "dep:rustls"]
+s3 = ["dep:ureq", "dep:rustls", "dep:rusty-s3", "dep:url", "dep:jiff"]
+turso = ["dep:ureq", "dep:serde_json", "dep:rustls", "dep:base64"]
+trino = ["dep:ureq", "dep:serde_json", "dep:rustls", "dep:base64"]
+elastic = ["dep:ureq", "dep:serde", "dep:serde_json", "dep:indexmap", "dep:rustls", "dep:webpki-roots", "dep:base64", "dep:ring", "dep:jiff"]
+# Its own client of MQTT's protocol, blocking like the others; TLS through
+# rustls on ring.
+mqtt = ["dep:rustls", "dep:webpki-roots", "dep:jiff", "dep:serde_json", "dep:ring", "dep:base64", "dep:stringprep"]
+# Its own client of NATS's text protocol, blocking like the others; TLS
+# through rustls on ring, `JetStream` through its JSON API.
+nats = ["dep:rustls", "dep:webpki-roots", "dep:jiff", "dep:serde", "dep:serde_json", "dep:base64", "dep:ring", "dep:data-encoding"]
+# RabbitMQ's management HTTP API through ureq; rustls of its own for verify-ca's chain alone.
+rabbitmq = ["dep:ureq", "dep:serde_json", "dep:rustls", "dep:webpki-roots", "dep:base64"]
+# Its own client of Kafka's protocol, blocking like the others, messages written and read by
+# kafka-protocol; TLS through rustls on ring.
+kafka = ["dep:kafka-protocol", "dep:bytes", "dep:lz4_flex", "dep:ruzstd", "dep:anyhow", "dep:rustls", "dep:webpki-roots", "dep:jiff", "dep:base64", "dep:ring", "dep:stringprep", "dep:serde_json", "dep:ureq", "dep:apache-avro", "dep:protox", "dep:prost-reflect"]
+sqlserver = ["dep:rustls", "dep:tiberius", "dep:tokio", "dep:tokio-util", "dep:chrono", "dep:futures"]
+
+[dependencies]
+kagi-core.workspace = true
+# The home folder a `~/` path starts at, on every platform.
+dirs.workspace = true
+rusqlite = { workspace = true, optional = true }
+duckdb = { workspace = true, optional = true }
+postgres = { workspace = true, optional = true }
+postgres-protocol = { workspace = true, optional = true }
+postgres-native-tls = { workspace = true, optional = true }
+mysql = { workspace = true, optional = true }
+redis = { workspace = true, optional = true }
+rustls = { workspace = true, optional = true }
+webpki-roots = { workspace = true, optional = true }
+ring = { workspace = true, optional = true }
+stringprep = { workspace = true, optional = true }
+native-tls = { workspace = true, optional = true }
+chrono = { workspace = true, optional = true }
+mongodb = { workspace = true, optional = true }
+bson = { workspace = true, optional = true }
+serde = { workspace = true, optional = true }
+serde_json = { workspace = true, optional = true }
+indexmap = { workspace = true, optional = true }
+tempfile = { workspace = true, optional = true }
+ureq = { workspace = true, optional = true }
+tiberius = { workspace = true, optional = true }
+tokio = { workspace = true, optional = true }
+tokio-util = { workspace = true, optional = true }
+futures = { workspace = true, optional = true }
+rusty-s3 = { workspace = true, optional = true }
+url = { workspace = true, optional = true }
+jiff = { workspace = true, optional = true }
+base64 = { workspace = true, optional = true }
+data-encoding = { workspace = true, optional = true }
+kafka-protocol = { workspace = true, optional = true }
+bytes = { workspace = true, optional = true }
+lz4_flex = { workspace = true, optional = true }
+ruzstd = { workspace = true, optional = true }
+anyhow = { workspace = true, optional = true }
+apache-avro = { workspace = true, optional = true }
+protox = { workspace = true, optional = true }
+prost-reflect = { workspace = true, optional = true }
+
+[dev-dependencies]
+tempfile.workspace = true
+
+[lints]
+workspace = true

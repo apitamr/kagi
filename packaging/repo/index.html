@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kagi packages</title>
+<style>
+  :root { --bg: #ffffff; --fg: #1f2328; --muted: #59636e; --code: #f6f8fa; --border: #d1d9e0; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #0d1117; --fg: #e6edf3; --muted: #9198a1; --code: #161b22; --border: #30363d; }
+  }
+  body { margin: 0; background: var(--bg); color: var(--fg);
+         font: 15px/1.6 ui-monospace, "JetBrains Mono", SFMono-Regular, Menlo, monospace; }
+  main { max-width: 760px; margin: 0 auto; padding: 40px 16px; }
+  h1 { font-size: 22px; margin: 0 0 4px; }
+  h2 { font-size: 16px; margin: 32px 0 8px; }
+  p { color: var(--muted); margin: 8px 0; }
+  pre { background: var(--code); border: 1px solid var(--border); border-radius: 6px;
+        padding: 12px; overflow-x: auto; margin: 8px 0; }
+  a { color: inherit; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Kagi packages</h1>
+  <p>Repositories for <a href="https://github.com/apitamr/kagi">Kagi</a>, a fast,
+     lightweight database client, signed with <a href="kagi.asc">its key</a>. Installed from one of
+     them, Kagi updates with the rest of the system, or from its own Update button.</p>
+
+  <h2>Ubuntu, Debian, Mint, Pop!_OS</h2>
+  <p>Download the <code>.deb</code> from the
+     <a href="https://github.com/apitamr/kagi/releases/latest">latest release</a> and
+     open it, or:</p>
+  <pre>sudo apt install ./kagi_*_amd64.deb</pre>
+  <p>It adds this APT repository, so Software Updater brings the next version.</p>
+
+  <h2>Arch, Omarchy</h2>
+  <pre>curl -fsSL https://apitamr.github.io/kagi/arch/setup.sh | sh</pre>
+  <p>It adds the <code>[kagi]</code> repository to pacman; <code>pacman -Syu</code> updates it.</p>
+
+  <h2>Flatpak (any distribution)</h2>
+  <pre>flatpak install --user https://apitamr.github.io/kagi/kagi.flatpakref</pre>
+  <p><code>flatpak update</code> and your software centre update it.</p>
+</main>
+</body>
+</html>

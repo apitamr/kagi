@@ -1,0 +1,73 @@
+[package]
+name = "kagi-ui"
+description = "Kagi's GPUI component library: data grids, a code editor, charts, diagrams and the controls around them."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lib]
+name = "ui"
+
+[dependencies]
+gpui.workspace = true
+rust-embed.workspace = true
+anyhow.workspace = true
+base64.workspace = true
+smallvec.workspace = true
+unicode-segmentation.workspace = true
+jiff.workspace = true
+tree-sitter.workspace = true
+streaming-iterator.workspace = true
+regex.workspace = true
+resvg.workspace = true
+pdf-writer.workspace = true
+flate2.workspace = true
+ttf-parser.workspace = true
+image.workspace = true
+tree-sitter-bash = { workspace = true, optional = true }
+tree-sitter-c = { workspace = true, optional = true }
+tree-sitter-css = { workspace = true, optional = true }
+tree-sitter-go = { workspace = true, optional = true }
+tree-sitter-html = { workspace = true, optional = true }
+tree-sitter-javascript = { workspace = true, optional = true }
+tree-sitter-json = { workspace = true, optional = true }
+tree-sitter-python = { workspace = true, optional = true }
+tree-sitter-rust = { workspace = true, optional = true }
+tree-sitter-sequel = { workspace = true, optional = true }
+tree-sitter-toml-ng = { workspace = true, optional = true }
+tree-sitter-typescript = { workspace = true, optional = true }
+tree-sitter-yaml = { workspace = true, optional = true }
+
+# Grammars for the `Editor`, one feature per language. Without a language's
+# feature its text shows unhighlighted. Redis needs no feature (it has a
+# small built-in tokenizer).
+[features]
+lang-all = [
+    "lang-bash", "lang-c", "lang-css", "lang-go", "lang-html", "lang-javascript",
+    "lang-json", "lang-mongo", "lang-python", "lang-rust", "lang-sql", "lang-toml",
+    "lang-typescript", "lang-yaml",
+]
+lang-bash = ["dep:tree-sitter-bash"]
+lang-c = ["dep:tree-sitter-c"]
+lang-css = ["dep:tree-sitter-css"]
+lang-go = ["dep:tree-sitter-go"]
+lang-html = ["dep:tree-sitter-html"]
+lang-javascript = ["dep:tree-sitter-javascript"]
+lang-json = ["dep:tree-sitter-json"]
+# MongoDB shell scripts: the JavaScript grammar plus `db` and `$operators`.
+lang-mongo = ["lang-javascript"]
+lang-python = ["dep:tree-sitter-python"]
+lang-rust = ["dep:tree-sitter-rust"]
+# SQL with PostgreSQL syntax (tree-sitter-sequel).
+lang-sql = ["dep:tree-sitter-sequel"]
+lang-toml = ["dep:tree-sitter-toml-ng"]
+# TypeScript and TSX (its highlight query builds on JavaScript's).
+lang-typescript = ["dep:tree-sitter-typescript", "dep:tree-sitter-javascript"]
+lang-yaml = ["dep:tree-sitter-yaml"]
+
+[dev-dependencies]
+gpui = { workspace = true, features = ["test-support"] }
+
+[lints]
+workspace = true

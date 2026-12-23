@@ -1,0 +1,232 @@
+# The sandbox's connections (make sandbox), in Kagi's own format so each
+# keeps its name, group and database type: import
+# target/sandbox/connections.toml from the sidebar's +.
+# Elasticsearch's password is sandbox; SQL Server's and RabbitMQ's passwords
+# and MinIO's secret key are Kagi_sandbox_2026: Edit the connection and enter it once
+# (Password; Secret key for MinIO), the keychain keeps it. @SANDBOX@ is target/sandbox, filled
+# in by files.sh.
+version = 1
+groups = ["Sandbox"]
+
+[[connections]]
+id = "sandbox-postgres"
+name = "PostgreSQL 17"
+engine = "postgres"
+host = "127.0.0.1"
+port = 55432
+database = "shop"
+username = "postgres"
+group = "Sandbox"
+
+[[connections]]
+id = "sandbox-postgis"
+name = "PostGIS 3.5"
+engine = "postgres"
+host = "127.0.0.1"
+port = 55433
+database = "transit"
+username = "postgres"
+group = "Sandbox"
+
+[[connections]]
+id = "sandbox-mysql"
+name = "MySQL 8"
+engine = "mysql"
+host = "127.0.0.1"
+port = 53306
+database = "shop"
+username = "root"
+group = "Sandbox"
+
+[[connections]]
+id = "sandbox-mariadb"
+name = "MariaDB 11"
+engine = "mariadb"
+host = "127.0.0.1"
+port = 53307
+database = "shop"
+username = "root"
+group = "Sandbox"
+
+[[connections]]
+id = "sandbox-sqlserver"
+name = "SQL Server 2022"
+engine = "sqlserver"
+host = "127.0.0.1"
+port = 51433
+database = "shop"
+username = "sa"
+group = "Sandbox"
+
+[[connections]]
+id = "sandbox-cockroach"
+name = "CockroachDB 25.2"
+engine = "postgres"
+host = "127.0.0.1"
+port = 56257
+database = "shop"
+username = "root"
+group = "Sandbox"
+database_type = "CockroachDB"
+
+[[connections]]
+id = "sandbox-cratedb"
+name = "CrateDB 5.10"
+engine = "postgres"
+host = "127.0.0.1"
+port = 55440
+database = "doc"
+username = "crate"
+group = "Sandbox"
+database_type = "CrateDB"
+
+[[connections]]
+id = "sandbox-doris"
+name = "Apache Doris 3.0"
+engine = "mysql"
+host = "127.0.0.1"
+port = 59030
+database = "shop"
+username = "root"
+group = "Sandbox"
+database_type = "Apache Doris"
+
+[[connections]]
+id = "sandbox-clickhouse"
+name = "ClickHouse 25.8"
+engine = "clickhouse"
+host = "127.0.0.1"
+port = 58123
+database = "shop"
+group = "Sandbox"
+
+[[connections]]
+id = "sandbox-turso"
+name = "libSQL 0.24"
+engine = "turso"
+host = "127.0.0.1"
+port = 58080
+group = "Sandbox"
+
+[connections.tls]
+mode = "disable"
+
+[[connections]]
+id = "sandbox-mongo"
+name = "MongoDB 7"
+engine = "mongo"
+host = "127.0.0.1"
+port = 57017
+database = "shop"
+group = "Sandbox"
+
+[[connections]]
+id = "sandbox-redis"
+name = "Redis 7"
+engine = "redis"
+host = "127.0.0.1"
+port = 56379
+group = "Sandbox"
+
+[[connections]]
+id = "sandbox-mqtt"
+name = "Mosquitto"
+engine = "mqtt"
+host = "127.0.0.1"
+port = 51883
+database = "factory/#"
+group = "Sandbox"
+
+[[connections]]
+id = "sandbox-emqx"
+name = "EMQX (SCRAM)"
+engine = "mqtt"
+host = "127.0.0.1"
+port = 51885
+username = "kagi"
+database = "factory/#"
+group = "Sandbox"
+
+[connections.mqtt]
+auth = "scram-sha256"
+
+[[connections]]
+id = "sandbox-nats"
+name = "NATS"
+engine = "nats"
+host = "127.0.0.1"
+port = 54222
+group = "Sandbox"
+
+[[connections]]
+id = "sandbox-rabbitmq"
+name = "RabbitMQ"
+engine = "rabbitmq"
+host = "127.0.0.1"
+port = 55672
+username = "kagi"
+group = "Sandbox"
+
+[[connections]]
+id = "sandbox-redpanda"
+name = "Redpanda"
+engine = "kafka"
+database_type = "Redpanda"
+host = "127.0.0.1"
+port = 59092
+group = "Sandbox"
+
+[[connections]]
+id = "sandbox-minio"
+name = "MinIO"
+engine = "s3"
+host = "http://127.0.0.1:59000"
+username = "kagi"
+group = "Sandbox"
+database_type = "MinIO"
+
+[connections.object_store]
+region = "us-east-1"
+path_style = true
+
+[[connections]]
+id = "sandbox-sqlite"
+name = "SQLite"
+engine = "sqlite"
+host = "@SANDBOX@/shop.sqlite"
+group = "Sandbox"
+
+[[connections]]
+id = "sandbox-duckdb"
+name = "DuckDB 1.5"
+engine = "duckdb"
+host = "@SANDBOX@/shop.duckdb"
+group = "Sandbox"
+
+[[connections]]
+id = "sandbox-trino"
+name = "Trino 476"
+engine = "trino"
+host = "127.0.0.1"
+port = 58088
+database = "memory"
+username = "trino"
+group = "Sandbox"
+
+[[connections]]
+id = "sandbox-elasticsearch"
+name = "Elasticsearch 8"
+engine = "elastic"
+host = "127.0.0.1"
+port = 59200
+username = "elastic"
+group = "Sandbox"
+
+[[connections]]
+id = "sandbox-opensearch"
+name = "OpenSearch 2"
+engine = "elastic"
+database_type = "OpenSearch"
+host = "127.0.0.1"
+port = 59201
+group = "Sandbox"

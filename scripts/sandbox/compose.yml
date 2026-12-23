@@ -1,0 +1,526 @@
+# Throwaway servers for every engine Kagi drives, each with the sample
+# shop in seed/. `make sandbox` starts them and writes the file databases;
+# import target/sandbox/connections.toml (the sidebar's +) to reach them all.
+name: kagi-sandbox
+
+services:
+  postgres:
+    image: postgres:17
+    environment:
+      POSTGRES_HOST_AUTH_METHOD: trust
+      POSTGRES_DB: shop
+    ports: ["127.0.0.1:55432:5432"]
+    volumes: ["./seed/shop.sql:/docker-entrypoint-initdb.d/shop.sql:ro"]
+
+  # PostGIS: a small bus network's stops, routes and zones (seed/transit.sql).
+  # Its image is x86-64 only, so Apple silicon runs it emulated.
+  postgis:
+    image: postgis/postgis:17-3.5
+    platform: linux/amd64
+    environment:
+      POSTGRES_HOST_AUTH_METHOD: trust
+      POSTGRES_DB: transit
+    ports: ["127.0.0.1:55433:5432"]
+    volumes: ["./seed/transit.sql:/docker-entrypoint-initdb.d/transit.sql:ro"]
+    # Ready once the seed is in (over TCP: the first start's server has none).
+    healthcheck:
+      test: ["CMD", "psql", "-h", "127.0.0.1", "-U", "postgres", "-d", "transit", "-c", "SELECT 1 FROM stops LIMIT 1"]
+      interval: 3s
+      retries: 60
+
+  mysql:
+    image: mysql:8
+    environment:
+      MYSQL_ALLOW_EMPTY_PASSWORD: "yes"
+      MYSQL_DATABASE: shop
+    ports: ["127.0.0.1:53306:3306"]
+    volumes: ["./seed/shop.sql:/docker-entrypoint-initdb.d/shop.sql:ro"]
+
+  mariadb:
+    image: mariadb:11
+    environment:
+      MARIADB_ALLOW_EMPTY_ROOT_PASSWORD: "yes"
+      MARIADB_DATABASE: shop
+    ports: ["127.0.0.1:53307:3306"]
+    volumes: ["./seed/shop.sql:/docker-entrypoint-initdb.d/shop.sql:ro"]
+
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    platform: linux/amd64
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_SA_PASSWORD: Kagi_sandbox_2026
+    ports: ["127.0.0.1:51433:1433"]
+
+  # SQL Server has no init folder: this waits for it, then loads the shop
+  # with Unicode text (NVARCHAR, N'' literals).
+  sqlserver-seed:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    platform: linux/amd64
+    depends_on: [sqlserver]
+    restart: on-failure
+    volumes: ["./seed/shop.sql:/seed/shop.sql:ro"]
+    entrypoint:
+      - bash
+      - -c
+      - |
+        sql() { /opt/mssql-tools18/bin/sqlcmd -S sqlserver -U sa -P Kagi_sandbox_2026 -C -b "$$@"; }
+        until sql -Q "SELECT 1" >/dev/null 2>&1; do sleep 2; done
+        sql -Q "IF DB_ID('shop') IS NULL CREATE DATABASE shop" &&
+        if [ "$$(sql -d shop -h -1 -Q "SET NOCOUNT ON; SELECT COUNT(*) FROM sys.tables" | tr -d ' ')" = 0 ]; then
+          sed -e 's/VARCHAR/NVARCHAR/' -e "s/\([(,] *\)'/\1N'/g" /seed/shop.sql > /tmp/shop.sql &&
+          sql -d shop -i /tmp/shop.sql
+        fi
+
+  cockroach:
+    image: cockroachdb/cockroach:v25.2.4
+    command: start-single-node --insecure
+    ports: ["127.0.0.1:56257:26257"]
+
+  # CockroachDB has no init folder either: this loads the shop once.
+  cockroach-seed:
+    image: cockroachdb/cockroach:v25.2.4
+    depends_on: [cockroach]
+    restart: on-failure
+    volumes: ["./seed/shop.sql:/seed/shop.sql:ro"]
+    entrypoint:
+      - bash
+      - -c
+      - |
+        sql() { cockroach sql --insecure --host=cockroach "$$@"; }
+        until sql -e "SELECT 1" >/dev/null 2>&1; do sleep 1; done
+        sql -e "CREATE DATABASE IF NOT EXISTS shop" &&
+        if ! sql -d shop -e "SELECT 1 FROM customers LIMIT 1" >/dev/null 2>&1; then
+          sql -d shop -f /seed/shop.sql
+        fi
+
+  cratedb:
+    image: crate:5.10
+    command: -Cdiscovery.type=single-node
+    ports: ["127.0.0.1:55440:5432"]
+    healthcheck:
+      test: ["CMD", "crash", "-c", "SELECT 1"]
+      interval: 2s
+      retries: 30
+
+  # CrateDB has no init folder: this loads the sensors once.
+  cratedb-seed:
+    image: crate:5.10
+    depends_on:
+      cratedb: {condition: service_healthy}
+    restart: on-failure
+    volumes: ["./seed/cratedb.sql:/seed/cratedb.sql:ro"]
+    entrypoint:
+      - bash
+      - -c
+      - |
+        # crash says nothing in its exit code about rows: count them.
+        readings=$$(crash --hosts cratedb:4200 --format=csv -c "SELECT count(*) FROM iot.readings" 2>/dev/null | tr -d '\r' | sed -n 2p)
+        if [ "$${readings:-0}" = 0 ]; then
+          crash --hosts cratedb:4200 < /seed/cratedb.sql
+        fi
+
+  # Apache Doris: a frontend (MySQL's protocol, port 9030) and a backend
+  # that holds the data, finding each other by fixed addresses.
+  doris-fe:
+    image: apache/doris:fe-3.0.5
+    environment:
+      FE_SERVERS: fe1:172.30.80.2:9010
+      FE_ID: "1"
+    ports: ["127.0.0.1:59030:9030"]
+    networks: {doris: {ipv4_address: 172.30.80.2}}
+    healthcheck:
+      test: ["CMD", "mysql", "-h127.0.0.1", "-P9030", "-uroot", "-e", "SELECT 1"]
+      interval: 3s
+      retries: 40
+
+  doris-be:
+    image: apache/doris:be-3.0.5
+    environment:
+      FE_SERVERS: fe1:172.30.80.2:9010
+      BE_ADDR: 172.30.80.3:9050
+    depends_on: [doris-fe]
+    networks: {doris: {ipv4_address: 172.30.80.3}}
+
+  # Doris has no init folder: this loads the shop once its backend is up.
+  doris-seed:
+    image: apache/doris:fe-3.0.5
+    depends_on:
+      doris-fe: {condition: service_healthy}
+    restart: on-failure
+    networks: [doris]
+    volumes: ["./seed/doris.sql:/seed/doris.sql:ro"]
+    entrypoint:
+      - bash
+      - -c
+      - |
+        sql() { mysql -h172.30.80.2 -P9030 -uroot "$$@"; }
+        # Its tenth column says whether the backend is alive.
+        until sql -N -e "SHOW BACKENDS" 2>/dev/null | awk -F'\t' '$$10 == "true"' | grep -q .; do sleep 2; done
+        views=$$(sql -N -e "SELECT count(*) FROM shop.page_views" 2>/dev/null)
+        if [ "$${views:-0}" = 0 ]; then
+          sql < /seed/doris.sql
+        fi
+
+  # A libSQL server, as Turso runs them (no auth token here).
+  turso:
+    image: ghcr.io/tursodatabase/libsql-server:v0.24.33
+    ports: ["127.0.0.1:58080:8080"]
+
+  # It has no init folder: this sends the notes once, over its HTTP API,
+  # trying again until the server answers (its image has no health check).
+  turso-seed:
+    image: python:3.13-alpine
+    depends_on: [turso]
+    restart: on-failure
+    volumes: ["./seed/turso.sql:/seed/turso.sql:ro"]
+    entrypoint:
+      - python3
+      - -c
+      - |
+        import json, urllib.request
+        def send(*requests):
+            body = json.dumps({"requests": list(requests)}).encode()
+            ask = urllib.request.Request("http://turso:8080/v3/pipeline", body, {"Content-Type": "application/json"})
+            answer = json.load(urllib.request.urlopen(ask))["results"]
+            for result in answer:
+                if result["type"] != "ok":
+                    raise SystemExit(result["error"]["message"])
+            return answer
+        seeded = send({"type": "execute", "stmt": {"sql": "SELECT count(*) FROM sqlite_schema WHERE name = 'notes'"}})
+        if seeded[0]["response"]["result"]["rows"][0][0]["value"] == "0":
+            send({"type": "sequence", "sql": open("/seed/turso.sql").read()})
+
+  clickhouse:
+    image: clickhouse/clickhouse-server:25.8
+    environment:
+      CLICKHOUSE_SKIP_USER_SETUP: "1"
+    ports: ["127.0.0.1:58123:8123"]
+    volumes: ["./seed/clickhouse.sql:/docker-entrypoint-initdb.d/clickhouse.sql:ro"]
+
+  # Trino, its memory catalog filled by trino-seed (it has no init folder);
+  # Presto speaks the same protocol, so Trino's tests cover both.
+  trino:
+    image: trinodb/trino:476
+    ports: ["127.0.0.1:58088:8080"]
+    healthcheck:
+      test: ["CMD", "trino", "--execute", "SELECT 1"]
+      interval: 3s
+      retries: 40
+
+  trino-seed:
+    image: trinodb/trino:476
+    depends_on: [trino]
+    restart: on-failure
+    volumes: ["./seed/trino.sql:/seed/trino.sql:ro"]
+    entrypoint:
+      - bash
+      - -c
+      - |
+        sql() { trino --server http://trino:8080 "$$@"; }
+        until sql --execute "SELECT 1" >/dev/null 2>&1; do sleep 1; done
+        if ! sql --execute "SELECT 1 FROM memory.shop.customers LIMIT 1" >/dev/null 2>&1; then
+          sql --file /seed/trino.sql
+        fi
+
+  # Elasticsearch with its security on over plain HTTP, so sign-in is
+  # tested; OpenSearch with its off. Both hold the sample shop, written by
+  # elastic-seed.
+  elasticsearch:
+    image: docker.elastic.co/elasticsearch/elasticsearch:8.15.3
+    environment:
+      discovery.type: single-node
+      xpack.security.enabled: "true"
+      xpack.security.http.ssl.enabled: "false"
+      ELASTIC_PASSWORD: sandbox
+      ES_JAVA_OPTS: -Xms512m -Xmx512m
+    ports: ["127.0.0.1:59200:9200"]
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf -u elastic:sandbox localhost:9200/_cluster/health"]
+      interval: 3s
+      retries: 40
+
+  opensearch:
+    image: opensearchproject/opensearch:2.17.1
+    environment:
+      discovery.type: single-node
+      DISABLE_SECURITY_PLUGIN: "true"
+      DISABLE_INSTALL_DEMO_CONFIG: "true"
+      OPENSEARCH_JAVA_OPTS: -Xms512m -Xmx512m
+    ports: ["127.0.0.1:59201:9200"]
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf localhost:9200/_cluster/health"]
+      interval: 3s
+      retries: 40
+
+  elastic-seed:
+    image: curlimages/curl:8.10.1
+    depends_on: [elasticsearch, opensearch]
+    restart: on-failure
+    volumes: ["./seed/elastic.sh:/seed/elastic.sh:ro"]
+    entrypoint: ["sh", "/seed/elastic.sh"]
+
+  mongo:
+    image: mongo:7.0
+    ports: ["127.0.0.1:57017:27017"]
+    volumes: ["./seed/mongo.js:/docker-entrypoint-initdb.d/mongo.js:ro"]
+
+  redis:
+    image: redis:7
+    ports: ["127.0.0.1:56379:6379"]
+
+  redis-seed:
+    image: redis:7
+    depends_on: [redis]
+    volumes: ["./seed/redis.sh:/seed/redis.sh:ro"]
+    entrypoint: ["sh", "/seed/redis.sh"]
+
+  # An MQTT broker with a made-up plant's sensors publishing: anonymous on
+  # 51883, user kagi (password Kagi_sandbox_2026, only factory/ and kagi-test/) on 51884,
+  # TLS on 58883 (CA in target/sandbox/mqtt-tls/ca.crt).
+  mqtt:
+    image: eclipse-mosquitto:2
+    entrypoint:
+      - sh
+      - -c
+      - rm -f /tmp/passwd && mosquitto_passwd -b -c /tmp/passwd kagi Kagi_sandbox_2026 && chown mosquitto:mosquitto /tmp/passwd && exec mosquitto -c /mosquitto/config/mosquitto.conf
+    volumes:
+      - "./mqtt/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro"
+      - "./mqtt/acl:/mosquitto/config/acl:ro"
+      - "../../target/sandbox/mqtt-tls:/mosquitto/tls:ro"
+    ports:
+      - "127.0.0.1:51883:1883"
+      - "127.0.0.1:51884:1884"
+      - "127.0.0.1:58883:8883"
+
+  # EMQX, signing in by SCRAM-SHA-256 (user kagi, Kagi_sandbox_2026) on
+  # 51885; its default ACL refuses subscribing to `#` itself.
+  emqx:
+    image: emqx/emqx:5.8.6
+    environment:
+      EMQX_AUTHENTICATION__1__MECHANISM: scram
+      EMQX_AUTHENTICATION__1__BACKEND: built_in_database
+      EMQX_AUTHENTICATION__1__ALGORITHM: sha256
+      EMQX_AUTHENTICATION__1__ITERATION_COUNT: "4096"
+      EMQX_API_KEY__BOOTSTRAP_FILE: /opt/keys/api_keys
+    volumes: ["./mqtt/emqx_api_keys:/opt/keys/api_keys:ro"]
+    ports: ["127.0.0.1:51885:1883"]
+
+  emqx-seed:
+    image: curlimages/curl:8.11.1
+    depends_on: [emqx]
+    volumes: ["./seed/emqx.sh:/seed/emqx.sh:ro"]
+    entrypoint: ["sh", "/seed/emqx.sh"]
+
+  mqtt-feed:
+    image: eclipse-mosquitto:2
+    depends_on: [mqtt]
+    volumes: ["./seed/mqtt.sh:/seed/mqtt.sh:ro"]
+    entrypoint: ["sh", "/seed/mqtt.sh"]
+
+  # NATS with JetStream on 54222, fed by nats-feed: a stream of orders, a
+  # key-value bucket and an object store.
+  nats:
+    image: nats:2.10
+    command: ["-js", "-sd", "/data"]
+    ports: ["127.0.0.1:54222:4222"]
+
+  # A second one on 54223 that takes only an NKey, its JetStream in the
+  # domain "hub" (KAGI_TEST_NATS_NKEY).
+  nats-nkey:
+    image: nats:2.10
+    command: ["-c", "/etc/nats/nkey.conf"]
+    volumes: ["./nats/nkey.conf:/etc/nats/nkey.conf:ro"]
+    ports: ["127.0.0.1:54223:4222"]
+
+  # A third on 54224 in operator mode, signing in with nats/kagi.creds
+  # (KAGI_TEST_NATS_CREDS).
+  nats-creds:
+    image: nats:2.10
+    command: ["-c", "/etc/nats/operator.conf"]
+    volumes: ["./nats/operator.conf:/etc/nats/operator.conf:ro"]
+    ports: ["127.0.0.1:54224:4222"]
+
+  # A fourth on 54225 that takes only TLS, with the certificate the MQTT
+  # broker's TLS listener uses (KAGI_TEST_NATS_TLS).
+  nats-tls:
+    image: nats:2.10
+    command: ["-js", "--tls", "--tlscert", "/tls/server.crt", "--tlskey", "/tls/server.key"]
+    volumes: ["../../target/sandbox/mqtt-tls:/tls:ro"]
+    ports: ["127.0.0.1:54225:4222"]
+
+  nats-feed:
+    image: natsio/nats-box:0.16.0
+    depends_on: [nats]
+    volumes: ["./seed/nats.sh:/seed/nats.sh:ro"]
+    entrypoint: ["sh", "/seed/nats.sh"]
+
+  # RabbitMQ's management API on 55672 (KAGI_TEST_RABBITMQ): its own user,
+  # as guest signs in from the container's host only.
+  rabbitmq:
+    image: rabbitmq:4.1-management
+    environment:
+      RABBITMQ_DEFAULT_USER: kagi
+      RABBITMQ_DEFAULT_PASS: Kagi_sandbox_2026
+    volumes:
+      - "./rabbitmq/tls.conf:/etc/rabbitmq/conf.d/20-tls.conf:ro"
+      - "../../target/sandbox/mqtt-tls:/tls:ro"
+    ports: ["127.0.0.1:55672:15672", "127.0.0.1:55671:15671"]
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 5s
+      timeout: 10s
+      retries: 30
+
+  # Exchanges, queues and bindings, then an order every few seconds.
+  rabbitmq-seed:
+    image: curlimages/curl:8.11.1
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+    volumes: ["./seed/rabbitmq.sh:/seed/rabbitmq.sh:ro"]
+    entrypoint: ["sh", "/seed/rabbitmq.sh"]
+
+  # Redpanda, which speaks Kafka's protocol, on 59092 (KAGI_TEST_KAFKA),
+  # its Schema Registry on 58081; the sandbox's network reaches it as
+  # redpanda:9092.
+  redpanda:
+    image: redpandadata/redpanda:v24.2.18
+    command:
+      - redpanda
+      - start
+      - --mode=dev-container
+      - --smp=1
+      - --kafka-addr=internal://0.0.0.0:9092,external://0.0.0.0:19092
+      - --advertise-kafka-addr=internal://redpanda:9092,external://127.0.0.1:59092
+      - --schema-registry-addr=0.0.0.0:8081
+    ports: ["127.0.0.1:59092:19092", "127.0.0.1:58081:8081"]
+    healthcheck:
+      test: ["CMD", "rpk", "cluster", "health", "--exit-when-healthy"]
+      interval: 5s
+      timeout: 10s
+      retries: 30
+
+  # A second Redpanda on 59093 that takes only SASL SCRAM sign-in, the user
+  # kagi made by redpanda-sasl-user (KAGI_TEST_KAFKA_SASL).
+  redpanda-sasl:
+    image: redpandadata/redpanda:v24.2.18
+    command:
+      - redpanda
+      - start
+      - --mode=dev-container
+      - --smp=1
+      - --kafka-addr=internal://0.0.0.0:9092,external://0.0.0.0:19092
+      - --advertise-kafka-addr=internal://redpanda-sasl:9092,external://127.0.0.1:59093
+      - --set
+      - redpanda.enable_sasl=true
+      - --set
+      - redpanda.superusers=["kagi"]
+    ports: ["127.0.0.1:59093:19092"]
+    healthcheck:
+      test: ["CMD", "rpk", "cluster", "health", "--exit-when-healthy"]
+      interval: 5s
+      timeout: 10s
+      retries: 30
+
+  redpanda-sasl-user:
+    image: redpandadata/redpanda:v24.2.18
+    depends_on:
+      redpanda-sasl:
+        condition: service_healthy
+    entrypoint:
+      - rpk
+      - security
+      - user
+      - create
+      - kagi
+      - --password=Kagi_sandbox_2026
+      - --mechanism=SCRAM-SHA-256
+      - -X
+      - admin.hosts=redpanda-sasl:9644
+
+  # A third Redpanda on 59094 that takes TLS only, the sandbox's certificate
+  # (KAGI_TEST_KAFKA_TLS).
+  redpanda-tls:
+    image: redpandadata/redpanda:v24.2.18
+    volumes: ["../../target/sandbox/mqtt-tls:/tls:ro"]
+    command:
+      - redpanda
+      - start
+      - --mode=dev-container
+      - --smp=1
+      - --kafka-addr=tls://0.0.0.0:19092
+      - --advertise-kafka-addr=tls://127.0.0.1:59094
+      - --set
+      - 'redpanda.kafka_api_tls=[{"name":"tls","enabled":true,"cert_file":"/tls/server.crt","key_file":"/tls/server.key","truststore_file":"/tls/ca.crt"}]'
+    ports: ["127.0.0.1:59094:19092"]
+
+  # Topics with partitions, a consumer group behind on one, then orders
+  # every few seconds.
+  redpanda-feed:
+    image: redpandadata/redpanda:v24.2.18
+    depends_on:
+      redpanda:
+        condition: service_healthy
+    volumes: ["./seed/kafka.sh:/seed/kafka.sh:ro"]
+    entrypoint: ["sh", "/seed/kafka.sh"]
+
+  # MinIO's own images left Docker Hub; Bitnami's last ones are MinIO too.
+  minio:
+    image: bitnamilegacy/minio:2025.7.23-debian-12-r5
+    environment:
+      MINIO_ROOT_USER: kagi
+      MINIO_ROOT_PASSWORD: Kagi_sandbox_2026
+    ports: ["127.0.0.1:59000:9000"]
+    healthcheck:
+      test: ["CMD", "curl", "-fs", "http://localhost:9000/minio/health/live"]
+      interval: 2s
+      retries: 30
+
+  minio-seed:
+    image: bitnamilegacy/minio-client:2025.7.21-debian-12-r3
+    depends_on: [minio]
+    volumes:
+      - "./seed/minio:/seed/minio:ro"
+      - "./seed/minio.sh:/seed/minio.sh:ro"
+    entrypoint: ["sh", "/seed/minio.sh"]
+
+  # An SSH server on the sandbox's network, for tunnels: `kagi` logs in
+  # with target/sandbox/ssh/id_ed25519 (`make sandbox` writes it) and
+  # forwards to the others by their names (minio:9000), or opens a SQLite
+  # file with the server's own sqlite3.
+  ssh:
+    build:
+      dockerfile_inline: |
+        FROM alpine:3.22
+        RUN apk add --no-cache openssh sqlite \
+            && adduser -D kagi \
+            && sed -i 's/^kagi:!/kagi:*/' /etc/shadow \
+            && sed -i 's/^#\?AllowTcpForwarding.*/AllowTcpForwarding yes/' /etc/ssh/sshd_config
+        # Host keys of its own, and the key copied in as kagi's: sshd
+        # refuses one owned by the host's user.
+        CMD ssh-keygen -A \
+            && install -d -o kagi -m 700 /home/kagi/.ssh \
+            && install -o kagi -m 600 /keys/id_ed25519.pub /home/kagi/.ssh/authorized_keys \
+            && exec /usr/sbin/sshd -D -e
+    ports: ["127.0.0.1:52222:22"]
+    volumes: ["../../target/sandbox/ssh:/keys:ro"]
+    healthcheck:
+      test: ["CMD", "nc", "-z", "localhost", "22"]
+      interval: 1s
+      retries: 30
+
+  # MinIO behind a proxy whose link the benchmarks slow down (a delay
+  # each way, a speed cap a connection) through its API on 58474; plain
+  # until they do.
+  toxiproxy:
+    image: ghcr.io/shopify/toxiproxy:2.12.0
+    command: ["-host=0.0.0.0", "-config=/seed/toxiproxy.json"]
+    depends_on: [minio]
+    ports: ["127.0.0.1:58474:8474", "127.0.0.1:59100:9100"]
+    volumes: ["./seed/toxiproxy.json:/seed/toxiproxy.json:ro"]
+
+networks:
+  # Doris's nodes name each other by address.
+  doris:
+    ipam: {config: [{subnet: 172.30.80.0/24}]}

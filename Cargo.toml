@@ -1,0 +1,174 @@
+[workspace]
+resolver = "3"
+members = ["crates/*"]
+
+[workspace.package]
+version = "0.14.0"
+edition = "2024"
+license = "MIT OR Apache-2.0"
+publish = false
+
+[workspace.dependencies]
+# Reading Shapefiles shared as a .zip and writing Excel workbooks: deflate only.
+zip = { version = "6", default-features = false, features = ["deflate-flate2-zlib-rs"] }
+image = { version = "0.25", default-features = false, features = ["png", "jpeg", "webp"] }
+# GPUI is consumed from Zed's repository, pinned to a single commit.
+# Bump deliberately: GPUI has no stability guarantees between revisions.
+gpui = { git = "https://github.com/zed-industries/zed", rev = "b54cc1d0acc8fe3f7581721ee1195516e7581f9d" }
+# `wayland` and `x11` only build on Linux (Omarchy's Hyprland is Wayland;
+# X11 is the fallback); `font-kit` only on macOS.
+gpui_platform = { git = "https://github.com/zed-industries/zed", rev = "b54cc1d0acc8fe3f7581721ee1195516e7581f9d", features = ["font-kit", "wayland", "x11", "runtime_shaders"] }
+# Imported as `ui` everywhere.
+ui = { package = "kagi-ui", path = "crates/kagi-ui" }
+kagi-core = { path = "crates/kagi-core" }
+# Each member picks its drivers (the app leaves DuckDB to a feature).
+kagi-drivers = { path = "crates/kagi-drivers", default-features = false }
+rust-embed = { version = "8", features = ["include-exclude"] }
+anyhow = "1"
+thiserror = "2"
+uuid = { version = "1", features = ["v4"] }
+serde = { version = "1", features = ["derive"] }
+toml = "0.9"
+# TablePlus keeps its connections in a property list (binary or XML).
+plist = "1"
+# OS keychain for connection passwords: the macOS Keychain, the Secret
+# Service on Linux (GNOME Keyring, KWallet; D-Bus built in, encryption in
+# Rust, so no system libraries), the Windows Credential Manager. Each
+# backend only builds on its own platform.
+keyring = { version = "3", features = ["apple-native", "sync-secret-service", "crypto-rust", "vendored", "windows-native"] }
+# Platform data directory (Application Support on macOS, ~/.local/share on
+# Linux, %APPDATA% on Windows).
+dirs = "6"
+tempfile = "3"
+# The query editor's syntax check: each engine's SQL parsed offline, its
+# table and column names visited.
+sqlparser = { version = "0.63", features = ["visitor"] }
+# Channels between background work and the UI (a session saying it was
+# opened again).
+futures = "0.3"
+robius-authentication = "0.3.1"
+# The Flatpak portal a Flatpak install updates itself through; GPUI's own
+# portals are this version, on the same async-io.
+ashpd = { version = "0.13", default-features = false, features = ["async-io", "flatpak"] }
+# Local time for the query history's day headings; ui already builds it.
+jiff = "0.2"
+# SQLite driver; `bundled` compiles SQLite in, so no system library is needed.
+rusqlite = { version = "0.40", features = ["bundled", "column_decltype"] }
+roxmltree = "0.21"
+# PostgreSQL driver: the blocking client, TLS through the OS (Security
+# framework on macOS, no OpenSSL), the wire-format helpers for decoding
+# arrays, and chrono for date/time values.
+postgres = { version = "0.19", features = ["with-chrono-0_4"] }
+postgres-protocol = "0.6"
+postgres-native-tls = "0.5"
+native-tls = "0.2"
+# DuckDB driver; `bundled` compiles DuckDB in, so no system library is needed.
+duckdb = { version = "1", features = ["bundled"] }
+# MySQL and MariaDB: blocking, zlib in Rust, TLS through rustls on ring (as
+# MongoDB and Redis), which takes PEM client certificates.
+mysql = { version = "28", default-features = false, features = ["minimal-rust", "rustls-tls-ring"] }
+chrono = { version = "0.4", default-features = false, features = ["std"] }
+# Redis driver: its blocking client, ACL users, streams and TLS through rustls
+# (with a CA file and client certificates), on ring as MongoDB has it.
+redis = { version = "1", default-features = false, features = ["acl", "streams", "tls-rustls", "tls-rustls-insecure"] }
+rustls = { version = "0.23", default-features = false, features = ["ring", "std"] }
+# Mozilla's roots, for the MQTT driver's own rustls client (ureq brings them
+# in already).
+webpki-roots = "1"
+# The MQTT driver's SCRAM sign-in: PBKDF2, HMAC and SHA-2 from the ring
+# rustls already brings in.
+ring = "0.17"
+# SASLprep (RFC 4013) for SCRAM's passwords, as PostgreSQL's client has it.
+stringprep = "0.1"
+# SQL Server driver: the async TDS client, run on a small tokio runtime per
+# session; TLS through rustls (the OS's TLS on macOS refuses SQL Server's
+# self-signed certificates). It brings aws-lc in beside ring: see `rustls_ready`.
+tiberius = { version = "0.13", default-features = false, features = ["tds73", "rustls", "chrono"] }
+tokio = { version = "1", default-features = false, features = ["rt", "net", "time"] }
+tokio-util = { version = "0.7", default-features = false, features = ["compat"] }
+# ClickHouse driver: its HTTP interface, through rustls on ring; the
+# updater's requests to GitHub too.
+ureq = { version = "3", default-features = false, features = ["rustls", "gzip", "socks-proxy"] }
+# Turso's blobs over HTTP (already in the tree through ureq).
+base64 = "0.22"
+# Base32 for NATS's NKeys.
+data-encoding = "2"
+# Kafka's protocol (`broker` too, as its Request trait needs both halves), its C codecs (lz4,
+# zstd) left out for the pure Rust ones below.
+kafka-protocol = { version = "0.18", default-features = false, features = ["client", "broker", "gzip", "snappy"] }
+lz4_flex = "0.11"
+ruzstd = "0.8"
+bytes = "1"
+# Payloads a Schema Registry describes: Avro, and Protobuf compiled from its .proto text.
+apache-avro = { version = "0.22", default-features = false }
+protox = "0.10"
+prost-reflect = { version = "0.16", features = ["serde"] }
+# S3-compatible object storage: requests signed by rusty-s3 (SigV4 without
+# I/O of its own; `full` for batched deletes) and sent with ureq; url for
+# its endpoints.
+rusty-s3 = { version = "0.10", default-features = false, features = ["rustcrypto", "full"] }
+url = "2"
+# MongoDB driver: its blocking API, bson 3 (with extended JSON for commands
+# typed as JSON), TLS through rustls and DNS for mongodb+srv seed lists.
+mongodb = { version = "3.9", default-features = false, features = ["sync", "compat-3-3-0", "bson-3", "rustls-tls", "dns-resolver"] }
+bson = { version = "3", features = ["serde_json-1"] }
+# Keys in the order typed: a MongoDB command names itself with its first key.
+serde_json = { version = "1", features = ["preserve_order", "raw_value"] }
+indexmap = { version = "2", features = ["serde"] }
+sqlformat = "0.5"
+# Checks a downloaded update against the checksum GitHub reports.
+sha2 = "0.10"
+# Checking the PGP signature MongoDB gives its tools' Linux and Windows archives.
+pgp = { version = "0.21", default-features = false }
+# Unpacking MongoDB's database tools for Linux, a gzipped tarball.
+tar = { version = "0.4", default-features = false }
+flate2 = { version = "1", default-features = false, features = ["zlib-rs"] }
+# The ui crate: PDF pages written for maps, with their fonts embedded; text
+# segmentation; the editor's tree-sitter grammars, one crate per language feature.
+pdf-writer = "0.15"
+ttf-parser = "0.25"
+smallvec = "1"
+unicode-segmentation = "1"
+tree-sitter = "0.27"
+streaming-iterator = "0.1"
+regex = "1"
+tree-sitter-bash = "0.25"
+tree-sitter-c = "0.24"
+tree-sitter-css = "0.25"
+tree-sitter-go = "0.25"
+tree-sitter-html = "0.23"
+tree-sitter-javascript = "0.25"
+tree-sitter-json = "0.24"
+tree-sitter-python = "0.25"
+tree-sitter-rust = "0.24"
+tree-sitter-sequel = "0.3"
+tree-sitter-toml-ng = "0.7"
+tree-sitter-typescript = "0.23"
+tree-sitter-yaml = "0.7"
+# Renders the app icon SVG and the ui crate's exported diagrams to PNG (`make icon`); GPUI already depends on it.
+resvg = { version = "0.46", default-features = false, features = ["text", "raster-images"] }
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+missing_docs = "warn"
+
+[workspace.lints.clippy]
+all = { level = "warn", priority = -1 }
+pedantic = { level = "warn", priority = -1 }
+# GPUI idioms that pedantic flags without adding value.
+return_self_not_must_use = "allow"
+needless_pass_by_value = "allow"
+cast_precision_loss = "allow"
+cast_possible_truncation = "allow"
+cast_sign_loss = "allow"
+module_name_repetitions = "allow"
+missing_panics_doc = "allow"
+must_use_candidate = "allow"
+unused_self = "allow"
+# Tests assert `x.is_empty()` plainly rather than against an empty array.
+assert_is_empty = "allow"
+
+# Dependencies (GPUI, font shaping) are built optimized even in dev builds so
+# frames stay smooth; our own crates stay at the dev level and compile fast.
+[profile.dev.package."*"]
+opt-level = 2

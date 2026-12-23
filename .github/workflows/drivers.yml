@@ -1,0 +1,57 @@
+# The server drivers' integration tests against containers, nightly and on
+# demand (make ci DRIVERS=1). CockroachDB and CrateDB run through the
+# PostgreSQL driver's tests, Vitess through MySQL's.
+name: Drivers
+
+on:
+  schedule:
+    - cron: "0 3 * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+  CARGO_INCREMENTAL: 0
+  CARGO_PROFILE_DEV_DEBUG: 0
+  CARGO_PROFILE_TEST_DEBUG: 0
+  # Where scripts/ci/driver-servers.sh starts each server.
+  KAGI_TEST_POSTGRES: host=localhost port=54329 user=postgres dbname=postgres
+  KAGI_TEST_POSTGIS: host=localhost port=55433 user=postgres dbname=postgres
+  KAGI_TEST_MYSQL: mysql://root:pw@127.0.0.1:33061/shop
+  KAGI_TEST_MARIADB: mariadb://root:pw@127.0.0.1:33062/shop
+  KAGI_TEST_MYSQL_CERTS: /tmp/mysql-certs
+  KAGI_TEST_MONGO: mongodb://localhost:27019
+  KAGI_TEST_MONGO_AUTH: mongodb://root:secret@localhost:27020
+  KAGI_TEST_MONGO_RS: mongodb://localhost:27021
+  KAGI_TEST_REDIS: redis://127.0.0.1:63790
+  KAGI_TEST_CLICKHOUSE: clickhouse://app:secret@127.0.0.1:18123
+  KAGI_TEST_SQLSERVER: sqlserver://sa:Kagi_db_2026@127.0.0.1:14330?trustServerCertificate=true
+  KAGI_TEST_COCKROACH: host=127.0.0.1 port=26257 user=root dbname=kagi_test
+  KAGI_TEST_VITESS: mysql://root@127.0.0.1:33577
+  KAGI_TEST_CRATE: postgres://crate@127.0.0.1:55440/doc
+  KAGI_TEST_TRINO: trino://trino@127.0.0.1:58088/memory
+
+jobs:
+  drivers:
+    name: driver integration tests
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - run: scripts/ci/driver-servers.sh start
+      - run: sudo scripts/linux/deps.sh
+      # pg_dump refuses a server newer than itself: the server's version.
+      - name: PostgreSQL 17 client tools
+        run: |
+          sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y
+          sudo apt-get install -y --no-install-recommends postgresql-client-17
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: drivers
+      - run: cargo test -p kagi-drivers --no-run
+      - run: scripts/ci/driver-servers.sh wait
+      - run: scripts/ci/driver-tests.sh

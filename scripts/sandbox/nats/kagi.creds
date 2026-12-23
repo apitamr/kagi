@@ -1,0 +1,13 @@
+-----BEGIN NATS USER JWT-----
+eyJ0eXAiOiJKV1QiLCJhbGciOiJlZDI1NTE5LW5rZXkifQ.eyJqdGkiOiJOWlAzQkxWUjVHUFdHU01ON1JXTkdQNUdDTEVERlhXQldXMkpWQ0ZMVEhCSVlQMkROU0pBIiwiaWF0IjoxNzk0MDU4Mjg5LCJpc3MiOiJBQkhVRVlTVkYzU1pCV1NUV1RSWFBCTUpLQ1FDUk1GUlhLM0VDUUg1VjJJTUZCN1BJV1hTRllTSSIsIm5hbWUiOiJrYWdpIiwic3ViIjoiVUFFQUozR00zTjdSUlJOM1hGUUJFNVAyWk5RVkJWSU9DMk1CTEZDVTM3VUxCNVhVWElaNFpHTkwiLCJuYXRzIjp7InB1YiI6e30sInN1YiI6e30sInN1YnMiOi0xLCJkYXRhIjotMSwicGF5bG9hZCI6LTEsInR5cGUiOiJ1c2VyIiwidmVyc2lvbiI6Mn19.xCYfZM1FdgUlT39QepJm5jMXsY5W37MukGXqkPv-d0LOPHa8wifo_apV2biS-KL8P1qhnbOb_8-QKrLgq1sXBw
+------END NATS USER JWT------
+
+************************* IMPORTANT *************************
+NKEY Seed printed below can be used to sign and prove identity.
+NKEYs are sensitive and should be treated as secrets.
+
+-----BEGIN USER NKEY SEED-----
+SUAB77A4YONAZEWMBR4HBUYSM5PEDOJCEQ4E4R4NKNB2ATMNCV7UZMRX3A
+------END USER NKEY SEED------
+
+*************************************************************

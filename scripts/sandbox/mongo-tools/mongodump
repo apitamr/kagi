@@ -1,0 +1,20 @@
+#!/bin/sh
+# MongoDB's mongodump, run from the sandbox's mongo image, for a machine without
+# MongoDB's database tools: put this folder first on PATH. A server on this
+# machine (127.0.0.1, localhost) is reached as host.docker.internal; the
+# temporary folder (Kagi's config file) and the archive's folder are shared.
+mounts="-v ${TMPDIR:-/tmp}:${TMPDIR:-/tmp} -v /tmp:/tmp"
+for arg do
+  shift
+  case "$arg" in
+    --host=127.0.0.1 | --host=localhost) set -- "$@" --host=host.docker.internal ;;
+    --archive=*)
+      folder=$(dirname "${arg#--archive=}")
+      mounts="$mounts -v $folder:$folder"
+      set -- "$@" "$arg"
+      ;;
+    *) set -- "$@" "$arg" ;;
+  esac
+done
+# shellcheck disable=SC2086
+exec docker run --rm -i --add-host=host.docker.internal:host-gateway $mounts mongo:7.0 mongodump "$@"

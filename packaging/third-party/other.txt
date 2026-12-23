@@ -1,0 +1,30 @@
+Code bundled with DuckDB
+========================
+
+The DuckDB library in Kagi (MIT, listed under Rust libraries as
+libduckdb-sys) is built from DuckDB 1.5.6's source, which includes
+brotli, concurrentqueue, fast_float, fastpforlib, fmt, fsst, httplib,
+hyperloglog, jaro_winkler, libpg_query, lz4, mbedtls, miniz, parquet, pcg,
+pdqsort, re2, ska_sort, skiplist, snappy, tdigest, thrift, utf8proc,
+vergesort, yyjson and zstd, each under its own licence, published with it:
+https://github.com/duckdb/duckdb/tree/v1.5.6/third_party
+
+
+Database logos
+==============
+
+The logos of the databases Kagi connects to are trademarks of their
+owners, used only to say which database a connection is for. Most come
+from Simple Icons (https://simpleicons.org, CC0 1.0); PostgreSQL's
+elephant is the PostgreSQL Global Development Group's.
+
+
+Map data
+========
+
+The land and borders a result's map draws offline are Natural Earth's
+1:50m land and country boundary lines (public domain,
+https://www.naturalearthdata.com), version 5.1.2. When the street map is
+turned on in Settings, its tiles are OpenStreetMap's: map data
+(c) OpenStreetMap contributors, under the Open Database Licence
+(https://www.openstreetmap.org/copyright), credited on the map.

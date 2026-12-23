@@ -1,0 +1,64 @@
+[package]
+name = "kagi"
+description = "A fast, lightweight database client, built with GPUI."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+default-run = "kagi"
+
+[features]
+default = ["duckdb"]
+# DuckDB's driver: about 35 MB of the app and most of a clean build's time.
+# `make dev NO_DUCKDB=1` leaves it out, and the type picker shows it as
+# not supported yet.
+duckdb = ["kagi-drivers/duckdb"]
+# Offscreen PNGs of the real views: `make snapshot` (see `src/dev/snapshot/`).
+snapshot = ["gpui/test-support", "gpui_platform/test-support", "dep:image", "dep:tempfile", "dep:serde_json", "dep:kafka-protocol", "dep:bytes"]
+
+[dependencies]
+gpui.workspace = true
+gpui_platform.workspace = true
+ui = { workspace = true, features = ["lang-sql", "lang-json"] }
+kagi-core.workspace = true
+kagi-drivers = { workspace = true, features = ["postgres", "mysql", "sqlite", "redis", "mongo", "clickhouse", "sqlserver", "s3", "turso", "trino", "mqtt", "nats", "rabbitmq", "kafka", "elastic"] }
+rust-embed.workspace = true
+anyhow.workspace = true
+uuid.workspace = true
+keyring.workspace = true
+dirs.workspace = true
+jiff.workspace = true
+futures.workspace = true
+ureq.workspace = true
+sha2.workspace = true
+tar.workspace = true
+flate2.workspace = true
+zip.workspace = true
+image = { workspace = true, optional = true }
+tempfile = { workspace = true, optional = true }
+# The made-up RabbitMQ API the snapshots talk to.
+serde_json = { workspace = true, optional = true }
+# The made-up Kafka broker the snapshots talk to.
+kafka-protocol = { workspace = true, optional = true }
+bytes = { workspace = true, optional = true }
+
+# A Flatpak updates itself through its portal.
+[target.'cfg(target_os = "linux")'.dependencies]
+ashpd.workspace = true
+
+# Touch ID or the Mac's password, Windows Hello, before a change on a
+# connection whose safe mode approves (approval.rs).
+[target.'cfg(any(target_os = "macos", windows))'.dependencies]
+robius-authentication.workspace = true
+
+# Only a Windows build embeds resources (build.rs).
+[target.'cfg(windows)'.build-dependencies]
+embed-resource = "3"
+
+[dev-dependencies]
+tempfile.workspace = true
+gpui = { workspace = true, features = ["test-support"] }
+resvg.workspace = true
+
+[lints]
+workspace = true

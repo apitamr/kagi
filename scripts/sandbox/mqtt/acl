@@ -1,0 +1,5 @@
+# The user `kagi` reads and writes the plant's and the tests' topics only;
+# Mosquitto grants a subscription to anything else but delivers nothing.
+user kagi
+topic readwrite factory/#
+topic readwrite kagi-test/#

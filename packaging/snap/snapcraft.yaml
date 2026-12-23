@@ -1,0 +1,56 @@
+# Kagi as a snap, for the Snap Store and so Ubuntu's App Center. Like the
+# Flatpak, it packs the release's Linux tarball as it is; scripts/linux/snap.sh unpacks it into app/ and fills in the
+# version. The Snap Store updates it, so Kagi's own updater only tells.
+#
+# Strict confinement: the network for servers, the home folder and
+# removable media for SQLite and DuckDB files and exports, the Secret
+# Service for saved passwords (password-manager-service) and the SSH keys
+# and agent for tunnels (ssh-keys), the last two connected by hand
+# (`snap connect kagi:<plug>`) until the Store's review lets them connect
+# themselves. OpenSSH comes with it; the dump tools don't, so dumps report
+# them missing.
+name: kagi
+base: core24
+version: '@VERSION@'
+title: Kagi
+summary: A fast, lightweight database client
+description: |
+  Kagi is a fast, lightweight database client: native, written in Rust
+  and drawn on the GPU. PostgreSQL, MySQL and MariaDB,
+  SQLite, DuckDB, SQL Server, ClickHouse, CockroachDB, MongoDB, Redis and
+  S3-compatible object storage, in one window: browse and edit tables,
+  run queries, compare schemas, dump and restore, through SSH tunnels and
+  TLS.
+website: https://github.com/apitamr/kagi
+contact: https://github.com/apitamr/kagi/issues
+issues: https://github.com/apitamr/kagi/issues
+license: MIT OR Apache-2.0
+icon: snap/gui/kagi.png
+grade: stable
+confinement: strict
+platforms:
+  amd64:
+  arm64:
+
+apps:
+  kagi:
+    command: usr/bin/kagi
+    desktop: usr/share/applications/dev.kagi.desktop
+    extensions: [gnome]
+    plugs:
+      - network
+      - home
+      - removable-media
+      - password-manager-service
+      - ssh-keys
+
+parts:
+  kagi:
+    plugin: dump
+    source: app
+    # What the GNOME extension's runtime lacks of what the .deb depends on.
+    stage-packages:
+      - libssl3t64
+      - libvulkan1
+      - libxkbcommon-x11-0
+      - openssh-client

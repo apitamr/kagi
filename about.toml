@@ -1,0 +1,34 @@
+# cargo-about: the licences of the crates Kagi ships, which `make licenses`
+# puts in packaging/THIRD-PARTY-LICENSES.txt. A crate under a licence not listed here fails
+# the run, so a new kind of licence is a decision, not a surprise.
+accepted = [
+    "Apache-2.0",
+    "Apache-2.0 WITH LLVM-exception",
+    "MIT",
+    "MIT-0",
+    "BSD-2-Clause",
+    "BSD-3-Clause",
+    "ISC",
+    "Zlib",
+    "0BSD",
+    "BSL-1.0",
+    "CC0-1.0",
+    "Unicode-3.0",
+    "Unlicense",
+    "MPL-2.0",
+    "bzip2-1.0.6",
+    "CDLA-Permissive-2.0",
+    "OpenSSL",
+    # webpki's test data.
+    "Pixar",
+]
+targets = [
+    "aarch64-apple-darwin",
+    "x86_64-pc-windows-msvc",
+    "x86_64-unknown-linux-gnu",
+    "aarch64-unknown-linux-gnu",
+]
+# Kagi's own crates (publish = false) are under LICENSE-MIT and LICENSE-APACHE.
+private = { ignore = true }
+ignore-build-dependencies = true
+ignore-dev-dependencies = true

@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<kml xmlns="http://www.opengis.net/kml/2.2">
+<Document id="root_doc">
+<Schema name="roads" id="roads">
+	<SimpleField name="lanes" type="string"></SimpleField>
+</Schema>
+<Folder><name>roads</name>
+  <Placemark>
+	<name>Gate</name>
+      <Point><coordinates>106.8,-6.2</coordinates></Point>
+  </Placemark>
+  <Placemark>
+	<name>Sudirman</name>
+	<Style><LineStyle><color>ff0000ff</color></LineStyle><PolyStyle><fill>0</fill></PolyStyle></Style>
+	<ExtendedData><SchemaData schemaUrl="#roads">
+		<SimpleData name="lanes">6</SimpleData>
+	</SchemaData></ExtendedData>
+      <LineString><coordinates>106.8,-6.2 106.9,-6.25</coordinates></LineString>
+  </Placemark>
+  <Placemark>
+	<name>Area</name>
+	<Style><LineStyle><color>ff0000ff</color></LineStyle><PolyStyle><fill>0</fill></PolyStyle></Style>
+	<ExtendedData><SchemaData schemaUrl="#roads">
+		<SimpleData name="lanes">0</SimpleData>
+	</SchemaData></ExtendedData>
+      <Polygon><outerBoundaryIs><LinearRing><coordinates>106,-6 107,-6 107,-7 106,-6</coordinates></LinearRing></outerBoundaryIs><innerBoundaryIs><LinearRing><coordinates>106.5,-6.3 106.6,-6.3 106.6,-6.4 106.5,-6.3</coordinates></LinearRing></innerBoundaryIs></Polygon>
+  </Placemark>
+</Folder>
+</Document></kml>

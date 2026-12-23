@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<kml xmlns="http://www.opengis.net/kml/2.2" xmlns:gx="http://www.google.com/kml/ext/2.2" xmlns:kml="http://www.opengis.net/kml/2.2" xmlns:atom="http://www.w3.org/2005/Atom">
+<Document>
+	<name>Trip.kml</name>
+	<Style id="s_ylw-pushpin">
+		<IconStyle><scale>1.1</scale><Icon><href>http://maps.google.com/mapfiles/kml/pushpin/ylw-pushpin.png</href></Icon></IconStyle>
+	</Style>
+	<Folder>
+		<name>Day one</name>
+		<open>1</open>
+		<Placemark>
+			<name>Summit</name>
+			<description><![CDATA[<b>Gede</b> &amp; Pangrango]]></description>
+			<LookAt><longitude>106.98</longitude><latitude>-6.78</latitude><altitude>0</altitude></LookAt>
+			<styleUrl>#s_ylw-pushpin</styleUrl>
+			<ExtendedData>
+				<Data name="height"><value>2958</value></Data>
+				<Data name="note"><displayName>Note</displayName><value></value></Data>
+			</ExtendedData>
+			<Point>
+				<gx:drawOrder>1</gx:drawOrder>
+				<coordinates>106.9832,-6.7818,2958 </coordinates>
+			</Point>
+		</Placemark>
+		<Placemark>
+			<name>Trail</name>
+			<LineString>
+				<tessellate>1</tessellate>
+				<coordinates>
+					106.95,-6.75,1400 106.97,-6.77,2100
+					106.9832,-6.7818,2958
+				</coordinates>
+			</LineString>
+		</Placemark>
+		<Folder>
+			<name>Camps</name>
+			<Placemark>
+				<name>Camp and path</name>
+				<ExtendedData><Data name="height"><value>2400</value></Data></ExtendedData>
+				<MultiGeometry>
+					<Point><coordinates>106.97,-6.77</coordinates></Point>
+					<LineString><coordinates>106.97,-6.77 106.98,-6.78</coordinates></LineString>
+				</MultiGeometry>
+			</Placemark>
+			<Placemark>
+				<name>Fields</name>
+				<MultiGeometry>
+					<Polygon><outerBoundaryIs><LinearRing><coordinates>0,0 1,0 1,1 0,0</coordinates></LinearRing></outerBoundaryIs></Polygon>
+					<Polygon><outerBoundaryIs><LinearRing><coordinates>2,0 3,0 3,1</coordinates></LinearRing></outerBoundaryIs></Polygon>
+				</MultiGeometry>
+			</Placemark>
+		</Folder>
+		<Placemark>
+			<name>Recorded walk</name>
+			<gx:Track><when>2024-05-01T06:00:00Z</when><gx:coord>106.95 -6.75 1400</gx:coord></gx:Track>
+		</Placemark>
+	</Folder>
+</Document>
+</kml>
