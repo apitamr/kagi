@@ -9,7 +9,7 @@ set -eu
 app=$1
 dev="Kagi dev"
 
-# In a keychain of its own, gone afterwards, so no other is touched.
+# In a keychain of its own, gone afterwards, so what's in the others is untouched.
 sign_with_release_cert() {
 	dir=$(mktemp -d)
 	keychain="$dir/release.keychain-db"
@@ -22,6 +22,9 @@ sign_with_release_cert() {
 	security import "$dir/cert.p12" -k "$keychain" -P "$pass" -T /usr/bin/codesign >/dev/null
 	# Lets codesign use the key without a dialog.
 	security set-key-partition-list -S apple-tool:,apple: -s -k "$pass" "$keychain" >/dev/null
+	# macOS 26's codesign finds the key only in a keychain on the search list.
+	# Deleting the keychain takes it off again.
+	security list-keychains -d user | xargs security list-keychains -d user -s "$keychain"
 	# By its hash: a name finds only certificates this Mac trusts.
 	leaf=$(/usr/bin/openssl x509 -in "$dir/key.pem" -noout -fingerprint -sha1 | sed 's/.*=//; s/://g')
 	codesign --force --deep --keychain "$keychain" --sign "$leaf" "$app"
