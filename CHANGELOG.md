@@ -2,7 +2,7 @@
 
 What changed in each release of Kagi, for the people who use it.
 
-## Unreleased
+## 0.15.0
 
 ### Changed
 - **Kagi is open source.** Its source is on [GitHub](https://github.com/apitamr/kagi) under the MIT or the Apache 2.0 license, and its releases and issues are there now too. This version moves your copy's updates over by itself; on Arch, run the setup command from the install guide once more so `pacman -Syu` finds the new address.
