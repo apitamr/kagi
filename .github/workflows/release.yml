@@ -9,6 +9,9 @@
 # SNAPCRAFT_STORE_CREDENTIALS: `snapcraft export-login` of the Snap Store
 # account that owns the kagi snap; without it the snap is attached to the
 # release but not uploaded to the Store.
+# MAC_SIGNING_KEY: the certificate that signs the macOS app
+# (scripts/release_cert.sh makes it); without it the app is signed ad hoc, and
+# the keychain asks for its passwords again after the update.
 # REPO_GPG_KEY: the private key that signs the package repositories
 # (scripts/linux/repo_key.sh makes it); without it they are not published.
 name: Release
@@ -161,10 +164,24 @@ jobs:
         if: runner.os == 'macOS'
         with:
           enable-cache: false
-      # Signed ad hoc until there is a Developer ID (`make notarize`).
       - name: macOS app
         if: runner.os == 'macOS'
-        run: make bundle dmg
+        run: make bundle
+      # Self-signed until there is a Developer ID (`make notarize`). A step of
+      # its own, so no dependency's build script sees the key.
+      - name: Sign the macOS app
+        if: runner.os == 'macOS'
+        env:
+          MAC_SIGNING_KEY: ${{ secrets.MAC_SIGNING_KEY }}
+        run: |
+          if [ -z "$MAC_SIGNING_KEY" ]; then
+            echo "::warning::No MAC_SIGNING_KEY: the app is signed ad hoc, so the keychain asks again after this update"
+          else
+            scripts/sign_app.sh target/release/bundle/Kagi.app
+          fi
+      - name: macOS disk image
+        if: runner.os == 'macOS'
+        run: make dmg
       # The PKGBUILD names the x86-64 tarball: the ARM job's would clash
       # with it in the release.
       - name: No ARM PKGBUILD

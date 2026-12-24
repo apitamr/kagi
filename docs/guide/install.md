@@ -22,7 +22,7 @@ Or by hand:
 
 Instead of steps 2 and 3, you can run this in Terminal: `xattr -dr com.apple.quarantine /Applications/Kagi.app`
 
-After each update by hand you may need to allow it again. Either way, macOS asks once more after an update before Kagi reads your saved passwords: click **Always Allow**. (Right-click › Open no longer works for this on macOS 15 and later.)
+After each update by hand you may need to allow it again. The first time you update from 0.15.0 or older, macOS also asks once more before Kagi reads your saved passwords: click **Always Allow**. (Right-click › Open no longer works for this on macOS 15 and later.)
 
 ## Windows
 

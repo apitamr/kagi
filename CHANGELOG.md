@@ -12,6 +12,7 @@ What changed in each release of Kagi, for the people who use it.
 - **A new installer window on macOS.** The `.dmg` opens to large icons on Kagi's own background, with paw prints leading from the app to Applications.
 
 ### Fixed
+- **macOS stops asking for your passwords after each update.** It asks once more after this one: click Always Allow, and later updates keep it.
 - **An update restarts after asking.** With changes not applied or a form not saved, Restart to update quit Kagi without starting the new version once you chose to discard them.
 
 ## 0.15.0

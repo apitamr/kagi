@@ -12,10 +12,11 @@ For maintainers. `.github/workflows/release.yml` builds every package and publis
 
 To try the packages without publishing, run the workflow by hand on any branch with publish off.
 
-The workflow reads two secrets. Without one, its part is skipped with a warning:
+The workflow reads three secrets. Without one, its part is skipped with a warning:
 
 | Secret | For |
 | --- | --- |
+| `MAC_SIGNING_KEY` | Signing the macOS app with the same certificate every time |
 | `REPO_GPG_KEY` | Signing the APT, pacman and Flatpak repositories |
 | `SNAPCRAFT_STORE_CREDENTIALS` | Uploading the snap to the Snap Store |
 
@@ -46,7 +47,7 @@ The `.dmg`'s window is laid out by `packaging/macos/dmg_settings.py` with dmgbui
 
 ## Signing
 
-- **macOS:** `make dev-cert`, once per Mac, makes a certificate for local builds, so the keychain remembers "Always Allow". To ship, pass `SIGN_IDENTITY="Developer ID Application: …"` and `NOTARY_PROFILE=<notarytool profile>`.
+- **macOS:** `make dev-cert`, once per Mac, makes a certificate for local builds, so the keychain remembers "Always Allow". Releases are signed with a self-signed one, made once by `scripts/release_cert.sh`, so the keychain takes each update for the same app. **Never replace it**: everyone would be asked for their passwords again. Gatekeeper still warns. With a Developer ID, pass `SIGN_IDENTITY="Developer ID Application: …"` and `NOTARY_PROFILE=<notarytool profile>`.
 - **Linux repositories** are signed with one key, made once by `scripts/linux/repo_key.sh`. Its public half is `packaging/repo/kagi.asc`; the private half is the `REPO_GPG_KEY` secret. Without it, packages still build and the repositories aren't published.
 
 ## Linux repositories
