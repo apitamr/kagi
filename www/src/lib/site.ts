@@ -2,7 +2,7 @@
 
 /** Where the page is served: its canonical address, and the base of every
  *  absolute link a crawler or a link preview needs (the sitemap's too).
- *  `public/robots.txt` and `scripts/social_preview.sh` name it as well. */
+ *  `public/robots.txt`, `public/install.sh` and `scripts/social_preview.sh` name it as well. */
 export const SITE_URL = "https://kagidb.com"
 
 /** The link preview card, `make www`'s render of the social card. */

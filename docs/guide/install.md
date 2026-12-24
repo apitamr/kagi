@@ -6,13 +6,23 @@ Kagi runs on Macs with Apple silicon, on Windows on x64, and on Linux on x86_64 
 
 ## macOS
 
+In Terminal:
+
+```sh
+curl -fsSL https://kagidb.com/install.sh | sh
+```
+
+It puts the latest Kagi into **Applications**, and macOS doesn't warn about it. Quit Kagi and run it again to update.
+
+Or by hand:
+
 1. Open the `.dmg` and drag **Kagi** into **Applications**.
 2. Open Kagi. macOS says it can't verify it: click **Done**, not Move to Trash.
 3. In **System Settings › Privacy & Security**, under **Security**, click **Open Anyway** next to the message about Kagi, and confirm.
 
-Or, in Terminal, after step 1: `xattr -dr com.apple.quarantine /Applications/Kagi.app`
+Instead of steps 2 and 3, you can run this in Terminal: `xattr -dr com.apple.quarantine /Applications/Kagi.app`
 
-After each update you may need to allow it again, and macOS asks once more before Kagi reads your saved passwords: click **Always Allow**. (Right-click › Open no longer works for this on macOS 15 and later.)
+After each update by hand you may need to allow it again. Either way, macOS asks once more after an update before Kagi reads your saved passwords: click **Always Allow**. (Right-click › Open no longer works for this on macOS 15 and later.)
 
 ## Windows
 
@@ -80,6 +90,6 @@ Kagi looks for a new version when it starts and every six hours, and says when o
 | Windows `.msi`, AppImage | From the **Update** button in the title bar |
 | `.deb`, Arch, Flatpak | From the **Update** button, or with your system's updates |
 | Snap | By itself within a few hours, or now with `sudo snap refresh kagi` |
-| macOS `.dmg` | Kagi opens the release page, and you install it as the first time |
+| macOS | Kagi opens the release page; install it as the first time, with the command or the `.dmg` |
 
 Next: [your first connection](first-connection.md).

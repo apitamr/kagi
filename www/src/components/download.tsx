@@ -9,6 +9,7 @@ import { useOs } from "@/lib/platform"
 import type { Os } from "@/lib/platform"
 import { RELEASES_URL, SPONSOR_URL } from "@/lib/release"
 import type { AssetKind, Release } from "@/lib/release"
+import { SITE_URL } from "@/lib/site"
 import { useRelease } from "@/lib/use-release"
 import { cn } from "@/lib/utils"
 
@@ -97,7 +98,7 @@ const AFTER: Record<
     note: string
     label: string
     steps: Array<string>
-    /** One command that does what the steps do. */
+    /** One command that does the download and the steps. */
     command?: string
   }
 > = {
@@ -109,7 +110,7 @@ const AFTER: Record<
       "Open Kagi. Apple hasn't notarized it yet, so macOS says it can't verify it: choose Done, not Move to Trash.",
       "Open System Settings › Privacy & Security, find Kagi under Security and choose Open Anyway. After that it opens like any other app.",
     ],
-    command: "xattr -dr com.apple.quarantine /Applications/Kagi.app",
+    command: `curl -fsSL ${SITE_URL}/install.sh | sh`,
   },
   windows: {
     note: "For Windows on x64",
@@ -223,7 +224,7 @@ function OneFile({ os, release }: { os: "mac" | "windows"; release: Release }) {
       {command && (
         <div className="my-7">
           <p className="mb-3 text-mute">
-            Or, once it's in Applications, run this in Terminal:
+            Or skip these steps: run this in Terminal, now and for each update.
           </p>
           <CommandLine command={command} />
         </div>
