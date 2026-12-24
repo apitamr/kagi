@@ -14,7 +14,7 @@ sign_with_release_cert() {
 	dir=$(mktemp -d)
 	keychain="$dir/release.keychain-db"
 	trap 'security delete-keychain "$keychain" 2>/dev/null || true; rm -rf "$dir"' EXIT
-	pass=$(LC_ALL=C tr -dc 'A-Za-z0-9' </dev/urandom | head -c 24)
+	pass=$(/usr/bin/openssl rand -hex 24)
 	(umask 077 && printf '%s\n' "$MAC_SIGNING_KEY" > "$dir/key.pem")
 	/usr/bin/openssl pkcs12 -export -in "$dir/key.pem" -out "$dir/cert.p12" -passout "pass:$pass"
 	security create-keychain -p "$pass" "$keychain"

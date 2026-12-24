@@ -171,6 +171,7 @@ jobs:
       # its own, so no dependency's build script sees the key.
       - name: Sign the macOS app
         if: runner.os == 'macOS'
+        timeout-minutes: 5
         env:
           MAC_SIGNING_KEY: ${{ secrets.MAC_SIGNING_KEY }}
         run: |
