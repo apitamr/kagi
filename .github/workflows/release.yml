@@ -116,6 +116,9 @@ jobs:
       - name: Snap
         if: runner.os == 'Linux'
         run: |
+          # The .deb installed above added Kagi's APT repository, which isn't there
+          # before the first release: snapcraft's apt-get update would fail on it.
+          sudo rm -f /etc/apt/sources.list.d/kagi.sources
           sudo snap install snapcraft --classic
           # As root: it installs its build snaps on this machine.
           sudo scripts/linux/snap.sh
