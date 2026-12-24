@@ -23,7 +23,9 @@ drivers PostgreSQL postgres -- --ignored \
 # and a backend too heavy for the runner: their tests run by hand only.
 drivers MySQL mysql -- --ignored \
     --skip a_socket_in_the_url --skip singlestore_tests --skip doris_tests
-drivers MongoDB mongo -- --ignored --test-threads=1
+# mongodump and mongorestore run from the server's own image.
+PATH="$PWD/scripts/sandbox/mongo-tools:$PATH" \
+    drivers MongoDB mongo -- --ignored --test-threads=1
 drivers Redis redis -- --ignored
 drivers ClickHouse clickhouse -- --ignored
 drivers Trino trino -- --ignored

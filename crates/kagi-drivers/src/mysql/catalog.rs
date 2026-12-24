@@ -94,11 +94,19 @@ fn functions(conn: &mut Conn) -> Vec<BuiltinFunction> {
 
 /**
  * The function a help topic describes: its first line calling `name(…)`
- * gives the arguments.
+ * gives the arguments. `MariaDB` 11.8's topics have no syntax: those filed under
+ * functions and calling theirs are ones, their arguments unsaid.
  */
 fn help_function(name: &str, description: &str) -> Option<BuiltinFunction> {
     if !name.chars().all(|c| c.is_ascii_alphanumeric() || c == '_') {
         return None;
+    }
+    if !description.starts_with("Syntax") {
+        let called = description.contains(&format!("{name}("));
+        return (called && description.contains("/sql-functions/")).then(|| BuiltinFunction {
+            name: name.to_lowercase(),
+            args: "(\u{2026})".into(),
+        });
     }
     let args = description.lines().find_map(|line| {
         let line = line.trim();
@@ -627,6 +635,19 @@ mod tests {
         assert!(help_function("SELECT", "Syntax:\nSELECT\n  [ALL]").is_none());
         assert!(help_function("ALTER TABLE", "Syntax:\nALTER TABLE t").is_none());
         assert!(help_function("NOWHERE", "Syntax:\nNOW()").is_none());
+        let url = "URL: https://mariadb.com/docs/server/reference/sql-functions/x";
+        let newer =
+            |name, text: &str| help_function(name, &format!("Description\n---\n{text}{url}"));
+        let day = newer("DAY", "DAY() is a synonym for DAYOFMONTH().\n").unwrap();
+        assert_eq!(
+            (day.name.as_str(), day.args.as_str()),
+            ("day", "(\u{2026})")
+        );
+        assert!(
+            newer("LIKE", "SELECT a LIKE 'b';\n").is_none(),
+            "an operator"
+        );
+        assert!(help_function("BACKUP", "Description\n---\nBACKUP(1)").is_none());
     }
 
     #[test]

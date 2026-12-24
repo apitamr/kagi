@@ -28,6 +28,7 @@ env:
   KAGI_TEST_MONGO: mongodb://localhost:27019
   KAGI_TEST_MONGO_AUTH: mongodb://root:secret@localhost:27020
   KAGI_TEST_MONGO_RS: mongodb://localhost:27021
+  KAGI_TEST_MONGO_DUMP: mongodb://root:secret@localhost:27020
   KAGI_TEST_REDIS: redis://127.0.0.1:63790
   KAGI_TEST_CLICKHOUSE: clickhouse://app:secret@127.0.0.1:18123
   KAGI_TEST_SQLSERVER: sqlserver://sa:Kagi_db_2026@127.0.0.1:14330?trustServerCertificate=true

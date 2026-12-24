@@ -282,6 +282,7 @@ fn the_registry_decodes_avro_and_protobuf_payloads() {
     );
 }
 
+#[cfg(unix)]
 #[test]
 #[ignore = "needs a broker and SSH: set KAGI_TEST_KAFKA_SSH (user@host:port), KAGI_TEST_KAFKA_SSH_KEY and KAGI_TEST_KAFKA_BEHIND (the broker's URL as the SSH server sees it)"]
 fn every_broker_is_reached_through_an_ssh_tunnel() {

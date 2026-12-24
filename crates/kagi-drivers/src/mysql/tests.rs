@@ -225,7 +225,7 @@ fn catalog_lists_the_database_tables_views_routines_and_keys() {
         let catalog = db.catalog().unwrap();
         let sleep = catalog.functions.iter().find(|f| f.name == "sleep");
         assert!(
-            sleep.is_some_and(|f| f.args == "(duration)"),
+            sleep.is_some_and(|f| matches!(f.args.as_str(), "(duration)" | "(\u{2026})")),
             "{:?}: the help tables' functions: {sleep:?}",
             db.engine
         );

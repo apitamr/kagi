@@ -10,6 +10,7 @@ What changed in each release of Kagi, for the people who use it.
 
 ### Fixed
 - **One Escape in Vim mode.** With the suggestions open, Escape closes them and goes to normal mode at once, instead of needing a second press. Ctrl+E still only closes them.
+- **Functions on MariaDB 11.8.** Completion offers the server's own functions again: this version's help changed, and Kagi read almost none from it.
 
 ## 0.14.0
 
