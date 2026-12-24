@@ -33,6 +33,8 @@ The workflow reads two secrets. Without one, its part is skipped with a warning:
 
 Linux packages are built for x86-64 and ARM64, except Arch's, which is x86-64 only.
 
+The `.dmg`'s window is laid out by `packaging/macos/dmg_settings.py` with dmgbuild, which `make dmg` runs through [uv](https://docs.astral.sh/uv/). Its background is `dmg-background.svg` there; the comment in it says how to render the two PNGs.
+
 **File names are a contract.** The updater finds its package by name (`Release::asset_for`), so change both together:
 
 - `kagi-<version>-<x86_64|aarch64>.AppImage`

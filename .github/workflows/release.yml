@@ -156,6 +156,11 @@ jobs:
           Start-Sleep 10
           if ($app.HasExited) { throw "kagi exited with $($app.ExitCode)" }
           Stop-Process $app
+      # Runs dmgbuild, which lays out the .dmg's window.
+      - uses: astral-sh/setup-uv@v7
+        if: runner.os == 'macOS'
+        with:
+          enable-cache: false
       # Signed ad hoc until there is a Developer ID (`make notarize`).
       - name: macOS app
         if: runner.os == 'macOS'

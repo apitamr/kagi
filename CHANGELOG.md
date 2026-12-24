@@ -2,6 +2,11 @@
 
 What changed in each release of Kagi, for the people who use it.
 
+## Unreleased
+
+### Changed
+- **A new installer window on macOS.** The `.dmg` opens to large icons on Kagi's own background, with paw prints leading from the app to Applications.
+
 ## 0.15.0
 
 ### Changed

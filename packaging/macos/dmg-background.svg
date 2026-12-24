@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 660 420" width="660" height="420">
+  <!-- The .dmg window's background. After a change, in this folder:
+       rsvg-convert dmg-background.svg -o dmg-background.png
+       rsvg-convert -z 2 dmg-background.svg -o dmg-background@2x.png
+       Keep it light: Finder writes the icons' names in black over it. -->
+  <defs>
+    <linearGradient id="sky" x1="0.15" y1="0" x2="0.85" y2="1"><stop offset="0" stop-color="#FFF8EF"/><stop offset="1" stop-color="#FFD9BC"/></linearGradient>
+    <!-- A paw print, pointing up. -->
+    <g id="paw">
+      <path d="M0,-2C5,-2 10,4 10,8.500C10,12 7,13 4.5,12.200C2,11.4 -2,11.4 -4.5,12.200C-7,13 -10,12 -10,8.500C-10,4 -5,-2 0,-2Z"/>
+      <ellipse cx="-10.5" cy="-2" rx="3" ry="4.2" transform="rotate(-24 -10.5 -2)"/>
+      <ellipse cx="-4" cy="-8" rx="3.2" ry="4.6" transform="rotate(-8 -4 -8)"/>
+      <ellipse cx="4" cy="-8" rx="3.2" ry="4.6" transform="rotate(8 4 -8)"/>
+      <ellipse cx="10.5" cy="-2" rx="3" ry="4.2" transform="rotate(24 10.5 -2)"/>
+    </g>
+  </defs>
+  <rect width="660" height="420" fill="url(#sky)"/>
+  <!-- The icon's keyhole, large and faint. -->
+  <path d="M330,40A84,84 0 0 1 372,197L412,420H248L288,197A84,84 0 0 1 330,40Z" fill="#FFFFFF" fill-opacity="0.45"/>
+  <!-- Kagi walks from the app to Applications. -->
+  <g>
+    <use href="#paw" transform="translate(264 200) rotate(82)" fill="#F77C00" fill-opacity="0.55"/>
+    <use href="#paw" transform="translate(297 178) rotate(88)" fill="#EF6417" fill-opacity="0.68"/>
+    <use href="#paw" transform="translate(330 200) rotate(90)" fill="#E74C2E" fill-opacity="0.8"/>
+    <use href="#paw" transform="translate(363 178) rotate(92)" fill="#DF3445" fill-opacity="0.9"/>
+    <use href="#paw" transform="translate(396 200) rotate(98)" fill="#D7045C"/>
+  </g>
+</svg>
