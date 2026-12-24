@@ -6,9 +6,9 @@
   "outputDirectory": "dist/client",
   "redirects": [
     {
-      "source": "/:path*",
+      "source": "/(.*)",
       "has": [{ "type": "host", "value": "kagi-db.vercel.app" }],
-      "destination": "https://kagidb.com/:path*",
+      "destination": "https://kagidb.com/$1",
       "permanent": true
     }
   ],
