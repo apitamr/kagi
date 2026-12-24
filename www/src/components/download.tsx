@@ -224,7 +224,7 @@ function OneFile({ os, release }: { os: "mac" | "windows"; release: Release }) {
       {command && (
         <div className="my-7">
           <p className="mb-3 text-mute">
-            Or skip these steps: run this in Terminal, now and for each update.
+            Or skip these steps: run this in Terminal. It updates Kagi too.
           </p>
           <CommandLine command={command} />
         </div>

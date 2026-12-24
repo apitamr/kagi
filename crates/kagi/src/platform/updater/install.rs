@@ -37,7 +37,9 @@ pub enum Install {
     Snap,
     /// Another package manager's, or built by hand: only told.
     Managed,
-    /// The macOS app: only told, until a Developer ID lets a downloaded update open.
+    /// The macOS app, in this bundle in an Applications folder: the new one replaces it.
+    Mac(PathBuf),
+    /// The macOS app run from anywhere else, or by who can't write there: only told.
     Dmg,
 }
 
@@ -50,6 +52,7 @@ impl Install {
             Self::Deb(_) => Package::Deb,
             Self::Pacman(_) => Package::Pacman,
             Self::Flatpak => Package::Flatpak,
+            Self::Mac(_) => Package::Dmg,
             Self::Snap | Self::Managed | Self::Dmg => Package::Managed,
         }
     }
@@ -61,7 +64,7 @@ impl Install {
                 "the Snap Store installs it by itself within a few hours, or now with \
                  `sudo snap refresh kagi`"
             }
-            Self::Dmg => "download it from its release page",
+            Self::Mac(_) | Self::Dmg => "download it from its release page",
             _ => "your package manager brings the new one",
         }
     }
@@ -80,7 +83,11 @@ pub fn installed() -> &'static Install {
     static INSTALLED: OnceLock<Install> = OnceLock::new();
     INSTALLED.get_or_init(|| {
         if cfg!(target_os = "macos") {
-            Install::Dmg
+            std::env::current_exe()
+                .ok()
+                .and_then(|exe| super::mac::bundle(&exe, dirs::home_dir().as_deref()))
+                .filter(|app| super::mac::replaceable(app))
+                .map_or(Install::Dmg, Install::Mac)
         } else if kagi_core::Cpu::current().is_none() {
             Install::Managed
         } else if let Some(running) = std::env::var_os("APPIMAGE") {
@@ -160,6 +167,8 @@ pub enum Staged {
     Installed(PathBuf),
     /// Installed by Flatpak: launching starts the new version.
     Flatpak,
+    /// The macOS app, copied to `staged`: launching puts it in `app`'s place and opens it.
+    Mac { app: PathBuf, staged: PathBuf },
 }
 
 impl Staged {
@@ -170,6 +179,7 @@ impl Staged {
             Self::Msi(installer) => run_installer(installer),
             Self::Installed(program) => std::process::Command::new(program).spawn().map(drop),
             Self::Flatpak => super::flatpak::restart(),
+            Self::Mac { app, staged } => super::mac::replace(app, staged, super::mac::open),
         };
         started.map_err(|error| Error::Update(format!("The update can't be started: {error}")))
     }
@@ -205,6 +215,15 @@ pub fn download(asset: &ReleaseAsset, install: &Install) -> Result<Staged> {
             let installed = fetch_to(asset, &path).and_then(|()| install_package(install, &path));
             std::fs::remove_file(&path).ok();
             installed.map(|()| Staged::Installed(program.clone()))
+        }
+        Install::Mac(app) => {
+            let image = std::env::temp_dir().join(&asset.name);
+            let staged = fetch_to(asset, &image).and_then(|()| super::mac::stage(&image, app));
+            std::fs::remove_file(&image).ok();
+            staged.map(|staged| Staged::Mac {
+                app: app.clone(),
+                staged,
+            })
         }
         // Nothing to download: Flatpak brings it from the repository.
         Install::Flatpak => super::flatpak::update().map(|()| Staged::Flatpak),
@@ -266,6 +285,7 @@ fn package_command(install: &Install, path: &Path) -> Option<Vec<String>> {
         | Install::Flatpak
         | Install::Snap
         | Install::Managed
+        | Install::Mac(_)
         | Install::Dmg => None,
     }
 }
@@ -403,7 +423,10 @@ mod tests {
     }
 
     #[test]
-    fn the_mac_app_is_sent_to_the_release_page() {
+    fn the_mac_app_updates_itself_only_once_installed() {
+        let installed = Install::Mac(PathBuf::new());
+        assert_eq!(installed.package(), Package::Dmg);
+        assert_eq!(installed.brings_it(), Install::Dmg.brings_it());
         assert_eq!(Install::Dmg.package(), Package::Managed);
         assert_eq!(
             Install::Dmg.brings_it(),

@@ -6,6 +6,7 @@
 
 mod flatpak;
 mod install;
+mod mac;
 mod notes;
 
 use std::time::Duration;
@@ -300,14 +301,20 @@ fn download(
 fn restart(staged: Staged, cx: &mut App) {
     // Deferred: the clicked window is mid-update, and asking needs it.
     cx.defer(move |cx| {
-        if !workspace_window::may_quit(cx) {
-            return;
-        }
-        match staged.launch() {
-            Ok(()) => cx.quit(),
-            Err(error) => say("Couldn't restart", error, ToastVariant::Destructive, cx),
+        let confirmed = staged.clone();
+        // Deferred again: the alert's window is mid-update.
+        let then = move |_: &mut Window, cx: &mut App| cx.defer(move |cx| relaunch(&confirmed, cx));
+        if workspace_window::may_quit(then, cx) {
+            relaunch(&staged, cx);
         }
     });
+}
+
+fn relaunch(staged: &Staged, cx: &mut App) {
+    match staged.launch() {
+        Ok(()) => cx.quit(),
+        Err(error) => say("Couldn't restart", error, ToastVariant::Destructive, cx),
+    }
 }
 
 /// Shown in the front window if `window` closed.

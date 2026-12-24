@@ -834,9 +834,14 @@ impl Shell {
         false
     }
 
-    /// Whether the app may quit now; with unapplied edits or a form not saved it asks first, and quits itself if told to.
-    pub fn may_quit(&mut self, window: &mut Window, cx: &mut Context<Self>) -> bool {
-        self.may_discard("Quit Kagi?", "Quitting", |_, cx| cx.quit(), window, cx)
+    /// Whether the app may quit now; with unapplied edits or a form not saved it asks first, and goes on through `then` if told to.
+    pub fn may_quit(
+        &mut self,
+        then: impl FnOnce(&mut Window, &mut App) + 'static,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) -> bool {
+        self.may_discard("Quit Kagi?", "Quitting", then, window, cx)
     }
 
     /// Asks with `title` (`doing` names the action), going on through `then`; only about what its warning is on for.

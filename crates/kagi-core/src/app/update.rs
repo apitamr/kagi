@@ -61,6 +61,8 @@ pub enum Package {
     Pacman,
     /// A Flatpak from Kagi's repository: Flatpak installs the new one from there.
     Flatpak,
+    /// The macOS app: the one in the new disk image replaces it.
+    Dmg,
     /// Installed by a package manager (or built by hand): only told.
     Managed,
 }
@@ -180,9 +182,10 @@ impl Release {
             (Package::Deb, _) => format!("kagi_{version}_{debian}.deb"),
             (Package::Pacman, Cpu::X86_64) => format!("kagi-bin-{version}-1-x86_64.pkg.tar.zst"),
             (Package::Flatpak, _) => format!("kagi-{version}-{kernel}.flatpak"),
-            (Package::Msi | Package::Pacman, Cpu::Aarch64) | (Package::Managed, _) => {
-                return None;
-            }
+            (Package::Dmg, Cpu::Aarch64) => format!("kagi-{version}.dmg"),
+            (Package::Msi | Package::Pacman, Cpu::Aarch64)
+            | (Package::Dmg, Cpu::X86_64)
+            | (Package::Managed, _) => return None,
         };
         self.assets.iter().find(|asset| asset.name == name)
     }
@@ -253,7 +256,8 @@ mod tests {
             {"name": "kagi_0.2.0_amd64.deb", "browser_download_url": "https://x/d"},
             {"name": "kagi-bin-0.2.0-1-x86_64.pkg.tar.zst", "browser_download_url": "https://x/p", "digest": "sha256:cd34"},
             {"name": "kagi-0.2.0-aarch64.AppImage", "browser_download_url": "https://x/aa", "digest": "sha256:ef56"},
-            {"name": "kagi_0.2.0_arm64.deb", "browser_download_url": "https://x/ad", "digest": "sha256:0178"}
+            {"name": "kagi_0.2.0_arm64.deb", "browser_download_url": "https://x/ad", "digest": "sha256:0178"},
+            {"name": "kagi-0.2.0.dmg", "browser_download_url": "https://x/mac", "digest": "sha256:9abc"}
         ]
     }"#;
 
@@ -333,5 +337,7 @@ mod tests {
         assert_eq!(url(Package::Pacman), None, "Arch's is x86-64 only");
         assert_eq!(url(Package::Msi), None);
         assert_eq!(url(Package::Flatpak), None, "not in this release");
+        assert_eq!(url(Package::Dmg), Some("https://x/mac"));
+        assert_eq!(release.asset_for(Package::Dmg, Cpu::X86_64), None);
     }
 }

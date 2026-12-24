@@ -12,7 +12,7 @@ In Terminal:
 curl -fsSL https://kagidb.com/install.sh | sh
 ```
 
-It puts the latest Kagi into **Applications**, and macOS doesn't warn about it. Quit Kagi and run it again to update.
+It puts the latest Kagi into **Applications**, and macOS doesn't warn about it.
 
 Or by hand:
 
@@ -87,9 +87,10 @@ Kagi looks for a new version when it starts and every six hours, and says when o
 
 | Installed as | How it updates |
 | --- | --- |
-| Windows `.msi`, AppImage | From the **Update** button in the title bar |
+| macOS, Windows `.msi`, AppImage | From the **Update** button in the title bar |
 | `.deb`, Arch, Flatpak | From the **Update** button, or with your system's updates |
 | Snap | By itself within a few hours, or now with `sudo snap refresh kagi` |
-| macOS | Kagi opens the release page; install it as the first time, with the command or the `.dmg` |
+
+On a Mac, Kagi has to be in an **Applications** folder for this. 0.15.0 and older open the release page instead: update those once with the command above.
 
 Next: [your first connection](first-connection.md).

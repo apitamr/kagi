@@ -25,7 +25,7 @@ The workflow reads two secrets. Without one, its part is skipped with a warning:
 
 | Package | Built by | Updates |
 | --- | --- | --- |
-| macOS `.dmg` (Apple silicon) | `make bundle`, `make notarize`, `make dmg` | Kagi says a new one is out |
+| macOS `.dmg` (Apple silicon) | `make bundle`, `make notarize`, `make dmg` | Kagi installs it |
 | Windows `.msi` | `make msi` | Kagi installs it |
 | Linux tarball, `.deb`, AppImage, Arch | `scripts/linux/package.sh` | APT and pacman repositories, or Kagi |
 | Flatpak | `scripts/linux/flatpak.sh` | The Flatpak repository, or Kagi |
@@ -40,6 +40,7 @@ The `.dmg`'s window is laid out by `packaging/macos/dmg_settings.py` with dmgbui
 - `kagi-<version>-<x86_64|aarch64>.AppImage`
 - `kagi_<version>_<amd64|arm64>.deb`
 - `kagi-<version>-x64.msi`
+- `kagi-<version>.dmg`, with `Kagi.app` at its root
 - `kagi-bin-<version>-1-x86_64.pkg.tar.zst`
 - `kagi-<version>-<x86_64|aarch64>.flatpak`
 
@@ -57,7 +58,7 @@ GitHub Pages serves an APT, a pacman and a Flatpak repository, made again after 
 
 ## The updater
 
-`kagi_core::update` reads the latest release and decides what this copy can do; `platform/updater/` does it. An AppImage and the `.msi` are installed after their SHA-256 is checked. The `.deb` and the Arch package are installed through `pkexec`. A Flatpak goes through its portal. Any other copy is only told.
+`kagi_core::update` reads the latest release and decides what this copy can do; `platform/updater/` does it. An AppImage, the `.msi` and the `.dmg` are installed after their SHA-256 is checked. The Mac app updates itself only from an Applications folder; it is replaced as Kagi restarts. The `.deb` and the Arch package are installed through `pkexec`. A Flatpak goes through its portal. Any other copy is only told.
 
 ## Generated files
 

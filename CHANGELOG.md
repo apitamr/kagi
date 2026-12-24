@@ -5,10 +5,14 @@ What changed in each release of Kagi, for the people who use it.
 ## Unreleased
 
 ### Added
+- **Updates itself on a Mac.** The Update button downloads the new version, checks it and restarts into it, as on Windows, instead of opening GitHub. To get this version, update once by hand or with the command below.
 - **Install on a Mac with one command.** `curl -fsSL https://kagidb.com/install.sh | sh` puts the latest Kagi into Applications, or updates it, without macOS's "can't verify" warning.
 
 ### Changed
 - **A new installer window on macOS.** The `.dmg` opens to large icons on Kagi's own background, with paw prints leading from the app to Applications.
+
+### Fixed
+- **An update restarts after asking.** With changes not applied or a form not saved, Restart to update quit Kagi without starting the new version once you chose to discard them.
 
 ## 0.15.0
 

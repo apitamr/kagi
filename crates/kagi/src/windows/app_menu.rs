@@ -33,7 +33,7 @@ pub fn init(cx: &mut App) {
 }
 
 fn quit(cx: &mut App) {
-    if !workspace_window::may_quit(cx) {
+    if !workspace_window::may_quit(|_, cx| cx.quit(), cx) {
         return;
     }
     if !app_settings::confirm(cx).quit {

@@ -466,7 +466,10 @@ fn a_form_left_for_another_page_waits_on_the_home_page(cx: &mut TestAppContext) 
         assert!(matches!(&shell.page, Page::Form(shown) if *shown == form));
     });
     shell.update_in(cx, |shell, window, cx| {
-        assert!(!shell.may_quit(window, cx), "quitting would lose it");
+        assert!(
+            !shell.may_quit(|_, _| {}, window, cx),
+            "quitting would lose it"
+        );
     });
     cx.run_until_parked();
     let (_, why) = cx.pending_prompt().expect("asked");
@@ -474,7 +477,10 @@ fn a_form_left_for_another_page_waits_on_the_home_page(cx: &mut TestAppContext) 
     cx.simulate_prompt_answer("Cancel");
     shell.update_in(cx, |shell, window, cx| {
         shell.show_home(window, cx);
-        assert!(!shell.may_quit(window, cx), "waiting on Home too");
+        assert!(
+            !shell.may_quit(|_, _| {}, window, cx),
+            "waiting on Home too"
+        );
     });
     cx.run_until_parked();
     cx.simulate_prompt_answer("Cancel");
@@ -495,8 +501,21 @@ fn a_form_left_for_another_page_waits_on_the_home_page(cx: &mut TestAppContext) 
     shell.update_in(cx, |shell, window, cx| {
         assert!(!matches!(shell.page, Page::Form(_)));
         assert!(shell.left_forms.is_empty(), "closed, it is given up on");
-        assert!(shell.may_quit(window, cx));
+        assert!(shell.may_quit(|_, _| {}, window, cx));
     });
+
+    // Told to discard, it goes on with what asked: an update restarts, not only quits.
+    let went_on = std::rc::Rc::new(std::cell::Cell::new(false));
+    shell.update_in(cx, |shell, window, cx| {
+        shell.show_form(form.clone(), window, cx);
+        let went_on = went_on.clone();
+        assert!(!shell.may_quit(move |_, _| went_on.set(true), window, cx));
+    });
+    cx.run_until_parked();
+    assert!(!went_on.get());
+    cx.simulate_prompt_answer("Discard and close");
+    cx.run_until_parked();
+    assert!(went_on.get());
 
     // With the warning off, nothing asks.
     cx.update(|_, cx| {
@@ -504,7 +523,7 @@ fn a_form_left_for_another_page_waits_on_the_home_page(cx: &mut TestAppContext) 
     });
     shell.update_in(cx, |shell, window, cx| {
         shell.show_form(form.clone(), window, cx);
-        assert!(shell.may_quit(window, cx));
+        assert!(shell.may_quit(|_, _| {}, window, cx));
         shell.close_page(window, cx);
         assert!(!matches!(shell.page, Page::Form(_)));
     });

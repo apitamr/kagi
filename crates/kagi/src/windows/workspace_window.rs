@@ -107,10 +107,11 @@ pub fn connect_failed(
     });
 }
 
-/// Whether the app may quit now: asks first when tables have changes not yet applied.
-pub fn may_quit(cx: &mut App) -> bool {
+/// Whether the app may quit now: asks first when tables have changes not yet applied, and goes on
+/// through `then` if told to.
+pub fn may_quit(then: impl FnOnce(&mut Window, &mut App) + 'static, cx: &mut App) -> bool {
     with_shell(cx, |shell, window, cx| {
-        shell.update(cx, |shell, cx| shell.may_quit(window, cx))
+        shell.update(cx, |shell, cx| shell.may_quit(then, window, cx))
     })
     .unwrap_or(true)
 }
