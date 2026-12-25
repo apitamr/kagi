@@ -439,7 +439,7 @@ fn metres_per_point(scale: f64, y: f64) -> Option<f64> {
     let latitude = unproject((0., y)).1.to_radians();
     let parallel = WGS84_A * latitude.cos() / (1. - WGS84_E2 * latitude.sin().powi(2)).sqrt();
     let degree = parallel * std::f64::consts::PI / 180.;
-    (scale > 0. && degree > 0.).then(|| degree / scale)
+    (scale > 0. && degree > 0.).then_some(degree / scale)
 }
 
 /**

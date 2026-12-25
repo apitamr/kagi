@@ -247,38 +247,6 @@ impl Catalog {
     }
 }
 
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    fn catalog() -> Catalog {
-        Catalog {
-            namespaces: vec![Namespace {
-                name: "public".into(),
-                tables: vec![TableDef {
-                    name: "users".into(),
-                    kind: TableKind::Table,
-                    columns: Vec::new(),
-                    publish: None,
-                    caution: None,
-                }],
-                ..Namespace::default()
-            }],
-            ..Catalog::default()
-        }
-    }
-
-    #[test]
-    fn finds_tables_by_namespace_and_name() {
-        let c = catalog();
-        assert!(c.table("public", "users").is_some());
-        assert!(c.table("public", "nope").is_none());
-        assert!(c.table("other", "users").is_none());
-        assert_eq!(c.table_count(), 1);
-        assert_eq!(Catalog::default().table_count(), 0);
-    }
-}
-
 /// What a table's Structure view shows, read when asked for, not with the catalog.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct TableStructure {
@@ -375,5 +343,37 @@ impl ForeignKeyDef {
             on_update: "NO ACTION".into(),
             on_delete: "NO ACTION".into(),
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn catalog() -> Catalog {
+        Catalog {
+            namespaces: vec![Namespace {
+                name: "public".into(),
+                tables: vec![TableDef {
+                    name: "users".into(),
+                    kind: TableKind::Table,
+                    columns: Vec::new(),
+                    publish: None,
+                    caution: None,
+                }],
+                ..Namespace::default()
+            }],
+            ..Catalog::default()
+        }
+    }
+
+    #[test]
+    fn finds_tables_by_namespace_and_name() {
+        let c = catalog();
+        assert!(c.table("public", "users").is_some());
+        assert!(c.table("public", "nope").is_none());
+        assert!(c.table("other", "users").is_none());
+        assert_eq!(c.table_count(), 1);
+        assert_eq!(Catalog::default().table_count(), 0);
     }
 }
