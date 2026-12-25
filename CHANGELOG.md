@@ -2,7 +2,7 @@
 
 What changed in each release of Kagi, for the people who use it.
 
-## Unreleased
+## 0.16.0
 
 ### Added
 - **Updates itself on a Mac.** The Update button downloads the new version, checks it and restarts into it, as on Windows, instead of opening GitHub. To get this version, update once by hand or with the command below.
