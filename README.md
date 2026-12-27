@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/apitamr/kagi/releases/latest">Download</a> ·
+  <a href="#install">Install</a> ·
   <a href="https://kagidb.com">Website</a> ·
   <a href="CHANGELOG.md">Changelog</a> ·
   <a href="CONTRIBUTING.md">Contributing</a>
@@ -47,9 +47,25 @@
 
 They show made-up sample data.
 
-## Download
+## Install
 
-Get the package for your system from the [latest release](https://github.com/apitamr/kagi/releases/latest): a `.dmg` for macOS, an `.msi` for Windows, and an AppImage, `.deb`, Arch package, Flatpak or snap for Linux. The [install guide](docs/guide/install.md) covers the first start on macOS and Windows, where Kagi isn't signed yet.
+**macOS** (Apple silicon):
+
+```sh
+curl -fsSL https://kagidb.com/install.sh | sh
+```
+
+**Windows:** run the `.msi` from the [latest release](https://github.com/apitamr/kagi/releases/latest). If Windows warns about it, click **More info**, then **Run anyway**.
+
+**Linux:**
+
+```sh
+sudo snap install kagi                                                  # Ubuntu
+curl -fsSL https://apitamr.github.io/kagi/arch/setup.sh | sh            # Arch and Omarchy
+flatpak install --user https://apitamr.github.io/kagi/kagi.flatpakref   # any distribution
+```
+
+The [latest release](https://github.com/apitamr/kagi/releases/latest) also has a `.dmg`, a `.deb` and an AppImage. The [install guide](docs/guide/install.md) covers every package, the first start and updates.
 
 ## Privacy
 
