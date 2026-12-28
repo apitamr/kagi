@@ -154,6 +154,7 @@ fn render_item(
         .flex()
         .items_center()
         .gap_2()
+        .flex_none()
         .h(px(28.))
         .px_2()
         .rounded(radius)
@@ -263,12 +264,14 @@ pub(crate) fn menu_panel(
             .on_action(move |_: &SelectNext, _, cx| {
                 next_state.update(cx, |s, cx| {
                     s.highlighted = step(s.highlighted, &next_selectable, true);
+                    s.show_highlighted();
                     cx.notify();
                 });
             })
             .on_action(move |_: &SelectPrev, _, cx| {
                 prev_state.update(cx, |s, cx| {
                     s.highlighted = step(s.highlighted, &selectable, false);
+                    s.show_highlighted();
                     cx.notify();
                 });
             })

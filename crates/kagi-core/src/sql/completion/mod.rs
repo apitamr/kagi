@@ -19,6 +19,7 @@ use std::collections::HashSet;
 use derived::{Derived, Origin};
 pub use elastic::complete_elastic;
 pub use join::{JoinGraph, SchemaKey};
+pub(crate) use lines::line_commands;
 pub use lines::{LineGrammar, complete_line};
 pub use mongo::complete_mongo;
 

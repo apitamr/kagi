@@ -138,6 +138,7 @@ fn menus() -> Vec<Menu> {
             MenuItem::separator(),
             MenuItem::action("Cell Value Panel", workspace::ToggleValues),
             MenuItem::action("Row Panel", workspace::ToggleRow),
+            MenuItem::action("AI Assistant", workspace::ToggleAssistant),
             MenuItem::action("Fit All Columns", workspace::FitColumns),
             MenuItem::separator(),
             MenuItem::action("Reload Rows", workspace::Reload),

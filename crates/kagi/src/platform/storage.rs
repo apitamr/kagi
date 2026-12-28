@@ -3,8 +3,8 @@
 use std::{path::PathBuf, sync::OnceLock};
 
 use kagi_core::{
-    ConnectionId, Error, HistoryStore, MemoryHistory, MemoryTabs, Result, SecretRef, SecretStore,
-    TabsStore, TomlHistoryFile, TomlTabsFile,
+    ConnectionId, Error, HistoryStore, MemoryHistory, MemoryTabs, Result, SavedChats, SecretRef,
+    SecretStore, TabsStore, TomlHistoryFile, TomlTabsFile,
 };
 
 use crate::dev::demo;
@@ -83,6 +83,12 @@ pub fn tabs_store(connection: &ConnectionId) -> Box<dyn TabsStore> {
         Ok(dir) if !demo::enabled() => Box::new(TomlTabsFile::new(&dir, connection)),
         _ => Box::<MemoryTabs>::default(),
     }
+}
+
+/// `connection`'s chat with the assistant, as for [`history_store`], and why it couldn't be read.
+pub fn saved_chat(connection: &ConnectionId) -> (SavedChats, Option<Error>) {
+    let dir = data_file("chats").ok().filter(|_| !demo::enabled());
+    SavedChats::open(dir.as_deref(), connection)
 }
 
 /// The folder map tiles are kept in; `None` on a system without a cache folder.

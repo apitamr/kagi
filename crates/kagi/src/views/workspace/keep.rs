@@ -3,7 +3,7 @@
 use std::{path::PathBuf, time::Duration};
 
 use gpui::{App, Context, Entity, PathPromptOptions, PromptLevel, SharedString, Task, Window};
-use kagi_core::{History, OpenTabs, SavedTab, SavedTabs};
+use kagi_core::{History, OpenTabs, SavedChats, SavedTab, SavedTabs};
 #[cfg(any(test, feature = "snapshot"))]
 use kagi_core::{MemoryHistory, MemoryTabs};
 use ui::prelude::*;
@@ -22,16 +22,19 @@ pub struct Kept {
     pub history: History,
     /// The open tabs as last saved.
     pub tabs: OpenTabs,
+    /// The chat with the assistant.
+    pub chat: SavedChats,
     /// Closed earlier in this run: its tabs come back whatever the startup setting says.
     pub reopened: bool,
 }
 
 impl Kept {
     /// What a connection's files hold.
-    pub fn new(history: History, tabs: OpenTabs) -> Self {
+    pub fn new(history: History, tabs: OpenTabs, chat: SavedChats) -> Self {
         Self {
             history,
             tabs,
+            chat,
             reopened: false,
         }
     }
@@ -42,6 +45,7 @@ impl Kept {
         Self::new(
             History::open(Box::<MemoryHistory>::default()).0,
             OpenTabs::open(Box::<MemoryTabs>::default()).0,
+            SavedChats::default(),
         )
     }
 }

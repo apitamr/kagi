@@ -13,7 +13,7 @@ mod save;
 mod script;
 mod snippet;
 mod sql_editor;
-pub use sql_editor::{Completing, follow_settings, new_editor, text_editor};
+pub use sql_editor::{Completing, code_language, follow_settings, new_editor, text_editor};
 
 pub use self::file::read_sql;
 
@@ -26,8 +26,8 @@ use gpui::{
     Subscription, Task, Window, actions, div, prelude::*,
 };
 use kagi_core::{
-    Catalog, ChartKind, CompletionKind, DbObject, Dialect, Engine, Error, History, JoinGraph,
-    QueryGrammar, QueryRequest, Result, ResultSet, Run, complete,
+    Catalog, ChartKind, CompletionKind, DbObject, Dialect, Engine, Error, FailedRun, History,
+    JoinGraph, QueryGrammar, QueryRequest, Result, ResultSet, Run, complete,
 };
 use ui::{CompletionKind as EditorCompletionKind, prelude::*};
 
@@ -240,6 +240,8 @@ pub struct QueryTab {
     /// The file's text as last read or written; `None` when untitled or while a restored file is read.
     saved_text: Option<String>,
     state: RunState,
+    /// What failed in the last run, for the assistant.
+    failed: Option<FailedRun>,
     /// The running query; replacing it drops (and so ignores) the old one.
     run_task: Option<Task<()>>,
     /// The running query on the session, to stop it and no other tab's.
@@ -315,6 +317,7 @@ impl QueryTab {
             editor,
             results: None,
             state: RunState::Idle,
+            failed: None,
             run_task: None,
             run_id: None,
             last_result: None,
@@ -420,6 +423,7 @@ impl QueryTab {
         let sql = bound.run.clone();
         let request = self.request(bound.run, cx);
         self.script = None;
+        self.failed = None;
         self.start(
             request,
             Some(bound.written),
@@ -460,6 +464,16 @@ impl QueryTab {
         (!text.trim().is_empty()).then(|| text.to_owned())
     }
 
+    /// What a question to the assistant is about: the selection, else the whole text, and what failed last while the tab still holds it.
+    pub fn asked_about(&self, cx: &App) -> (String, Option<FailedRun>) {
+        let text = self.text(cx);
+        let failed = self
+            .failed
+            .clone()
+            .filter(|failed| text.contains(failed.statement.trim()));
+        (self.selected_text(cx).unwrap_or(text), failed)
+    }
+
     fn request(&self, sql: String, cx: &App) -> QueryRequest {
         QueryRequest {
             text: sql,
@@ -497,6 +511,10 @@ impl QueryTab {
             this.update_in(cx, |this, window, cx| {
                 this.run_task = None;
                 this.run_id = None;
+                // Of a script's, the first: the others often follow from it.
+                if let (Err(error), Some(sql), None) = (&outcome, &history, &this.failed) {
+                    this.failed = FailedRun::new(sql.clone(), error);
+                }
                 if let Some(sql) = history {
                     this.record(sql, started, &outcome, window, cx);
                 }

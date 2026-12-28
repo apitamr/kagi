@@ -16,6 +16,7 @@ mod view;
 
 use std::{
     cell::{Cell, RefCell},
+    collections::HashMap,
     ops::Range,
     rc::Rc,
     time::Duration,
@@ -29,7 +30,7 @@ use gpui::{
 pub use doc::{Block, BlockKind, InlineStyle, Mark, Pos, RichDocument, Selection, Span};
 pub(crate) use view::selection_rects;
 
-use crate::components::TextInput;
+use crate::components::{Language, TextInput, editor::CodeColors};
 use crate::edit::{Copy, Cut, Paste, Redo, SelectAll, Undo};
 use doc::{EditKind, History, Snapshot};
 
@@ -237,6 +238,10 @@ pub struct RichTextEditor {
     placeholder: SharedString,
     toolbar: bool,
     read_only: bool,
+    bare: bool,
+    code_language: Language,
+    /// The colors of the code blocks drawn last, by block.
+    code_colors: RefCell<HashMap<usize, CodeColors>>,
     height: Option<Pixels>,
     max_height: Option<Pixels>,
     cursor_visible: bool,
@@ -285,6 +290,9 @@ impl RichTextEditor {
             placeholder: SharedString::default(),
             toolbar: true,
             read_only: false,
+            bare: false,
+            code_language: Language::PlainText,
+            code_colors: RefCell::default(),
             height: None,
             max_height: None,
             cursor_visible: true,
@@ -316,6 +324,20 @@ impl RichTextEditor {
     #[must_use]
     pub fn read_only(mut self, read_only: bool) -> Self {
         self.read_only = read_only;
+        self
+    }
+
+    /// Drops the frame and the padding, and the box of code, for text that is part of what is around it.
+    #[must_use]
+    pub fn bare(mut self, bare: bool) -> Self {
+        self.bare = bare;
+        self
+    }
+
+    /// Colors code blocks as this language (plain at first).
+    #[must_use]
+    pub fn code_language(mut self, language: Language) -> Self {
+        self.code_language = language;
         self
     }
 

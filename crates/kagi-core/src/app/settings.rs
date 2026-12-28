@@ -6,8 +6,8 @@ use serde::{Deserialize, Serialize};
 
 use crate::app::toml_file;
 use crate::{
-    Confirmations, EditorSettings, GridDensity, MapSettings, QuerySettings, Result,
-    StartupSettings, UiSize, UpdateSettings,
+    AssistantSettings, Confirmations, EditorSettings, GridDensity, MapSettings, QuerySettings,
+    Result, StartupSettings, UiSize, UpdateSettings,
 };
 
 /// Light or dark: the operating system's choice, or one picked in the app.
@@ -263,6 +263,8 @@ pub struct Settings {
     pub updates: UpdateSettings,
     /// How the app starts.
     pub startup: StartupSettings,
+    /// The AI service the assistant asks.
+    pub assistant: AssistantSettings,
 }
 
 impl Settings {
@@ -387,6 +389,10 @@ mod tests {
             updates: UpdateSettings { check: false },
             startup: StartupSettings {
                 open_last_session: false,
+            },
+            assistant: AssistantSettings {
+                url: "http://localhost:11434/v1".into(),
+                model: "qwen3".into(),
             },
         };
         settings.save(&path).unwrap();

@@ -51,6 +51,7 @@ impl QueryTab {
         let script = Script::new(written, app_settings::query(cx).script_errors);
         // A script's tabs are read only: the rows shown before are gone.
         self.follow_editing(None, &ResultSet::default(), cx);
+        self.failed = None;
         self.script = Some(ScriptRun {
             grids: vec![None; script.len()],
             script,

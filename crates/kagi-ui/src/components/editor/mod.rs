@@ -2,6 +2,7 @@
 
 mod actions;
 mod buffer;
+mod code_colors;
 mod display;
 mod doc;
 mod element;
@@ -34,6 +35,7 @@ use crate::{
     styled::{StyledExt, SwipeAxis, contain_axis},
     theme::{ActiveTheme, Radius, Size},
 };
+pub(crate) use code_colors::CodeColors;
 use display::DisplayMap;
 use doc::Doc;
 use element::{EditorElement, EditorLayout};

@@ -1,7 +1,9 @@
 //! Explain: the plan of a statement, read without running it and drawn where the results go.
 
 use gpui::{Context, Window, prelude::*};
-use kagi_core::{PlanStep, Planner, QueryRequest, duration_text, explain_sql, read_plan};
+use kagi_core::{
+    FailedRun, PlanStep, Planner, QueryRequest, duration_text, explain_sql, read_plan,
+};
 use ui::{PlanNode, QueryPlan};
 
 use super::{QueryTab, RunState, ended, refuse};
@@ -52,6 +54,7 @@ impl QueryTab {
             );
             return;
         };
+        let statement = statement.to_owned();
         // A value goes in as one literal, so the EXPLAIN is still the one statement.
         self.with_params(
             vec![text],
@@ -59,7 +62,7 @@ impl QueryTab {
             cx,
             move |this, mut bound, window, cx| {
                 if let Some(bound) = bound.pop() {
-                    this.explain_bound(planner, bound.run, window, cx);
+                    this.explain_bound(planner, statement, bound.run, window, cx);
                 }
             },
         );
@@ -68,6 +71,7 @@ impl QueryTab {
     fn explain_bound(
         &mut self,
         planner: Planner,
+        statement: String,
         text: String,
         window: &mut Window,
         cx: &mut Context<Self>,
@@ -77,6 +81,7 @@ impl QueryTab {
             row_limit: Some(PLAN_ROWS),
         };
         self.script = None;
+        self.failed = None;
         self.start(
             request,
             None,
@@ -90,7 +95,10 @@ impl QueryTab {
                         Some(cx.new(|cx| QueryPlan::new(cx).plan(plan_nodes(&steps, ""), cx)));
                     RunState::Done(format!("Plan \u{b7} {}", duration_text(elapsed)).into())
                 }
-                Err(error) => ended(error),
+                Err(error) => {
+                    this.failed = FailedRun::new(statement, &error);
+                    ended(error)
+                }
             },
         );
     }

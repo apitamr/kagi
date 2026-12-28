@@ -146,6 +146,7 @@ icons! {
     Settings => "settings",
     Share => "share",
     SlidersHorizontal => "sliders-horizontal",
+    Sparkles => "sparkles",
     Square => "square",
     SquareCode => "square-code",
     SquareFunction => "square-function",

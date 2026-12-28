@@ -174,6 +174,7 @@ pub struct TextInput {
     focus_handle: FocusHandle,
     content: SharedString,
     placeholder: SharedString,
+    stand_in: Option<SharedString>,
     prefix_icon: Option<IconName>,
     size: Size,
     disabled: bool,
@@ -229,6 +230,7 @@ impl TextInput {
             focus_handle,
             content: SharedString::default(),
             placeholder: SharedString::default(),
+            stand_in: None,
             prefix_icon: None,
             size: Size::default(),
             disabled: false,
@@ -271,6 +273,15 @@ impl TextInput {
         cx: &mut Context<Self>,
     ) {
         self.placeholder = placeholder.into();
+        cx.notify();
+    }
+
+    /**
+     * Shows `stand_in` while the field is empty, in place of the placeholder and drawn as text:
+     * for a value kept elsewhere, as a saved key's `ky123*****`. It is never the input's text.
+     */
+    pub fn set_stand_in(&mut self, stand_in: Option<SharedString>, cx: &mut Context<Self>) {
+        self.stand_in = stand_in;
         cx.notify();
     }
 

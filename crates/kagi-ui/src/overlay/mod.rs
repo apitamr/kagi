@@ -52,6 +52,9 @@ pub enum PopupAlign {
     End,
 }
 
+/// What a popup leaves free at the window's edges.
+pub(crate) const WINDOW_MARGIN: Pixels = px(8.);
+
 /**
  * Per-instance popup state, kept alive across frames with
  * `Window::use_keyed_state`.
@@ -125,6 +128,13 @@ impl PopupState {
             window.focus(&handle, cx);
         }
         cx.notify();
+    }
+
+    /// Scrolls to the row the keyboard went to.
+    pub fn show_highlighted(&self) {
+        if let Some(ix) = self.highlighted {
+            self.scroll.scroll_to_item(ix);
+        }
     }
 
     pub fn toggle(&mut self, window: &mut Window, cx: &mut Context<Self>) {
@@ -206,7 +216,7 @@ pub(crate) fn render_layer(
         anchored()
             .anchor(anchor)
             .position(position + point(px(0.), px(4.)))
-            .snap_to_window_with_margin(px(8.))
+            .snap_to_window_with_margin(WINDOW_MARGIN)
             .child(build(
                 div()
                     // Scopes ids of the popup's children (menu items).

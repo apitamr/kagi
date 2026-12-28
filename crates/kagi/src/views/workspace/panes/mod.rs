@@ -1,5 +1,6 @@
 //! What a tab shows its rows in: grid, chart, map, JSON, and the panels beside them.
 
+pub(in crate::views::workspace) mod assistant_pane;
 pub(in crate::views::workspace) mod chart_pane;
 pub(in crate::views::workspace) mod document_cards;
 pub(in crate::views::workspace) mod files_look;

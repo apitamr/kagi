@@ -128,6 +128,16 @@ impl Shell {
         }
     }
 
+    /// Shows or hides the front session's assistant. One under a page is shown, not hidden unseen.
+    pub(super) fn toggle_assistant(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        let action = if self.shows_session() {
+            Workspace::toggle_assistant
+        } else {
+            Workspace::show_assistant
+        };
+        self.on_front(action, window, cx);
+    }
+
     fn front_tabs(&self) -> Vec<String> {
         let profile = self.front.as_ref().map(|front| &front.profile);
         self.tab_order
@@ -364,12 +374,23 @@ pub(super) fn front_button(
     action: fn(&mut Workspace, &mut Window, &mut Context<Workspace>),
     cx: &mut Context<Shell>,
 ) -> Button {
+    title_button(id, icon, tooltip, shortcut, cx)
+        .on_click(cx.listener(move |this, _, window, cx| this.on_front(action, window, cx)))
+}
+
+/// A button of the title bar with its shortcut in its tooltip, doing nothing yet.
+pub(super) fn title_button(
+    id: &'static str,
+    icon: IconName,
+    tooltip: &'static str,
+    shortcut: &'static str,
+    cx: &App,
+) -> Button {
     Button::new(id)
         .icon(icon)
         .ghost()
         .xsmall()
         .tooltip_keys(tooltip, keymap::hint(shortcut, cx).unwrap_or_default())
-        .on_click(cx.listener(move |this, _, window, cx| this.on_front(action, window, cx)))
 }
 
 fn tab_id(key: &WorkspaceKey, local: &str) -> String {

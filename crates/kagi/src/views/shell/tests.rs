@@ -584,6 +584,28 @@ fn the_sessions_shortcuts_work_from_the_home_page(cx: &mut TestAppContext) {
     cx.run_until_parked();
     assert_eq!(strip(&shell, cx).0.len(), before + 1);
     shell.read_with(cx, |shell, _| assert!(shell.shows_session()));
+
+    shell.update_in(cx, Shell::show_home);
+    cx.run_until_parked();
+    cx.simulate_keystrokes("secondary-shift-a");
+    cx.run_until_parked();
+    shell.read_with(cx, |shell, cx| {
+        assert!(shell.shows_session());
+        let front = shell.active_workspace().expect("the session").read(cx);
+        assert!(front.assistant_pane().is_some());
+    });
+
+    let shown = |cx: &mut VisualTestContext| {
+        cx.run_until_parked();
+        cx.debug_bounds("delete-chat").is_some()
+    };
+    assert!(shown(cx));
+    shell.update_in(cx, Shell::show_home);
+    assert!(!shown(cx));
+    cx.simulate_keystrokes("secondary-shift-a");
+    assert!(shown(cx), "not hidden while no one saw it");
+    cx.simulate_keystrokes("secondary-shift-a");
+    assert!(!shown(cx));
 }
 
 #[gpui::test]

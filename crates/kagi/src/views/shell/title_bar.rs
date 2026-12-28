@@ -5,7 +5,10 @@ use gpui::{ClickEvent, Context, FontWeight, IntoElement, Pixels, Window, div, pr
 use kagi_core::{ConnectionProfile, SafeMode};
 use ui::{Badge, BadgeVariant, DropdownMenu, MenuItem, prelude::*};
 
-use super::{Shell, ShellEvent, tabs::front_button};
+use super::{
+    Shell, ShellEvent,
+    tabs::{front_button, title_button},
+};
 use crate::{
     assets::profile_icon,
     views::{settings::settings_button, workspace::Workspace},
@@ -229,6 +232,17 @@ impl Shell {
                     cx,
                 )
                 .disabled(!open),
+            )
+            .child(
+                title_button(
+                    "title-assistant",
+                    IconName::Sparkles,
+                    "AI assistant",
+                    "assistant",
+                    cx,
+                )
+                .disabled(!queries)
+                .on_click(cx.listener(|this, _, window, cx| this.toggle_assistant(window, cx))),
             )
     }
 

@@ -165,7 +165,10 @@ impl Element for TextElement {
         let mask_stops =
             (input.is_masked() && !empty).then(|| text::grapheme_stops(&input.content));
         let (display_text, color): (SharedString, _) = if empty {
-            (input.placeholder.clone(), colors.muted_foreground)
+            match &input.stand_in {
+                Some(stand_in) => (stand_in.clone(), style.color),
+                None => (input.placeholder.clone(), colors.muted_foreground),
+            }
         } else if let Some(stops) = &mask_stops {
             let mask: String = std::iter::repeat_n(MASK_CHAR, stops.len() - 1).collect();
             (mask.into(), style.color)

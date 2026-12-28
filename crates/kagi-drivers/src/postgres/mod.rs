@@ -706,7 +706,8 @@ pub(crate) fn query_error(error: postgres::Error) -> Error {
     }
     let mut message = db.message().to_owned();
     if let Some(detail) = db.detail() {
-        message.push_str(". ");
+        // On a line of its own: it can hold the whole row, which `FailedRun` leaves out.
+        message.push('\n');
         message.push_str(detail);
     }
     Error::Query(message)

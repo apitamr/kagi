@@ -52,6 +52,7 @@ Change any of them in **Settings › Keymap**, where you can search by name or b
 | Save as a named query | `Cmd+Alt+S` | `Ctrl+Alt+S` |
 | Save to a file | `Cmd+S` | `Ctrl+S` |
 | Save as another file | `Cmd+Shift+S` | `Ctrl+Shift+S` |
+| Show or hide the [assistant](assistant.md) | `Cmd+Shift+A` | `Ctrl+Shift+A` |
 | Commit | `Cmd+Alt+Y` | `Ctrl+Alt+Y` |
 | Roll back | `Cmd+Alt+Z` | `Ctrl+Alt+Z` |
 

@@ -85,6 +85,8 @@ enum Step {
     Compare(Option<&'static str>),
     Wait(u64),
     Configure(fn(&mut Settings)),
+    /// A question to the assistant and its answer.
+    Assistant(&'static str, &'static str),
 }
 
 /// Opens users' Structure, adds a column and names it `age`.
@@ -130,8 +132,8 @@ const DBEAVER_SAMPLE: &str = r#"{"connections": {
 fn scenes() -> Vec<(&'static str, Vec<Step>)> {
     use crate::views::workspace::io::dump::Preview;
     use Step::{
-        Click, Compare, Configure, DoubleClick, DownloadPreview, Dump, EditConnection, Follow,
-        Import, ImportConnections, Key, NewConnection, NewOfType, Open, OpenIn, RightClick,
+        Assistant, Click, Compare, Configure, DoubleClick, DownloadPreview, Dump, EditConnection,
+        Follow, Import, ImportConnections, Key, NewConnection, NewOfType, Open, OpenIn, RightClick,
         Shortcut, Show, Snippets, Type, UpdateFound, UpdatePressed, Wait,
     };
     vec![
@@ -151,6 +153,31 @@ fn scenes() -> Vec<(&'static str, Vec<Step>)> {
                 Open("users"),
                 Wait(50),
                 Shortcut("split-connections"),
+                Wait(50),
+            ],
+        ),
+        // Not set up yet.
+        ("assistant-off", vec![Shortcut("assistant"), Wait(50)]),
+        (
+            "assistant",
+            vec![
+                Configure(|settings| {
+                    settings.assistant.url = "http://localhost:11434/v1".into();
+                    settings.assistant.model = "qwen3".into();
+                }),
+                Type("SELECT * FROM orders"),
+                Key("escape"),
+                Shortcut("assistant"),
+                Assistant(
+                    "Which customers spent the most this year?",
+                    "Join **orders** to `users` and add up the totals:\n\n\
+                     ```sql\nSELECT u.name, sum(o.total) AS spent\nFROM orders o\n\
+                     JOIN users u ON u.id = o.user_id\nWHERE o.created_at >= '2026-01-01'\n\
+                     GROUP BY u.name\nORDER BY spent DESC -- the best first\nLIMIT 10;\n```\n\n\
+                     Two things to know:\n\n\
+                     1. `total` can be *null*, which `sum` skips.\n\
+                     2. It counts cancelled orders. See [the docs](https://example.com).",
+                ),
                 Wait(50),
             ],
         ),
@@ -1045,6 +1072,33 @@ fn scenes() -> Vec<(&'static str, Vec<Step>)> {
             ],
         ),
         ("settings-data", vec![Show(Section::Data)]),
+        ("settings-assistant-off", vec![Show(Section::Assistant)]),
+        (
+            "settings-assistant-other",
+            vec![
+                Configure(|settings| {
+                    settings.assistant.url = "http://10.0.0.5:8000/v1".into();
+                    settings.assistant.model = "maker/model".into();
+                }),
+                Show(Section::Assistant),
+            ],
+        ),
+        // A service set up, its key typed in the last field and saved.
+        (
+            "settings-assistant",
+            vec![
+                Configure(|settings| {
+                    settings.assistant.url = "https://openrouter.ai/api/v1".into();
+                    settings.assistant.model = "maker/model".into();
+                }),
+                Show(Section::Assistant),
+                Wait(50),
+                Click(600., 235.),
+                Type("ky123-not-a-real-key-of-any-service"),
+                Key("enter"),
+                Wait(50),
+            ],
+        ),
         ("settings-snippets", vec![Snippets, Show(Section::Snippets)]),
         // A snippet's dialog: its trigger, label and SQL.
         (
@@ -1858,6 +1912,12 @@ fn play(
                 let shell = cx.global::<Shown>().0.clone();
                 shell.update(cx, |shell, cx| shell.show_settings(None, window, cx));
             })?;
+        }
+        Step::Assistant(question, answer) => {
+            let pane = workspace()?
+                .read_with(cx, |workspace, _| workspace.assistant_pane())
+                .ok_or("the assistant isn't open")?;
+            pane.update(cx, |pane, cx| pane.preview(question, answer, cx));
         }
         Step::NewConnection => {
             cx.update_window(window, |_, window, cx| new_connection(window, cx))?;

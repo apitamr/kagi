@@ -1,5 +1,8 @@
 //! The workspace of one open session in the workspace window: its tabs and the one in front.
 
+mod assistant;
+#[cfg(test)]
+mod assistant_tests;
 pub mod ddl;
 #[cfg(test)]
 mod document_tests;
@@ -30,14 +33,14 @@ use gpui::{
 };
 use kagi_core::{
     Catalog, ConnectionProfile, DbObject, Dialect, History, HistoryItem, OpenTabs, Pane, RowLink,
-    TabSplit, TabTrail, TableKind,
+    SavedChats, TabSplit, TabTrail, TableKind,
 };
 use ui::prelude::*;
 
 pub use self::keep::Kept;
 use self::{
     editing::TableSource,
-    panes::{find_bar, map_pane, values},
+    panes::{assistant_pane, find_bar, map_pane, values},
     schema::Node,
     tabs::{query_tab, table_tab},
 };
@@ -85,7 +88,8 @@ actions!(
         GoBack,
         GoForward,
         ToggleSplit,
-        FocusOtherPane
+        FocusOtherPane,
+        ToggleAssistant
     ]
 );
 
@@ -193,7 +197,16 @@ pub fn shortcuts() -> Vec<Shortcut> {
             || Box::new(GoForward),
         )
         .elsewhere("alt-right"),
+        Shortcut::new(
+            "assistant",
+            "Show or hide the AI assistant",
+            "Queries",
+            "secondary-shift-a",
+            ctx,
+            || Box::new(ToggleAssistant),
+        ),
     ];
+    shortcuts.extend(assistant_pane::shortcuts());
     shortcuts.extend(split::shortcuts());
     shortcuts.extend(table_tab::shortcuts());
     shortcuts.extend(query_tab::shortcuts());
@@ -234,6 +247,9 @@ pub struct Workspace {
     /// Says when the connection was opened again after it dropped.
     _reopens: Task<()>,
     peers: Option<Peers>,
+    assistant: Option<assistant::Assistant>,
+    /// The chat kept from before, until the assistant is opened and goes on with it.
+    kept_chat: SavedChats,
 }
 
 /// A tab was opened or brought forward by a command, which a page over the session would hide.
@@ -304,6 +320,8 @@ impl Workspace {
             _subscriptions: subscriptions,
             _reopens: reopens,
             peers: None,
+            assistant: None,
+            kept_chat: kept.chat,
         };
         workspace.restore_tabs(saved, window, cx);
         workspace
@@ -1183,6 +1201,11 @@ impl Render for Workspace {
                 this.on_action(cx.listener(|this, _: &NewQueryTab, window, cx| {
                     this.new_query_tab(window, cx);
                 }))
+                .on_action(cx.listener(
+                    |this, _: &ToggleAssistant, window, cx| {
+                        this.toggle_assistant(window, cx);
+                    },
+                ))
             })
             .when(self.can_split(), |this| {
                 this.on_action(cx.listener(|this, _: &ToggleSplit, window, cx| {
@@ -1213,7 +1236,7 @@ impl Render for Workspace {
             .bg(c.background)
             .text_color(c.foreground)
             .font_family(cx.theme().font_family.clone())
-            .child(self.render_content(cx))
+            .child(self.beside_assistant(self.render_content(cx), cx))
     }
 }
 

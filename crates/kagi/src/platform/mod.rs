@@ -1,6 +1,7 @@
 //! What the operating system and the network give the app: keychain, fonts, updates, previews.
 
 pub(crate) mod approval;
+pub(crate) mod assistant;
 pub(crate) mod fonts;
 pub(crate) mod http;
 pub(crate) mod mongo_tools;

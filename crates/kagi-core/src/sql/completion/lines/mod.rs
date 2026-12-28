@@ -25,6 +25,24 @@ pub enum LineGrammar {
     Nats,
 }
 
+/// Every command of `grammar`, one a line with its arguments, for a reader who doesn't know them.
+pub(crate) fn line_commands(grammar: LineGrammar) -> String {
+    let mut text = String::new();
+    for command in commands(grammar) {
+        text.push_str(command.name);
+        text.push_str(if command.args.is_empty() { ": " } else { " " });
+        text.push_str(command.hint);
+        for option in command.options {
+            text.push_str("; ");
+            text.push_str(option.word);
+            text.push_str(" is ");
+            text.push_str(option.hint);
+        }
+        text.push('\n');
+    }
+    text
+}
+
 /// Completions at the end of `before`, whose last line is the command being written.
 #[must_use]
 pub fn complete_line(catalog: &Catalog, grammar: LineGrammar, before: &str) -> Completions {

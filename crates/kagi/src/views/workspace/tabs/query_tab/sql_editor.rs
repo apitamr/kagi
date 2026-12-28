@@ -17,6 +17,15 @@ use crate::{
 /// How far around the cursor a join is looked for.
 const JOIN_WINDOW: usize = 64;
 
+/// What `engine`'s queries are colored as.
+pub fn code_language(engine: Engine) -> Language {
+    match engine.query_grammar() {
+        QueryGrammar::MongoCommands | QueryGrammar::ElasticRequests => Language::Json,
+        QueryGrammar::Lines(_) => Language::Redis,
+        QueryGrammar::Sql(_) => Language::Sql,
+    }
+}
+
 /// An editor for what `engine` runs, following the editor preferences and snippets as they change.
 pub fn new_editor(
     session: &LiveSession,
@@ -26,11 +35,7 @@ pub fn new_editor(
 ) -> Entity<Editor> {
     // SQL completions would only mislead where the engine takes JSON or line commands.
     let dialect = Dialect::of(engine);
-    let language = match engine.query_grammar() {
-        QueryGrammar::MongoCommands | QueryGrammar::ElasticRequests => Language::Json,
-        QueryGrammar::Lines(_) => Language::Redis,
-        QueryGrammar::Sql(_) => Language::Sql,
-    };
+    let language = code_language(engine);
     cx.new(|cx| {
         let mut editor = Editor::new(window, cx)
             .language(language)

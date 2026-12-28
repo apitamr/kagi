@@ -4,12 +4,15 @@ use gpui::{App, ElementId, IntoElement, Pixels, SharedString, Window, div, prelu
 
 use crate::{
     components::menu::{MenuEntry, MenuItem, menu_panel},
-    overlay::{PopupAlign, PopupTrigger, render_layer, render_trigger, use_popup_state},
+    overlay::{
+        PopupAlign, PopupTrigger, WINDOW_MARGIN, render_layer, render_trigger, use_popup_state,
+    },
+    styled::ScrollContainExt as _,
 };
 
 /**
  * A menu of actions opened from a trigger. Arrow keys move, Enter selects,
- * Escape closes. To open the same menu by right-clicking something, use
+ * Escape closes, and one taller than the window scrolls. To open the same menu by right-clicking something, use
  * [`crate::ContextMenu`].
  *
  * ```ignore
@@ -84,8 +87,16 @@ impl<T: PopupTrigger> RenderOnce for DropdownMenu<T> {
         }
 
         let menu = menu_panel(self.entries, &state, highlighted, self.min_width, cx);
+        let scroll = state.read(cx).scroll.clone();
+        let max_height = window.viewport_size().height - WINDOW_MARGIN * 2.;
+        let scrolling = move |panel| {
+            menu(panel)
+                .max_h(max_height)
+                .overflow_y_scroll()
+                .contain_scroll(&scroll)
+        };
         div()
             .child(trigger)
-            .child(render_layer(&state, self.align, menu, cx))
+            .child(render_layer(&state, self.align, scrolling, cx))
     }
 }

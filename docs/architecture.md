@@ -8,6 +8,7 @@ How the app is put together, for someone about to change it. The rules to follow
 - [Connections](#connections)
 - [Browsing and editing](#browsing-and-editing)
 - [The query editor](#the-query-editor)
+- [The assistant](#the-assistant)
 - [Structure and schemas](#structure-and-schemas)
 - [Maps and spatial data](#maps-and-spatial-data)
 - [Import, export and copy](#import-export-and-copy)
@@ -26,7 +27,7 @@ How the app is put together, for someone about to change it. The rules to follow
 
 Modules sit in folders by topic. A new file goes into the folder it fits, never loose beside `lib.rs` or `main.rs`.
 
-- **`kagi-core/src`**: `connections/`, `catalog/` (schema, DDL, roles, diagram), `sql/` (browsing, completion, lint, plans, safety), `data/` (results, edits, charts, import and export), `geo/`, `dumps/`, `app/` (settings, keymap, history, updates). Callers use the flat `kagi_core::Name` that `lib.rs` re-exports.
+- **`kagi-core/src`**: `connections/`, `catalog/` (schema, DDL, roles, diagram), `sql/` (browsing, completion, lint, plans, safety), `data/` (results, edits, charts, import and export), `geo/`, `dumps/`, `assistant/`, `app/` (settings, keymap, history, updates). Callers use the flat `kagi_core::Name` that `lib.rs` re-exports.
 - **`kagi-drivers/src`**: a folder per engine, plus `net/`, `shared/` and `programs/`.
 - **`kagi/src`**: `windows/`, `state/`, `platform/` (keychain, fonts, HTTP, updater), `dev/` (demo, snapshots) and `views/`. In `views/workspace/`: `tabs/` (a module per kind of tab), `panes/` (grid, chart, map, JSON, side panels) and `io/` (copy, import, export, dump, transfers).
 
@@ -101,6 +102,12 @@ There is one window: `windows/workspace_window.rs` and `views/shell/`. Views emi
 - **Safe mode and warnings** read the same scan of the statement (`sql/safety.rs`, `sql/destructive.rs`). A new engine's commands must be taught there too, or it runs changes unasked.
 - **Files:** a query tab can be a `.sql` file (`query_tab/file.rs`), and is unsaved when its text differs from the file.
 
+## The assistant
+
+- **What is sent** is written in `kagi_core`'s `assistant/prompt.rs`, with the newest of the chat before it asked of the same service (`recent_chat`): the engine, the schema's names and types, the front query and the statement that failed, with the first line of its error (`FailedRun`) without the values and the connection's own names it holds (`without_values`). `AssistantSettings::room` says how much fits. Rows and the connection's name, address and user must never reach it.
+- **The service** is any that takes OpenAI's chat completions (`platform/assistant.rs`). Its key is filed per origin (`AssistantSettings::key_entry`), so it never goes to another host, and in the connections' own `SecretStore`: a second store would write over the one keychain entry macOS has. A dropped receiver ends the request (`http::stoppable_agent`), however silent the service.
+- **The pane** (`workspace/panes/assistant_pane.rs`) belongs to its session's `Workspace`, which tells it what a question is about and opens the queries it writes, never running them.
+
 ## Structure and schemas
 
 - `Session::structure` returns a `kagi_core::TableStructure`. Edits collect in a `StructureDraft`, become `StructureChange`s, and `alter_statements` writes each engine's SQL, or says why it can't.
@@ -147,6 +154,7 @@ All in the app's data folder (`~/Library/Application Support/kagi` on macOS):
 | Backup schedules and their log | `backups.toml` |
 | Query history, per connection | `history/` |
 | Open tabs, per connection | `tabs/` |
-| Passwords | The system's keychain |
+| The chats with the assistant, per connection | `chats/` |
+| Passwords, the AI service's key | The system's keychain |
 
 **An unreadable file is never overwritten.** The session runs in memory and a toast says why. Demo mode (`make dev DEMO=1`) keeps everything in memory.

@@ -35,6 +35,7 @@
 - **Edit like a spreadsheet.** Changes wait until you review and apply them, in one transaction where the engine has them.
 - **A real SQL editor.** Completion from your schema, checks as you type, query plans, snippets and Vim keys.
 - **See the data.** Grid, JSON, charts, maps for spatial columns, and a diagram of the schema.
+- **Ask an assistant.** A chat that knows your schema and writes queries, with your own AI key or a model on your computer. Off until you set it up.
 - **Change the schema.** Edit columns, indexes and keys, and compare two schemas.
 - **Move data.** Import and export files, dump and restore, and schedule backups.
 - **Connect safely.** SSH tunnels, TLS, passwords in the system's keychain, and a safe mode for production.
@@ -69,7 +70,7 @@ The [latest release](https://github.com/apitamr/kagi/releases/latest) also has a
 
 ## Privacy
 
-Kagi has no telemetry, ads or account. It connects to the servers you add, and to GitHub to look for a new version. Only if you ask, it also fetches street maps from OpenStreetMap and MongoDB's backup tools from mongodb.org. Your connections and queries stay on your computer.
+Kagi has no telemetry, ads or account. It connects to the servers you add, and to GitHub to look for a new version. Only if you ask, it also fetches street maps from OpenStreetMap and MongoDB's backup tools from mongodb.org, and sends your questions, with your schema's names and your query, to the AI service you set up. Otherwise your connections and queries stay on your computer.
 
 ## Build from source
 

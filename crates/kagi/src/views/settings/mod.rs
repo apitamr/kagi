@@ -1,6 +1,7 @@
 //! The Settings page: a search and the sections down the side, the chosen one's settings or what the search finds beside them.
 
 mod about;
+mod assistant;
 mod fields;
 mod keys;
 mod snippets;
@@ -25,7 +26,16 @@ use crate::{
     windows::window_options,
 };
 
-actions!(settings, [OpenSettings, OpenAbout, CloseSettings, Dismiss]);
+actions!(
+    settings,
+    [
+        OpenSettings,
+        OpenAbout,
+        OpenAssistantSettings,
+        CloseSettings,
+        Dismiss
+    ]
+);
 
 const KEY_CONTEXT: &str = "Settings";
 const NAV_WIDTH: f32 = 200.;
@@ -97,6 +107,8 @@ pub enum Section {
     Snippets,
     /// The grids and how much a query reads, their maps, the schema diagram.
     Data,
+    /// The AI service the assistant asks.
+    Assistant,
     /// Which warnings ask before going on.
     Warnings,
     /// The version and its updates, sponsoring, the licences.
@@ -114,7 +126,7 @@ impl Section {
             Self::Keymap,
             Self::Warnings,
         ],
-        &[Self::Editor, Self::Snippets, Self::Data],
+        &[Self::Editor, Self::Snippets, Self::Data, Self::Assistant],
         &[Self::About],
     ];
 
@@ -125,6 +137,7 @@ impl Section {
             Self::Editor => "Editor",
             Self::Snippets => "Snippets",
             Self::Data => "Data",
+            Self::Assistant => "Assistant",
             Self::Warnings => "Warnings",
             Self::About => "About",
             Self::Keymap => "Keymap",
@@ -138,6 +151,7 @@ impl Section {
             Self::Editor => IconName::SquareCode,
             Self::Snippets => IconName::Braces,
             Self::Data => IconName::Table,
+            Self::Assistant => IconName::Sparkles,
             Self::Warnings => IconName::TriangleAlert,
             Self::About => IconName::Info,
             Self::Keymap => IconName::Command,
@@ -152,6 +166,10 @@ impl Section {
             Self::Snippets => "Your own SQL snippets: type a trigger in a query tab, then Tab.",
             Self::Data => {
                 "How results, tables, maps and diagrams show, and how many rows are read."
+            }
+            Self::Assistant => {
+                "A chat about your database, with an AI service you pick. It sees names and types, \
+                 your query and its error, never rows."
             }
             Self::Warnings => "Which actions ask before going on. Off, they just happen.",
             Self::About => {
@@ -180,6 +198,7 @@ pub struct SettingsView {
     search: Entity<TextInput>,
     /// SQL in the editor's look as it is set.
     sample: Entity<Editor>,
+    assistant: assistant::AssistantInputs,
     _search_changed: [Subscription; 2],
     _scale_changed: Subscription,
 }
@@ -205,6 +224,7 @@ impl SettingsView {
         cx.observe_global::<AppSettings>(|this, cx| {
             this.refresh_shortcuts(cx);
             this.sync_ui_text_size(cx);
+            this.sync_assistant(cx);
             cx.notify();
         })
         .detach();
@@ -248,7 +268,8 @@ impl SettingsView {
             }
         });
         let sample = cx.new(|cx| sample_editor(window, cx));
-        Self {
+        let assistant = assistant::AssistantInputs::new(window, cx);
+        let mut view = Self {
             focus_handle,
             section: Section::default(),
             recording: None,
@@ -261,9 +282,12 @@ impl SettingsView {
             ui_text_size,
             search,
             sample,
+            assistant,
             _search_changed: [search_changed, searched],
             _scale_changed: scale_changed,
-        }
+        };
+        view.sync_assistant(cx);
+        view
     }
 
     /// A reset or another window may have changed it.
@@ -280,6 +304,7 @@ impl SettingsView {
     pub fn show(&mut self, section: Section, cx: &mut Context<Self>) {
         self.section = section;
         self.stop_recording();
+        self.assistant.conceal(cx);
         self.search.update(cx, |search, cx| search.set_text("", cx));
         cx.notify();
     }
@@ -290,8 +315,19 @@ impl SettingsView {
         self.intercept = None;
     }
 
-    /// Escape: ends a search, else closes Settings.
+    /// Escape: leaves a field, hiding a key shown, else ends a search, else closes Settings.
     fn dismiss(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        let in_field = self.assistant.is_in_use(window, cx)
+            || self.keymap_search.focus_handle(cx).is_focused(window)
+            || self
+                .ui_text_size
+                .focus_handle(cx)
+                .contains_focused(window, cx);
+        if in_field {
+            self.assistant.conceal(cx);
+            window.focus(&self.focus_handle, cx);
+            return;
+        }
         if self.query(cx).is_none() {
             window.dispatch_action(Box::new(CloseSettings), cx);
             return;
@@ -379,6 +415,7 @@ impl SettingsView {
                 editor_section(form, &self.sample, &fonts.monospace, cx)
             }
             Section::Data => data_section(form, cx),
+            Section::Assistant => self.assistant.section(form, cx),
             Section::Snippets => snippets::snippets(form, cx),
             Section::Warnings => fields::warnings(form, cx),
             Section::General => fields::general(form, cx),

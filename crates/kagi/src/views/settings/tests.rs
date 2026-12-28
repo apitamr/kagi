@@ -1,3 +1,5 @@
+use std::{cell::Cell, rc::Rc};
+
 use gpui::{Entity, KeyUpEvent, Keystroke, TestAppContext, VisualTestContext};
 
 use super::*;
@@ -468,4 +470,190 @@ fn the_page_scrolls_over_the_editors_sample(cx: &mut TestAppContext) {
     cx.run_until_parked();
     let after = cx.debug_bounds("editor-sample").expect("the sample");
     assert!(after.top() < before.top());
+}
+
+#[gpui::test]
+fn an_api_key_is_kept_for_its_address_and_never_in_the_settings(cx: &mut TestAppContext) {
+    let (view, cx) = open(cx);
+    view.update(cx, |view, cx| view.show(Section::Assistant, cx));
+    cx.run_until_parked();
+    let set_url = |cx: &mut VisualTestContext, url: &str| {
+        let url = url.to_owned();
+        cx.update(|_, cx| {
+            app_settings::update(|settings| settings.assistant.url = url, cx).unwrap();
+        });
+        cx.run_until_parked();
+    };
+    let saved_key =
+        |cx: &mut VisualTestContext| view.read_with(cx, |view, _| view.assistant.saved_key());
+    // From the search back past Back, round to the last field: the key, its Save off while empty.
+    set_url(cx, "https://one.example.com/v1");
+    cx.simulate_keystrokes("shift-tab shift-tab");
+    cx.simulate_input("s3cret-of-one");
+    cx.simulate_keystrokes("enter");
+    cx.run_until_parked();
+    assert_eq!(saved_key(cx).as_deref(), Some("s3c*****"));
+    let saved = cx.update(|_, cx| format!("{:?}", app_settings::current(cx)));
+    assert!(!saved.contains("s3cret"), "{saved}");
+
+    set_url(cx, "https://two.example.com/v1");
+    assert_eq!(saved_key(cx), None, "another service's");
+    set_url(cx, "https://one.example.com/v2");
+    assert_eq!(
+        saved_key(cx).as_deref(),
+        Some("s3c*****"),
+        "the same service"
+    );
+}
+
+#[gpui::test]
+fn the_eye_shows_the_saved_key_until_it_closes(cx: &mut TestAppContext) {
+    let (view, cx) = open(cx);
+    cx.update(|_, cx| {
+        app_settings::update(
+            |settings| settings.assistant.url = "https://one.example.com/v1".into(),
+            cx,
+        )
+        .unwrap();
+        let entry = app_settings::current(cx).assistant.key_entry().unwrap();
+        crate::state::assistant::set_key(entry, Some("s3cret-of-one".into()), cx).detach();
+    });
+    cx.run_until_parked();
+    // The address given again looks for the key again.
+    let set_url = |cx: &mut VisualTestContext, url: &'static str| {
+        cx.update(|_, cx| {
+            app_settings::update(|settings| settings.assistant.url = url.into(), cx).unwrap();
+        });
+        cx.run_until_parked();
+    };
+    set_url(cx, "");
+    set_url(cx, "https://one.example.com/v1");
+    view.update(cx, |view, cx| view.show(Section::Assistant, cx));
+    cx.run_until_parked();
+    let field = |cx: &mut VisualTestContext| {
+        view.read_with(cx, |view, cx| view.assistant.key_field_text(cx))
+    };
+    let eye = |cx: &mut VisualTestContext| {
+        let bounds = cx.debug_bounds("text-input-reveal").expect("the eye");
+        cx.simulate_click(bounds.center(), gpui::Modifiers::none());
+        cx.run_until_parked();
+    };
+    let hidden = (String::new(), true);
+    let shown = ("s3cret-of-one".to_owned(), false);
+    assert_eq!(field(cx), hidden);
+    eye(cx);
+    assert_eq!(field(cx), shown);
+    eye(cx);
+    assert_eq!(field(cx), hidden);
+
+    eye(cx);
+    view.update(cx, |view, cx| view.show(Section::General, cx));
+    assert_eq!(field(cx), hidden, "another section");
+    view.update(cx, |view, cx| view.show(Section::Assistant, cx));
+    cx.run_until_parked();
+    eye(cx);
+    assert_eq!(field(cx), shown);
+    set_url(cx, "https://two.example.com/v1");
+    assert_eq!(field(cx), hidden, "never there to be saved for another");
+
+    // Escape hides it and leaves the field, and only then closes Settings.
+    set_url(cx, "https://one.example.com/v1");
+    let closed = Rc::new(Cell::new(0));
+    cx.update(|_, cx| {
+        let closed = closed.clone();
+        cx.on_action(move |_: &CloseSettings, _| closed.set(closed.get() + 1));
+    });
+    eye(cx);
+    assert_eq!(field(cx), shown);
+    cx.simulate_keystrokes("escape");
+    assert_eq!((field(cx), closed.get()), (hidden, 0));
+    cx.simulate_keystrokes("escape");
+    assert_eq!(closed.get(), 1);
+
+    // What is typed is the user's: the eye only hides it.
+    eye(cx);
+    let left_of_the_eye = cx
+        .debug_bounds("text-input-reveal")
+        .expect("the eye")
+        .left()
+        - px(20.);
+    let middle = cx
+        .debug_bounds("text-input-reveal")
+        .expect("the eye")
+        .center()
+        .y;
+    cx.simulate_click(
+        gpui::point(left_of_the_eye, middle),
+        gpui::Modifiers::none(),
+    );
+    cx.simulate_input("-2");
+    cx.simulate_keystrokes("escape");
+    assert_eq!(field(cx), ("s3cret-of-one-2".to_owned(), true));
+    assert_eq!(closed.get(), 1, "it only left the field");
+}
+
+#[gpui::test]
+fn a_service_is_picked_by_name_and_another_by_its_address(cx: &mut TestAppContext) {
+    use kagi_core::AssistantService::{Off, Ollama, OpenRouter, Other};
+    let (view, cx) = open(cx);
+    view.update(cx, |view, cx| view.show(Section::Assistant, cx));
+    let pick = |cx: &mut VisualTestContext, service| {
+        view.update_in(cx, |view, window, cx| {
+            view.pick_service(service, window, cx);
+        });
+        cx.run_until_parked();
+        let url = cx.update(|_, cx| app_settings::current(cx).assistant.url.clone());
+        let shown = view.read_with(cx, |view, cx| view.assistant.service(cx));
+        let has_key_box = cx.debug_bounds("text-input-reveal").is_some();
+        (shown, url, has_key_box)
+    };
+    let router = "https://openrouter.ai/api/v1".to_owned();
+    assert_eq!(pick(cx, OpenRouter), (OpenRouter, router.clone(), true));
+    // The address it had is a start for the new one, and typed text is no other service's key.
+    view.update(cx, |view, cx| view.assistant.type_key("for-the-router", cx));
+    assert_eq!(pick(cx, Other), (Other, router, true));
+    let typed = view.read_with(cx, |view, cx| view.assistant.key_field_text(cx));
+    assert_eq!(typed, (String::new(), true));
+    let ollama = "http://localhost:11434/v1".to_owned();
+    assert_eq!(pick(cx, Ollama), (Ollama, ollama, false));
+    assert_eq!(pick(cx, Off), (Off, String::new(), false));
+}
+
+#[gpui::test]
+fn the_models_are_asked_for_when_their_list_opens(cx: &mut TestAppContext) {
+    use crate::platform::assistant::fake;
+    let (view, cx) = open(cx);
+    cx.executor().allow_parking();
+    let (url, served) = fake::answering(
+        "200 OK",
+        "{\"data\":[{\"id\":\"b/two\"},{\"id\":\"a/one\"}]}",
+    );
+    cx.update(|_, cx| {
+        app_settings::update(|settings| settings.assistant.url = url, cx).unwrap();
+    });
+    view.update(cx, |view, cx| view.show(Section::Assistant, cx));
+    cx.run_until_parked();
+    assert!(!served.is_finished(), "a visit alone asks for nothing");
+    let toggle = |cx: &mut VisualTestContext| {
+        let bounds = cx.debug_bounds("assistant-model").expect("the list");
+        cx.simulate_click(bounds.center(), gpui::Modifiers::none());
+        cx.run_until_parked();
+    };
+    toggle(cx);
+    let (head, _) = served.join().unwrap();
+    assert!(head.starts_with("GET /v1/models "), "{head}");
+    cx.simulate_input("two");
+    cx.simulate_keystrokes("enter");
+    cx.run_until_parked();
+    let model = |cx: &mut VisualTestContext| {
+        cx.update(|_, cx| app_settings::current(cx).assistant.model.clone())
+    };
+    assert_eq!(model(cx), "b/two");
+
+    // The service is gone by now: the list is known, and any name can be typed.
+    toggle(cx);
+    cx.simulate_input("c/three");
+    cx.simulate_keystrokes("enter");
+    cx.run_until_parked();
+    assert_eq!(model(cx), "c/three");
 }

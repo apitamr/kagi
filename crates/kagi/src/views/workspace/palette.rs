@@ -14,6 +14,7 @@ const HISTORY: &str = "do:history";
 const DIAGRAM: &str = "do:diagram";
 const ACTIVITY: &str = "do:activity";
 const COMPARE: &str = "do:compare";
+const ASSISTANT: &str = "do:assistant";
 const DUMP: &str = "do:dump";
 const RESTORE: &str = "do:restore";
 const REFRESH_SCHEMA: &str = "do:refresh-schema";
@@ -114,6 +115,7 @@ impl Workspace {
             ),
         ]
         .into_iter()
+        .chain(self.assistant_action(cx))
         .chain(self.now_actions(cx))
         .chain(self.dumps(DumpJob::Dump).then(|| {
             Command::new(DUMP, "Dump the database to a file")
@@ -187,6 +189,7 @@ impl Workspace {
                 DIAGRAM => self.open_diagram(window, cx),
                 ACTIVITY => self.open_activity(window, cx),
                 COMPARE => self.open_compare(window, cx),
+                ASSISTANT => self.toggle_assistant(window, cx),
                 DUMP => self.start_dump(window, cx),
                 RESTORE => self.start_restore(window, cx),
                 REFRESH_SCHEMA => self.refresh_all(window, cx),
@@ -231,6 +234,18 @@ impl Workspace {
                 _ => {}
             }
         }
+    }
+
+    fn assistant_action(&self, cx: &App) -> Option<Command> {
+        self.takes_queries().then(|| {
+            with_keys(
+                Command::new(ASSISTANT, "AI assistant")
+                    .keywords(["chat", "ask", "write sql", "llm"])
+                    .icon(IconName::Sparkles),
+                "assistant",
+                cx,
+            )
+        })
     }
 
     /// The actions that depend on what is going on.

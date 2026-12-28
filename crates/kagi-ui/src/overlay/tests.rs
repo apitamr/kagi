@@ -136,3 +136,43 @@ fn keyboard_navigation_wraps_and_skips() {
     assert_eq!(step(Some(1), &selectable, false), Some(5));
     assert_eq!(step(None, &[], true), None);
 }
+
+struct LongMenu {
+    picked: Rc<RefCell<Option<usize>>>,
+}
+
+impl Render for LongMenu {
+    fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
+        let mut menu = DropdownMenu::new("menu", Button::new("open").label("Open"));
+        for ix in 0..100 {
+            let picked = self.picked.clone();
+            let item = MenuItem::new(format!("Item {ix}"));
+            menu = menu.item(item.on_select(move |_, _| *picked.borrow_mut() = Some(ix)));
+        }
+        div()
+            .size_full()
+            .child(div().debug_selector(|| "trigger".into()).child(menu))
+    }
+}
+
+#[gpui::test]
+fn a_menu_taller_than_the_window_scrolls_to_the_row_picked(cx: &mut TestAppContext) {
+    cx.update(crate::init);
+    let picked = Rc::new(RefCell::new(None));
+    let view_picked = picked.clone();
+    let (_, cx) = cx.add_window_view(move |_, _| LongMenu {
+        picked: view_picked,
+    });
+    cx.run_until_parked();
+    click_trigger(cx);
+    let popup = cx.debug_bounds("ui-popup").expect("popup open");
+    let window = cx.update(|window, _| window.viewport_size());
+    assert!(popup.top() >= px(0.) && popup.bottom() <= window.height);
+
+    // The last item, which the keyboard goes to, is now where the menu ends.
+    cx.simulate_keystrokes("up");
+    cx.run_until_parked();
+    let at = gpui::point(popup.center().x, popup.bottom() - px(16.));
+    cx.simulate_click(at, Modifiers::default());
+    assert_eq!(*picked.borrow(), Some(99));
+}

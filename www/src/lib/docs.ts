@@ -12,6 +12,7 @@ export const DOCS_GROUPS = [
     title: "Use",
     pages: [
       { slug: "query", label: "Query" },
+      { slug: "assistant", label: "Assistant" },
       { slug: "browse-and-edit", label: "Browse and edit data" },
       { slug: "structure", label: "Table structure" },
       { slug: "diagram", label: "Schema diagram" },

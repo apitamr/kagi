@@ -42,7 +42,7 @@ use crate::views::{
     settings::{OpenSettings, appearance_icon},
     workspace::{
         Commit, FocusOtherPane, Kept, NewQueryTab, OpenDiagram, OpenFile, OpenHistory, Rollback,
-        TabShown, Workspace,
+        TabShown, ToggleAssistant, Workspace,
     },
 };
 use crate::{
@@ -1270,6 +1270,11 @@ impl Shell {
                 .on_action(cx.listener(|this, _: &OpenHistory, window, cx| {
                     this.on_front(Workspace::open_history, window, cx);
                 }))
+                .on_action(cx.listener(
+                    |this, _: &ToggleAssistant, window, cx| {
+                        this.toggle_assistant(window, cx);
+                    },
+                ))
             })
     }
 }

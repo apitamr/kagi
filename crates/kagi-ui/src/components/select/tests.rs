@@ -304,3 +304,45 @@ fn the_menu_grows_past_its_button_and_keeps_labels_on_one_line(cx: &mut TestAppC
     cx.run_until_parked();
     assert_eq!(width(cx), open, "searching keeps the width");
 }
+
+struct Loading {
+    opened: usize,
+    value: SharedString,
+}
+
+impl Render for Loading {
+    fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        let view = cx.weak_entity();
+        div().size_full().child(
+            Select::new("late")
+                .items(fruit())
+                .searchable(true)
+                .accepts_typed(true)
+                .note(Some("Loading".into()))
+                .on_open(move |_, cx| {
+                    view.update(cx, |this, _| this.opened += 1).ok();
+                })
+                .on_change(cx.listener(|this, value: &SharedString, _, _| {
+                    this.value = value.clone();
+                })),
+        )
+    }
+}
+
+#[gpui::test]
+fn a_value_not_listed_can_be_typed_and_opening_is_told(cx: &mut TestAppContext) {
+    cx.update(crate::init);
+    let (view, cx) = cx.add_window_view(|_, _| Loading {
+        opened: 0,
+        value: SharedString::default(),
+    });
+    let mut pick = |typed: &str| {
+        cx.simulate_click(point(px(20.), px(10.)), Modifiers::default());
+        cx.simulate_input(typed);
+        cx.simulate_keystrokes("enter");
+        view.read_with(cx, |view, _| (view.opened, view.value.clone()))
+    };
+    assert_eq!(pick(" kiwi "), (1, "kiwi".into()));
+    assert_eq!(pick("ban"), (2, "banana".into()), "a match comes first");
+    assert_eq!(pick("apple"), (3, "apple".into()));
+}

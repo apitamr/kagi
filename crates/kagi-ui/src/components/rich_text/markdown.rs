@@ -260,13 +260,23 @@ impl RichDocument {
      */
     #[must_use]
     pub fn from_markdown(markdown: &str) -> Self {
-        Self::from_blocks(parse_blocks(markdown))
+        let (blocks, starts) = parse_blocks(markdown);
+        let mut doc = Self::from_blocks(blocks);
+        // Only a list's first item says where it starts.
+        for (ix, start) in starts {
+            if doc.list_number(ix) == 1 {
+                doc.block_mut(ix).start = Some(start);
+            }
+        }
+        doc
     }
 }
 
-fn parse_blocks(markdown: &str) -> Vec<Block> {
+/// The blocks, and the number written on each numbered item but those of a 1.
+fn parse_blocks(markdown: &str) -> (Vec<Block>, Vec<(usize, usize)>) {
     let lines: Vec<&str> = markdown.lines().collect();
     let mut blocks = Vec::new();
+    let mut starts = Vec::new();
     /*
      * The block being continued by following lines, with its raw inline
      * Markdown (parsed when it ends).
@@ -326,6 +336,13 @@ fn parse_blocks(markdown: &str) -> Vec<Block> {
         }
         if let Some((kind, indent, rest)) = list_item(line) {
             flush(&mut open, &mut blocks);
+            let number = numbered_marker(trimmed).and_then(|digits| trimmed[..digits].parse().ok());
+            let goes_on = blocks
+                .last()
+                .is_some_and(|last: &Block| last.kind == kind && last.indent == indent);
+            if let Some(number) = number.filter(|number| *number != 1 && !goes_on) {
+                starts.push((blocks.len(), number));
+            }
             open = Some((kind, indent, rest.to_string()));
             continue;
         }
@@ -338,7 +355,7 @@ fn parse_blocks(markdown: &str) -> Vec<Block> {
         }
     }
     flush(&mut open, &mut blocks);
-    blocks
+    (blocks, starts)
 }
 
 /**

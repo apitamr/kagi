@@ -1,6 +1,7 @@
 //! GPUI-free domain model for kagi: profiles, the catalog, queries, results and driver traits.
 
 mod app;
+mod assistant;
 mod catalog;
 mod connections;
 mod data;
@@ -18,6 +19,15 @@ pub use app::keymap;
 pub use app::last_session::{LastSession, RecentConnection};
 pub use app::omarchy::{OmarchyTheme, ThemeCandidate, current_theme, match_theme, omarchy_dir};
 pub use app::recent_work::{RecentQuery, recent_queries};
+pub use assistant::answer::{AnswerPart, answer_parts};
+pub use assistant::chat::{
+    AnswerEnd, AnswerPiece, ChatId, Exchange, TokenCount, answer_pieces, chat_refusal,
+    chat_request, context_limit, context_percent, is_too_long, listed_models, recent_chat,
+    that_fit, token_count, unstreamed_answer, was_cut,
+};
+pub use assistant::prompt::{FailedRun, assistant_question, assistant_rules};
+pub use assistant::saved::SavedChats;
+pub use assistant::settings::{AssistantService, AssistantSettings, key_hint};
 pub use catalog::activity::{Activity, Kill, Phase, age_text, busiest_first};
 pub use catalog::alter::{
     AlterPlan, AlterRefused, AlterTarget, NewColumn, StructureChange, alter_statements,

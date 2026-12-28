@@ -20,7 +20,7 @@ How the larger components work inside, and the traps in them. Read the one you a
 
 ### Select
 
-- `Select` is single-value (`value`/`on_change`) or multi-select (`values`/`on_values_change`, toggles and stays open).
+- `Select` is single-value (`value`/`on_change`) or multi-select (`values`/`on_values_change`, toggles and stays open). `accepts_typed` adds the search's text as a last option, so a list still loading (`on_open`) or not whole never keeps the user from a value.
 
 ### NumberInput
 
@@ -251,6 +251,9 @@ How the larger components work inside, and the traps in them. Read the one you a
 - The IME handler works in offsets into `plain_text()` (blocks joined by `\n`).
 - Toolbar controls take focus when clicked, so their handlers focus the editor again.
 - Clipboard copies carry Markdown in the metadata behind `CLIPBOARD_TAG`.
+- Code is in the mono font, and `code_language` colors code blocks as the editor would (`editor/code_colors.rs`), parsed again only when a block's text changes. A fence's own language is not kept.
+- `bare` drops the frame, the padding and the box of code, for read-only text inside something else (an answer in a chat).
+- `Block::start` keeps the number a list starts at; only its first item's counts.
 
 ## Data views
 

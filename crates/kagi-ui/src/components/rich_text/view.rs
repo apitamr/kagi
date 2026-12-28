@@ -21,10 +21,11 @@ use crate::{
     Icon, IconName,
     components::{
         Button, InputEvent, Select, SelectItem, Separator, TextInput, Toggle,
+        editor::CodeColors,
         input::text::{range_from_utf16, range_to_utf16},
     },
     styled::{FocusRingExt, ScrollContainExt, Sizable, StyledExt},
-    theme::{ActiveTheme, Radius, ThemeColors},
+    theme::{ActiveTheme, Radius, Theme, ThemeColors},
 };
 
 const LINE_HEIGHT: f32 = 1.6;
@@ -169,7 +170,7 @@ fn scroll_into_view(handle: &ScrollHandle, rect: Bounds<Pixels>, window: &mut Wi
 
 fn text_runs(
     block: &Block,
-    family: &SharedString,
+    theme: &Theme,
     weight: FontWeight,
     color: Hsla,
     strike_all: bool,
@@ -179,7 +180,11 @@ fn text_runs(
     let mut runs: Vec<TextRun> = block
         .runs()
         .map(|(range, style)| {
-            let mut font = font(family.clone());
+            let mut font = font(if style.code {
+                theme.mono_font_family.clone()
+            } else {
+                theme.font_family.clone()
+            });
             font.weight = if style.bold { FontWeight::BOLD } else { weight };
             font.style = if style.italic {
                 FontStyle::Italic
@@ -307,16 +312,18 @@ impl RichTextEditor {
         let text = SharedString::from(block.text.clone());
         let styled = if block.text.is_empty() {
             StyledText::new(text)
+        } else if block.kind == BlockKind::Code {
+            let mut kept = self.code_colors.borrow_mut();
+            let colors = kept
+                .remove(&ix)
+                .filter(|colors| colors.is_of(&block.text))
+                .unwrap_or_else(|| CodeColors::new(self.code_language, &block.text));
+            let styled = StyledText::new(text).with_highlights(colors.styles(theme));
+            kept.insert(ix, colors);
+            styled
         } else {
-            StyledText::new(text).with_runs(text_runs(
-                block,
-                &theme.font_family,
-                weight,
-                color,
-                checked,
-                marked,
-                &c,
-            ))
+            StyledText::new(text)
+                .with_runs(text_runs(block, theme, weight, color, checked, marked, &c))
         };
 
         let selected = (in_selection && !range.is_empty()).then(|| {
@@ -424,10 +431,12 @@ impl RichTextEditor {
                 .child(text)
                 .into_any_element(),
             BlockKind::Code => row
-                .bg(c.muted)
+                .font_mono(cx)
                 .px_3()
                 .py_2()
-                .rounded(theme.radius(Radius::Md))
+                .when(!self.bare, |this| {
+                    this.bg(c.muted).rounded(theme.radius(Radius::Md))
+                })
                 .child(text)
                 .into_any_element(),
             BlockKind::Heading(_) => row
@@ -820,8 +829,7 @@ impl Render for RichTextEditor {
             .contain_scroll(&self.scroll)
             .when_some(self.height, gpui::Styled::h)
             .when_some(self.max_height, gpui::Styled::max_h)
-            .px_4()
-            .py_3()
+            .when(!self.bare, |this| this.px_4().py_3())
             .cursor(CursorStyle::IBeam)
             .on_mouse_down(MouseButton::Left, cx.listener(Self::on_mouse_down))
             .on_mouse_move(cx.listener(Self::on_mouse_move))
@@ -911,11 +919,13 @@ impl Render for RichTextEditor {
             .flex()
             .flex_col()
             .w_full()
-            .bg(c.background)
-            .border_1()
-            .border_color(c.border)
-            .radius(Radius::Lg, cx)
-            .focus_ring(cx)
+            .when(!self.bare, |this| {
+                this.bg(c.background)
+                    .border_1()
+                    .border_color(c.border)
+                    .radius(Radius::Lg, cx)
+                    .focus_ring(cx)
+            })
             .overflow_hidden()
             .children(toolbar)
             .children(link_bar)

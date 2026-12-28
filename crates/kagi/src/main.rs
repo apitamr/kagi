@@ -21,7 +21,7 @@ use dev::snapshot;
 use gpui::{App, AppContext as _};
 use kagi_core::{Error, MemorySecrets, MemoryStore, Profiles, TomlFileStore};
 use platform::{mongo_tools, storage, updater};
-use state::{app_settings, backups, keymap, last_session, snippets};
+use state::{app_settings, assistant, backups, keymap, last_session, snippets};
 use ui::{Toast, ToastVariant};
 use views::{engine_picker, settings, shell, workspace};
 use windows::{app_menu, window_options, workspace_window};
@@ -71,10 +71,20 @@ fn main() {
             cx.on_action(|_: &settings::OpenAbout, cx| {
                 workspace_window::show_settings(Some(settings::Section::About), cx);
             });
+            cx.on_action(|_: &settings::OpenAssistantSettings, cx| {
+                workspace_window::show_settings(Some(settings::Section::Assistant), cx);
+            });
             // The user's shortcuts over the defaults the views just bound.
             keymap::init(cx);
             updater::init(cx);
             let (profiles, load_error) = load_profiles();
+            // Connections kept in memory this once, as unreadable, leave the AI service's key in the keychain.
+            let keys = if load_error.is_some() {
+                storage::keychain().into()
+            } else {
+                profiles.secrets()
+            };
+            assistant::init(keys, cx);
             if let Some(error) = load_error {
                 notices.push(load_failure(
                     "Saved connections could not be loaded",

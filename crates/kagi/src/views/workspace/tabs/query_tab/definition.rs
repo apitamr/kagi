@@ -1,7 +1,7 @@
 //! A query tab opened on an object's definition can save its text back in place of the object.
 
 use gpui::{App, Context, SharedString, Window};
-use kagi_core::{DbObject, Replacement, replace_plan, saves_back};
+use kagi_core::{DbObject, FailedRun, Replacement, replace_plan, saves_back};
 use ui::prelude::*;
 
 use super::{QueryTab, QueryTabEvent, RunState, refuse, tool};
@@ -64,6 +64,8 @@ impl QueryTab {
     ) {
         let task = self.session.alter(plan, cx);
         self.state = RunState::Running;
+        self.failed = None;
+        let text = self.text(cx);
         cx.notify();
         cx.spawn_in(window, async move |this, cx| {
             let saved = task.await;
@@ -77,6 +79,7 @@ impl QueryTab {
                     }
                     Err(error) => {
                         this.state = RunState::Failed(error.to_string().into());
+                        this.failed = FailedRun::new(text, &error);
                         window.push_toast(cx, failed(&error));
                     }
                 }

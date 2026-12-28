@@ -1,6 +1,7 @@
 //! State shared by every window: settings, shortcuts, sessions, backups and snippets.
 
 pub(crate) mod app_settings;
+pub(crate) mod assistant;
 pub(crate) mod backups;
 pub(crate) mod connection_files;
 pub(crate) mod connections;

@@ -46,6 +46,7 @@ pub(crate) fn init(cx: &mut App) {
 }
 
 type ChangeHandler = Rc<dyn Fn(&SharedString, &mut Window, &mut App)>;
+type OpenHandler = Rc<dyn Fn(&mut Window, &mut App)>;
 type ValuesHandler = Rc<dyn Fn(&[SharedString], &mut Window, &mut App)>;
 type ClickHandler = Rc<dyn Fn(&ClickEvent, &mut Window, &mut App)>;
 
@@ -176,6 +177,9 @@ pub struct Select {
     searchable: bool,
     search_placeholder: SharedString,
     empty_text: SharedString,
+    note: Option<SharedString>,
+    accepts_typed: bool,
+    on_open: Option<OpenHandler>,
     on_change: Option<ChangeHandler>,
     on_values_change: Option<ValuesHandler>,
 }
@@ -196,6 +200,9 @@ impl Select {
             searchable: false,
             search_placeholder: "Search…".into(),
             empty_text: "No results.".into(),
+            note: None,
+            accepts_typed: false,
+            on_open: None,
             on_change: None,
             on_values_change: None,
         }
@@ -281,6 +288,30 @@ impl Select {
     #[must_use]
     pub fn empty_text(mut self, text: impl Into<SharedString>) -> Self {
         self.empty_text = text.into();
+        self
+    }
+
+    /// A muted line under the options, whatever matches: that more are loading, or why there are none.
+    #[must_use]
+    pub fn note(mut self, note: Option<SharedString>) -> Self {
+        self.note = note;
+        self
+    }
+
+    /**
+     * Offers what is typed in the search field as an option of its own, after the matches, when
+     * no option has that value: for a list that may not be whole.
+     */
+    #[must_use]
+    pub fn accepts_typed(mut self, accepts_typed: bool) -> Self {
+        self.accepts_typed = accepts_typed;
+        self
+    }
+
+    /// Called as the popup opens, for options that are only loaded once wanted.
+    #[must_use]
+    pub fn on_open(mut self, handler: impl Fn(&mut Window, &mut App) + 'static) -> Self {
+        self.on_open = Some(Rc::new(handler));
         self
     }
 }
@@ -478,7 +509,7 @@ fn choose(
 
 impl RenderOnce for Select {
     #[allow(clippy::too_many_lines)] // One popup: rows, status line and key handlers.
-    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
+    fn render(mut self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let popup = use_popup_state(&self.id, window, cx);
         let search = self.searchable.then(|| {
             let search = use_search_state(
@@ -515,7 +546,14 @@ impl RenderOnce for Select {
                 disabled: self.disabled,
                 leading: None,
                 icon: IconName::ChevronsUpDown,
-                on_click: None,
+                on_click: self.on_open.take().map(|on_open| -> ClickHandler {
+                    let popup = popup.clone();
+                    Rc::new(move |_, window, cx| {
+                        if !popup.read(cx).open {
+                            on_open(window, cx);
+                        }
+                    })
+                }),
             },
             &popup,
         );
@@ -530,7 +568,16 @@ impl RenderOnce for Select {
         let query = search
             .as_ref()
             .map_or_default(|s| s.read(cx).input.read(cx).text().clone());
-        let visible: Vec<usize> = group_together(&self.items, &select_matches(&self.items, &query));
+        let mut visible = group_together(&self.items, &select_matches(&self.items, &query));
+        let typed = query.trim();
+        if self.accepts_typed
+            && !typed.is_empty()
+            && !self.items.iter().any(|item| item.value == typed)
+        {
+            visible.push(self.items.len());
+            let label = format!("Use “{typed}”");
+            self.items.push(SelectItem::new(typed.to_owned(), label));
+        }
         // Positions (into `visible`) that keyboard navigation may land on.
         let selectable: Rc<Vec<usize>> = Rc::new(
             visible
@@ -659,13 +706,17 @@ impl RenderOnce for Select {
         }
         let child_ix = Rc::new(child_ix);
 
-        let status = visible.is_empty().then(|| {
+        let status = self
+            .note
+            .clone()
+            .or_else(|| visible.is_empty().then(|| self.empty_text.clone()));
+        let status = status.map(|status| {
             div()
                 .px_2()
                 .py_1p5()
                 .text_size(font_size_sm)
                 .text_color(c.muted_foreground)
-                .child(self.empty_text.clone())
+                .child(status)
         });
 
         let scroll = popup.read(cx).scroll.clone();

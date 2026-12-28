@@ -208,7 +208,11 @@ fn run(len: usize, font: &Font, color: Hsla) -> TextRun {
     }
 }
 
-fn highlight_style(highlight: Highlight, syntax: &SyntaxColors, muted: Hsla) -> (Hsla, bool) {
+pub(super) fn highlight_style(
+    highlight: Highlight,
+    syntax: &SyntaxColors,
+    muted: Hsla,
+) -> (Hsla, bool) {
     match highlight {
         Highlight::Comment => (syntax.comment, true),
         Highlight::Keyword => (syntax.keyword, false),

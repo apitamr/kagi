@@ -346,3 +346,31 @@ fn delete_across_blocks_joins_them() {
     assert_eq!(at, Pos::new(0, 2));
     assert_eq!(doc.to_markdown().trim_end(), "# He**ld** tail");
 }
+
+#[test]
+fn a_list_keeps_the_number_it_starts_at() {
+    let doc = RichDocument::from_markdown("2. two\n3. three\n\ntext\n\n1. one\n7. two");
+    let numbers: Vec<_> = [0, 1, 3, 4].map(|ix| doc.list_number(ix)).into();
+    assert_eq!(numbers, [2, 3, 1, 2]);
+    assert_eq!(RichDocument::from_markdown(&doc.to_markdown()), doc);
+}
+
+#[gpui::test]
+fn bare_code_is_as_tall_as_its_lines_and_still_copies(cx: &mut TestAppContext) {
+    cx.update(crate::init);
+    let (editor, cx) = cx.add_window_view(|window, cx| {
+        RichTextEditor::new(window, cx)
+            .read_only(true)
+            .bare(true)
+            .code_language(Language::Redis)
+            .markdown("```\nGET a\nGET b\n```")
+    });
+    cx.update(|window, cx| window.focus(&editor.focus_handle(cx), cx));
+    cx.simulate_keystrokes("secondary-a secondary-c");
+    let copied = cx.read_from_clipboard().and_then(|item| item.text());
+    assert_eq!(copied.as_deref(), Some("GET a\nGET b"));
+    cx.simulate_input("x");
+    editor.read_with(cx, |editor, _| {
+        assert_eq!(editor.plain_text(), "GET a\nGET b");
+    });
+}

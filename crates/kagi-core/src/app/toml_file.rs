@@ -2,7 +2,8 @@
 
 use std::{
     fmt::Write as _,
-    fs, io,
+    fs,
+    io::{self, Write as _},
     path::{Path, PathBuf},
 };
 
@@ -42,6 +43,36 @@ pub(crate) fn write<T: Serialize>(path: &Path, value: &T) -> Result<()> {
     }
     replace_file(path, text.as_bytes(), Durability::Durable)
         .map_err(|error| storage_error(path, "write", error))
+}
+
+/**
+ * Adds `value` to the end of `path`, creating it and its folder: for arrays of tables, which TOML
+ * lets go on there. What a failed write left is taken off again.
+ *
+ * # Errors
+ * [`Error::Storage`] if it cannot be encoded or written.
+ */
+pub(crate) fn append<T: Serialize>(path: &Path, value: &T) -> Result<()> {
+    let text =
+        toml::to_string_pretty(value).map_err(|error| storage_error(path, "encode", error))?;
+    let write = || {
+        if let Some(dir) = path.parent() {
+            fs::create_dir_all(dir)?;
+        }
+        let mut file = fs::OpenOptions::new()
+            .create(true)
+            .append(true)
+            .open(path)?;
+        let len = file.metadata()?.len();
+        let written = file
+            .write_all(format!("{text}\n").as_bytes())
+            .and_then(|()| file.sync_data());
+        if written.is_err() {
+            file.set_len(len).ok();
+        }
+        written
+    };
+    write().map_err(|error| storage_error(path, "write", error))
 }
 
 /// The file in `dir` for `connection`'s own data, named so no id can reach outside the folder.

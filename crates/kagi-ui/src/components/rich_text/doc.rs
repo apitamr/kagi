@@ -169,6 +169,8 @@ pub struct Block {
     pub text: String,
     /// Styled runs covering `text`.
     pub spans: Vec<Span>,
+    /// The number a numbered list starts at, on its first item; `None` is 1.
+    pub start: Option<usize>,
 }
 
 impl Block {
@@ -193,6 +195,7 @@ impl Block {
             indent: 0,
             text,
             spans,
+            start: None,
         }
     }
 
@@ -566,12 +569,13 @@ impl RichDocument {
     /**
      * The number shown before numbered item `ix`: one more than the
      * previous numbered item at its depth, unless something shallower or a
-     * non-list block comes between.
+     * non-list block comes between: then its own [`Block::start`].
      */
     #[must_use]
     pub fn list_number(&self, ix: usize) -> usize {
         let indent = self.blocks[ix].indent;
-        let mut number = 1;
+        let mut first = &self.blocks[ix];
+        let mut before = 0;
         for block in self.blocks[..ix].iter().rev() {
             if !block.kind.is_list() || block.indent < indent {
                 break;
@@ -580,10 +584,11 @@ impl RichDocument {
                 if block.kind != BlockKind::Numbered {
                     break;
                 }
-                number += 1;
+                before += 1;
+                first = block;
             }
         }
-        number
+        first.start.unwrap_or(1) + before
     }
 
     /// Inserts a block before index `ix`.

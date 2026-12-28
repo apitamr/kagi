@@ -15,6 +15,7 @@ How Kagi talks to each engine, and what is unusual about each. The contract is `
 - **Calls block.** The app runs them on a background executor. A driver never depends on `gpui` or `ui`.
 - **Connect through `kagi_drivers::connect`**, never a driver directly: it opens the SSH tunnel first. A driver dials `ConnectionProfile::via` when it is set, and still names `host` to TLS.
 - **`Session::apply` is all or nothing**: one transaction, and every update or delete must hit exactly one row. An engine that can't promise that says so through `Engine::saves_whole`, and a failed save then reloads the page and says which changes stayed.
+- **An error's first line is the server's message.** What it says about the row (PostgreSQL's detail) goes on a later line: the assistant sends the first alone (`FailedRun`).
 - **Stop works.** `Session::canceller` is taken before the session's lock, so it reaches a running statement.
 - **SQL built in core** quotes through `Dialect::quote` and passes values as parameters. Never call `quote_identifier` directly.
 - **rustls drivers call `crate::rustls_ready` first**, which makes ring the default provider (SQL Server's client brings aws-lc in).

@@ -236,8 +236,10 @@ pub fn connect(
         };
         let (history, history_error) = History::open(storage::history_store(&kept_as));
         let (tabs, tabs_error) = OpenTabs::open(storage::tabs_store(&kept_as));
-        let errors: Vec<Error> = history_error.into_iter().chain(tabs_error).collect();
-        let kept = Kept::new(history, tabs);
+        let (chat, chat_error) = storage::saved_chat(&kept_as);
+        let errors = [history_error, tabs_error, chat_error];
+        let errors: Vec<Error> = errors.into_iter().flatten().collect();
+        let kept = Kept::new(history, tabs, chat);
         Ok::<_, Error>((session, catalog, databases, kept, errors))
     };
     let profiles = profiles.clone();

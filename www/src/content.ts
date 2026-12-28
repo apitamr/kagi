@@ -157,6 +157,11 @@ export const CONTACTS: Array<{
     what: "Its own backup tools, checked against its signature.",
     when: "Only if you ask Kagi to download them",
   },
+  {
+    name: "Your AI service",
+    what: "Your question, your schema's names and your query. Never rows.",
+    when: "Only if you set one up and ask it",
+  },
 ]
 
 /** One row of a comparison with another client: what each side offers. */

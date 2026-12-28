@@ -13,7 +13,7 @@ export function Contacts() {
       </h2>
       <p className="mt-5 max-w-[39rem] text-lg text-pretty text-mute md:text-xl">
         No account and no telemetry. Passwords stay in your system's keychain.
-        These four are everything the app ever contacts.
+        These five are everything the app ever contacts.
       </p>
       <ul className="mt-10 border-b">
         {CONTACTS.map((contact) => (
