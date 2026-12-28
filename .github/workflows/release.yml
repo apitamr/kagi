@@ -295,6 +295,9 @@ jobs:
             fi
             snapcraft upload --release=stable "$snap"
           done
+          # An upload leaves the listing's icon, summary and description as they
+          # were. Either snap has them; forced, over edits in the dashboard.
+          snapcraft upload-metadata --force "$snap"
 
   # The package repositories on this repository's GitHub Pages
   # (https://apitamr.github.io/kagi): APT, pacman and Flatpak,

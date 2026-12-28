@@ -33,9 +33,10 @@ export const ENGINES: Array<[name: string, logo: string]> = [
 ]
 
 /** The app filmed doing one thing, in `assets/clips`. */
-export type ClipName = "ask" | "edit" | "diagram" | "map" | "messages"
+export type ClipName =
+  "ask" | "assistant" | "edit" | "diagram" | "map" | "messages"
 
-/** The four things the home page shows it doing, a tab each. */
+/** The five things the home page shows it doing, a tab each. */
 export const TABS: Array<{
   clip: ClipName
   title: string
@@ -47,10 +48,17 @@ export const TABS: Array<{
 }> = [
   {
     clip: "ask",
-    title: "Ask",
+    title: "Write",
     body: "The editor knows your tables and columns, so it finishes the line with you. Run it, and turn the rows into a chart.",
     alt: "A query typed with autocomplete, run, then its rows drawn as a bar chart.",
     focus: "72%",
+  },
+  {
+    clip: "assistant",
+    title: "Ask",
+    body: "Ask in plain words, and an assistant that knows your schema writes the query. You run it. Bring your own AI key, or a model on your computer.",
+    alt: "A question typed to the assistant, its query opened in a tab and run, and the rows that answer it.",
+    focus: "100%",
   },
   {
     clip: "edit",

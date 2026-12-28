@@ -4,7 +4,7 @@ import { Clip } from "@/components/clip"
 import { TABS } from "@/content"
 import { cn } from "@/lib/utils"
 
-/** The app itself, filmed doing four things in one window; it changes only when somebody picks another. */
+/** The app itself, filmed doing five things in one window; it changes only when somebody picks another. */
 export function AppTabs() {
   const [at, setAt] = useState(0)
   const tab = TABS[at]

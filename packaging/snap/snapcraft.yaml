@@ -20,7 +20,8 @@ description: |
   SQLite, DuckDB, SQL Server, ClickHouse, CockroachDB, MongoDB, Redis and
   S3-compatible object storage, in one window: browse and edit tables,
   run queries, compare schemas, dump and restore, through SSH tunnels and
-  TLS.
+  TLS. An optional AI assistant writes queries for you to run, with your
+  own key or a model on your computer. It is never sent your rows.
 website: https://github.com/apitamr/kagi
 contact: https://github.com/apitamr/kagi/issues
 issues: https://github.com/apitamr/kagi/issues

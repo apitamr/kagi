@@ -55,7 +55,7 @@ The `.dmg`'s window is laid out by `packaging/macos/dmg_settings.py` with dmgbui
 GitHub Pages serves an APT, a pacman and a Flatpak repository, made again after each release by `scripts/linux/repos.sh` from the last three releases. The `.deb` and the Flatpak carry their repository's address, so both update with the system.
 
 - **Flatpak:** the app's id is `io.github.apitamr.kagi_releases.Kagi`, from when Kagi was published in kagi-releases. It stays, as another id would be another app to the copies already installed. It has no dump tools inside, so dumps say they are missing.
-- **Snap:** strict confinement. `password-manager-service` and `ssh-keys` are connected by hand until the Store connects them itself.
+- **Snap:** strict confinement. `password-manager-service` and `ssh-keys` are connected by hand until the Store connects them itself. Each release replaces the listing's icon, summary and description with the snap's, so change those in this repository, not in the dashboard; its links and licence are set in the dashboard.
 
 ## The updater
 
