@@ -766,7 +766,7 @@ impl RichTextEditor {
         let Some(pos) = self.pos_for_point(event.position) else {
             return;
         };
-        if (event.modifiers.secondary() || self.read_only)
+        if (event.modifiers.secondary(cx) || self.read_only)
             && let Some((url, _)) = self.doc.link_at(pos)
         {
             cx.emit(RichTextEvent::LinkClicked(url));

@@ -12,12 +12,12 @@ publish = false
 # Reading Shapefiles shared as a .zip and writing Excel workbooks: deflate only.
 zip = { version = "6", default-features = false, features = ["deflate-flate2-zlib-rs"] }
 image = { version = "0.25", default-features = false, features = ["png", "jpeg", "webp"] }
-# GPUI is consumed from Zed's repository, pinned to a single commit.
-# Bump deliberately: GPUI has no stability guarantees between revisions.
-gpui = { git = "https://github.com/zed-industries/zed", rev = "b54cc1d0acc8fe3f7581721ee1195516e7581f9d" }
+# Pinned to one release. Bump deliberately: GPUI has no stability guarantees
+# between them.
+gpui = "=0.3.0"
 # `wayland` and `x11` only build on Linux (Omarchy's Hyprland is Wayland;
 # X11 is the fallback); `font-kit` only on macOS.
-gpui_platform = { git = "https://github.com/zed-industries/zed", rev = "b54cc1d0acc8fe3f7581721ee1195516e7581f9d", features = ["font-kit", "wayland", "x11", "runtime_shaders"] }
+gpui_platform = { version = "=0.3.0", features = ["font-kit", "wayland", "x11", "runtime_shaders"] }
 # Imported as `ui` everywhere.
 ui = { package = "kagi-ui", path = "crates/kagi-ui" }
 kagi-core = { path = "crates/kagi-core" }

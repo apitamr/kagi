@@ -2,8 +2,8 @@
 
 use gpui::{
     App, Bounds, ContentMask, ElementId, ElementInputHandler, Entity, GlobalElementId,
-    InspectorElementId, IntoElement, LayoutId, PaintQuad, Pixels, Point, SharedString, Style,
-    TextAlign, TextRun, UnderlineStyle, Window, fill, point, prelude::*, px, relative, size,
+    InspectorElementId, LayoutId, PaintQuad, Pixels, Point, SharedString, Style, TextAlign,
+    TextRun, UnderlineStyle, Window, fill, point, prelude::*, px, relative, size,
 };
 use smallvec::SmallVec;
 
@@ -29,14 +29,6 @@ pub struct PrepaintState {
     scroll: Point<Pixels>,
     cursor: Option<PaintQuad>,
     selection: SmallVec<[PaintQuad; 3]>,
-}
-
-impl IntoElement for TextElement {
-    type Element = Self;
-
-    fn into_element(self) -> Self::Element {
-        self
-    }
 }
 
 const CURSOR_WIDTH: Pixels = px(1.);

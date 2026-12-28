@@ -237,11 +237,12 @@ fn a_long_list_stays_scrolled_while_the_pointer_moves_over_it(cx: &mut TestAppCo
     cx.run_until_parked();
     let popup = cx.debug_bounds("ui-popup").expect("popup opened");
     let inside = popup.center();
-    cx.simulate_event(gpui::ScrollWheelEvent {
+    cx.simulate_event(gpui::ScrollEvent {
         position: inside,
         delta: gpui::ScrollDelta::Pixels(point(px(0.), px(-2000.))),
         modifiers: Modifiers::default(),
         touch_phase: gpui::TouchPhase::Moved,
+        ..gpui::ScrollEvent::default()
     });
     // Hovering rows redraws the select; the list must keep its scroll.
     for step in 0..4 {

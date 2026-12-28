@@ -56,7 +56,7 @@ const LINES_WIDTH: f32 = 160.;
 pub fn init(cx: &mut App) {
     let ctx = Some(KEY_CONTEXT);
     cx.bind_keys([
-        KeyBinding::new("secondary-w", CloseSettings, ctx),
+        KeyBinding::new(ui::secondary!("w"), CloseSettings, ctx),
         KeyBinding::new("escape", Dismiss, ctx),
     ]);
     keymap::bind_defaults(shortcuts(), cx);

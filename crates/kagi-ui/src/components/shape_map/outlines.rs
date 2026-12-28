@@ -1,15 +1,15 @@
 /*!
  * The faint map under the features when there are no tiles: land as
- * polygons, borders as lines, in Web Mercator. Paths are kept for the scale
- * they were made at: a pan shifts them, only a zoom or a resize remakes them.
+ * polygons, borders as lines, in Web Mercator. Points are kept for the scale
+ * they were placed at: a pan shifts them, only a zoom or a resize remakes them.
  */
 
 use std::sync::Arc;
 
-use gpui::{Bounds, Hsla, Path, Pixels, Point, Window, point, px};
+use gpui::{Bounds, Hsla, Pixels, Point, Window, point, px};
 
 use super::super::{
-    chart::paint::stroke_lines,
+    chart::paint::ribbons,
     drawing::Subpath,
     shape_view::{Extent, Fit, ShapeViewPart, fill_path, holes_against_outer},
 };
@@ -17,7 +17,7 @@ use super::globe::project_part;
 
 const EDGE_WIDTH: f32 = 1.;
 /// How far apart two kept points must be, in pixels across plus down.
-const MIN_STEP: f32 = 0.75;
+const MIN_STEP: f32 = 1.;
 
 /// One outline, projected, with its box to skip it when out of view.
 #[derive(Debug, Clone, PartialEq)]
@@ -125,11 +125,10 @@ pub(super) struct Made {
     cells: Vec<Cell>,
 }
 
-/// Keeps the lines its stroke came from, to stroke again at their own width when stretched.
 struct Cell {
-    fill: Option<Path<Pixels>>,
-    stroke: Option<Path<Pixels>>,
+    /// The land's rings, then the borders: all stroked, the first `rings` filled.
     lines: Vec<Vec<Point<f32>>>,
+    rings: usize,
     bounds: Bounds<Pixels>,
 }
 
@@ -191,10 +190,7 @@ impl Land {
         })
     }
 
-    /**
-     * Paints the pieces in view; paths drawn stretched get their lines stroked
-     * again so coasts and borders keep their width.
-     */
+    /// Paints the pieces in view.
     pub(super) fn paint(
         &self,
         fit: &Fit,
@@ -206,7 +202,6 @@ impl Land {
         };
         let (land, edge) = made.colors;
         let placement = made.placement(fit, size, origin);
-        let stretched = (placement.scale - 1.).abs() > 1e-4;
         let view = Bounds::new(
             point(px(origin.x), px(origin.y)),
             gpui::size(px(size.0), px(size.1)),
@@ -216,20 +211,15 @@ impl Land {
             .iter()
             .filter(|cell| placement.bounds(cell.bounds).intersects(&view))
         {
-            if let Some(fill) = &cell.fill {
-                window.paint_path(placement.path(fill), land);
+            let lines: Vec<Vec<Point<f32>>> = cell
+                .lines
+                .iter()
+                .map(|line| line.iter().map(|p| placement.point(*p)).collect())
+                .collect();
+            if let Some(fill) = fill_path(&lines[..cell.rings]) {
+                window.paint_path(fill, land);
             }
-            let stroke = if stretched {
-                let lines: Vec<Vec<Point<f32>>> = cell
-                    .lines
-                    .iter()
-                    .map(|line| line.iter().map(|p| placement.point(*p)).collect())
-                    .collect();
-                stroke_lines(lines.iter().map(Vec::as_slice), EDGE_WIDTH)
-            } else {
-                cell.stroke.as_ref().map(|stroke| placement.path(stroke))
-            };
-            if let Some(stroke) = stroke {
+            if let Some(stroke) = ribbons(lines.iter().map(Vec::as_slice), EDGE_WIDTH) {
                 window.paint_path(stroke, edge);
             }
         }
@@ -263,16 +253,6 @@ impl Placement {
 
     fn point(self, p: Point<f32>) -> Point<f32> {
         p * self.scale + self.offset
-    }
-
-    fn path(self, path: &Path<Pixels>) -> Path<Pixels> {
-        let offset = point(px(self.offset.x), px(self.offset.y));
-        let mut path = path.clone();
-        path.bounds = self.bounds(path.bounds);
-        for vertex in &mut path.vertices {
-            vertex.xy_position = vertex.xy_position * self.scale + offset;
-        }
-        path
     }
 }
 
@@ -336,20 +316,22 @@ impl Made {
             .zip(borders)
             .filter(|(fills, borders)| !fills.is_empty() || !borders.is_empty())
             .filter_map(|(fills, borders)| {
-                let fill = fill_path(&fills);
-                // Coasts are the land's rings: stroked from them, not copies.
+                let rings = fills.len();
                 let lines: Vec<Vec<Point<f32>>> = fills.into_iter().chain(borders).collect();
-                let stroke = stroke_lines(lines.iter().map(Vec::as_slice), EDGE_WIDTH);
-                let bounds = [&fill, &stroke]
-                    .into_iter()
-                    .flatten()
-                    .map(|path| path.bounds)
-                    .reduce(|a, b| a.union(&b))?;
+                let mut points = lines.iter().flatten();
+                let first = *points.next()?;
+                let (min, max) = points.fold((first, first), |(min, max), p| {
+                    (
+                        point(min.x.min(p.x), min.y.min(p.y)),
+                        point(max.x.max(p.x), max.y.max(p.y)),
+                    )
+                });
+                let to_px = |p: Point<f32>| point(px(p.x), px(p.y));
                 Some(Cell {
-                    fill,
-                    stroke,
                     lines,
-                    bounds,
+                    rings,
+                    // Room for the line around the outermost points.
+                    bounds: Bounds::from_corners(to_px(min), to_px(max)).dilate(px(EDGE_WIDTH)),
                 })
             })
             .collect();
@@ -435,10 +417,7 @@ mod tests {
         let size = (400., 300.);
         let made = Made::new(&outlines, &fit((5., 5.), 10.), size, colors);
         assert_eq!(made.cells.len(), 1, "one piece");
-        assert!(
-            made.cells[0].fill.is_some() && made.cells[0].stroke.is_some(),
-            "the land and its coast"
-        );
+        assert_eq!(made.cells[0].rings, 1, "the land");
         assert!(made.serves(&fit((6., 5.), 10.), size, colors), "a pan");
         assert!(!made.serves(&fit((5., 5.), 20.), size, colors), "a zoom");
         assert!(
@@ -519,7 +498,7 @@ mod tests {
     }
 
     #[test]
-    fn land_is_in_pieces_and_keeps_its_line_width_when_stretched() {
+    fn land_is_in_pieces_and_stretches_with_the_zoom() {
         let MapOutlines(outlines) = MapOutlines::new(&[
             ShapeViewPart::Line(vec![(0., 0.), (10., 0.)]),
             ShapeViewPart::Polygon(vec![vec![(30., 30.), (31., 30.), (31., 31.), (30., 30.)]]),
@@ -537,12 +516,10 @@ mod tests {
         let line = made
             .cells
             .iter()
-            .find(|cell| cell.fill.is_none())
+            .find(|cell| cell.rings == 0)
             .expect("the line's piece");
         let placed: Vec<Point<f32>> = line.lines[0].iter().map(|p| placement.point(*p)).collect();
-        let stroke = stroke_lines([placed.as_slice()], EDGE_WIDTH).expect("a stroke");
-        let height = f32::from(stroke.bounds.size.height);
-        assert!((height - EDGE_WIDTH).abs() < 0.1, "{height}");
-        assert!(f32::from(stroke.bounds.size.width) > 190., "twice as long");
+        let length = placed[placed.len() - 1].x - placed[0].x;
+        assert!(length > 190., "twice as long: {length}");
     }
 }

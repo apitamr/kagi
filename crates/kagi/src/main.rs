@@ -97,7 +97,11 @@ fn main() {
             }
             // The last session's connections open again if asked to; otherwise the home page.
             let reopen = last.to_reopen(|id| profiles.get(id).is_some());
-            let resume = !reopen.is_empty() && app_settings::current(cx).startup.open_last_session;
+            let reopen = if app_settings::current(cx).startup.open_last_session {
+                reopen
+            } else {
+                Vec::new()
+            };
             /*
              * The keychain asks, when it does, now rather than at the first
              * connect; a refusal is said again by the connect that needs it.
@@ -116,10 +120,7 @@ fn main() {
             if let Some(error) = backups::init(&profiles, cx) {
                 notices.push(load_failure("Backup schedules could not be loaded", &error));
             }
-            workspace_window::open(&profiles, notices, cx);
-            if resume {
-                workspace_window::reopen(&reopen, cx);
-            }
+            workspace_window::open(&profiles, notices, reopen, cx);
             cx.on_window_closed(|cx, _| {
                 if cx.windows().is_empty() {
                     cx.quit();

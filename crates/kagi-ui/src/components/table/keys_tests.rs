@@ -37,7 +37,7 @@ fn notes(cx: &mut TestAppContext) -> (Entity<Table>, &mut VisualTestContext, Edi
     (table, cx, edits)
 }
 
-fn label(keys: &str) -> String {
+fn label(keys: &'static str) -> String {
     let keystroke = Keystroke::parse(keys).expect("parses");
     keys_label(&[KeybindingKeystroke::from_keystroke(keystroke)])
 }
@@ -50,7 +50,7 @@ fn the_hint_names_the_default_keys(cx: &mut TestAppContext) {
         hint,
         format!(
             "{} save \u{b7} {} cancel \u{b7} {} new line",
-            label("secondary-enter"),
+            label(secondary!("enter")),
             label("escape"),
             label("enter"),
         )
@@ -63,7 +63,7 @@ fn enter_saves_and_shift_enter_breaks_the_line_once_rebound(cx: &mut TestAppCont
     let editor = Some("TableCellEditor > TextInput");
     cx.update(|_, cx| {
         cx.bind_keys([
-            KeyBinding::new("secondary-enter", NoAction, editor),
+            KeyBinding::new(secondary!("enter"), NoAction, editor),
             KeyBinding::new("enter", InputSubmit, editor),
             KeyBinding::new("shift-enter", InputNewLine, editor),
         ]);

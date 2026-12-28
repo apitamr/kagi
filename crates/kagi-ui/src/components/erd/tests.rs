@@ -3,8 +3,8 @@
 use std::{cell::RefCell, rc::Rc};
 
 use gpui::{
-    Entity, Modifiers, MouseButton, ScrollDelta, ScrollWheelEvent, TestAppContext,
-    VisualTestContext, point, px,
+    Entity, Modifiers, MouseButton, ScrollDelta, ScrollEvent, TestAppContext, VisualTestContext,
+    point, px,
 };
 
 use super::*;
@@ -202,21 +202,22 @@ fn secondary_wheel_zooms_around_the_pointer(cx: &mut TestAppContext) {
     let (erd, cx, _) = open(cx);
     let at = point(px(201.), px(101.));
     let world = erd.read_with(cx, |e, _| e.to_world(at));
-    cx.simulate_event(ScrollWheelEvent {
+    let modifiers = cx.update(|_, cx| Modifiers::secondary_key(cx));
+    cx.simulate_event(ScrollEvent {
         position: at,
         delta: ScrollDelta::Pixels(point(px(0.), px(100.))),
-        modifiers: Modifiers::secondary_key(),
-        ..ScrollWheelEvent::default()
+        modifiers,
+        ..ScrollEvent::default()
     });
     erd.read_with(cx, |e, _| {
         assert!(e.zoom() > 1.5);
         let after = e.to_world(at);
         assert!((after.x - world.x).abs() < 0.01 && (after.y - world.y).abs() < 0.01);
     });
-    cx.simulate_event(ScrollWheelEvent {
+    cx.simulate_event(ScrollEvent {
         position: at,
         delta: ScrollDelta::Pixels(point(px(-30.), px(0.))),
-        ..ScrollWheelEvent::default()
+        ..ScrollEvent::default()
     });
     erd.read_with(cx, |e, _| assert!(e.zoom() > 1.5));
 }

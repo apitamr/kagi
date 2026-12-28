@@ -23,8 +23,7 @@ use std::{
 use gpui::{
     AnyElement, App, Bounds, Context, EntityId, EventEmitter, FocusHandle, Focusable, Image,
     MouseButton, MouseDownEvent, MouseMoveEvent, MouseUpEvent, PinchEvent, Pixels, Point, Render,
-    ScrollWheelEvent, SharedString, Task, WeakEntity, Window, canvas, div, img, point, prelude::*,
-    px,
+    ScrollEvent, SharedString, Task, WeakEntity, Window, canvas, div, img, point, prelude::*, px,
 };
 
 use super::shape_view::{Extent, Fit, ShapeViewPart, paint_part};
@@ -619,7 +618,7 @@ impl ShapeMap {
             start: event.position,
             last: event.position,
             moved: false,
-            extend: modifiers.shift || modifiers.secondary(),
+            extend: modifiers.shift || modifiers.secondary(cx),
             area: self.drawing,
         });
         cx.notify();
@@ -694,10 +693,10 @@ impl ShapeMap {
         ))
     }
 
-    fn on_wheel(&mut self, event: &ScrollWheelEvent, window: &mut Window, cx: &mut Context<Self>) {
+    fn on_wheel(&mut self, event: &ScrollEvent, window: &mut Window, cx: &mut Context<Self>) {
         let delta = event.delta.pixel_delta(window.line_height());
         let (dx, dy) = (f32::from(delta.x), f32::from(delta.y));
-        if event.modifiers.secondary() || event.modifiers.control {
+        if event.modifiers.secondary(cx) || event.modifiers.control {
             if let Some((width, height)) = self.size() {
                 let anchor = self.local(event.position);
                 self.zoom_at(f64::from(dy * 0.005).exp(), anchor, width, height);
@@ -916,7 +915,7 @@ impl Render for ShapeMap {
             .size_full()
             .overflow_hidden()
             .bg(scene.background)
-            .on_scroll_wheel(cx.listener(Self::on_wheel))
+            .on_scroll(cx.listener(Self::on_wheel))
             .on_pinch(cx.listener(Self::on_pinch))
             .on_mouse_down(MouseButton::Left, cx.listener(Self::on_down))
             .when(self.drawing, Styled::cursor_crosshair)

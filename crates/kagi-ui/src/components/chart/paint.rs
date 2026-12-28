@@ -1,8 +1,9 @@
 //! Painting primitives shared by the charts.
 
 use gpui::{
-    App, Background, Bounds, Font, Hsla, Path, PathBuilder, Pixels, Point, ShapedLine,
-    SharedString, TextAlign, TextRun, Window, fill, font, point, px, size,
+    App, Background, Bounds, FillOptions, FillRule, Font, Hsla, Path, PathBuilder, PathStyle,
+    Pixels, Point, ShapedLine, SharedString, TextAlign, TextRun, Window, fill, font, point, px,
+    size,
 };
 
 use super::curve;
@@ -29,7 +30,7 @@ pub(crate) fn stroke(
  * The path stroking an open polyline, for painting now or later; `None`
  * for fewer than two points.
  */
-pub(crate) fn stroke_path(line: &[Point<f32>], width: f32) -> Option<Path<Pixels>> {
+pub(crate) fn stroke_path(line: &[Point<f32>], width: f32) -> Option<Path> {
     stroke_lines([line], width)
 }
 
@@ -40,7 +41,7 @@ pub(crate) fn stroke_path(line: &[Point<f32>], width: f32) -> Option<Path<Pixels
 pub(crate) fn stroke_lines<'a>(
     lines: impl IntoIterator<Item = &'a [Point<f32>]>,
     width: f32,
-) -> Option<Path<Pixels>> {
+) -> Option<Path> {
     let mut builder = PathBuilder::stroke(px(width));
     let mut any = false;
     for line in lines {
@@ -54,6 +55,49 @@ pub(crate) fn stroke_lines<'a>(
         any = true;
     }
     if any { builder.build().ok() } else { None }
+}
+
+/// The two sides of `line` as one ring, `width` apart.
+fn ribbon(line: &[Point<f32>], width: f32) -> Vec<Point<f32>> {
+    // Across the way from `a` to `b`, one long; none where they meet.
+    let across = |a: Point<f32>, b: Point<f32>| {
+        let (x, y) = (a.y - b.y, b.x - a.x);
+        let long = x.hypot(y).max(f32::EPSILON);
+        point(x / long, y / long)
+    };
+    let side = |ix: usize| {
+        let p = line[ix];
+        let before = across(line[ix.saturating_sub(1)], p);
+        let after = across(p, line[(ix + 1).min(line.len() - 1)]);
+        let sum = before + after;
+        // Longer in a bend, to keep the width; at most twice, or a sharp one would spike.
+        let share = 2. / (sum.x * sum.x + sum.y * sum.y).max(1.);
+        let ends = ix == 0 || ix + 1 == line.len();
+        sum * (width / 2. * if ends { 1. } else { share })
+    };
+    let sides: Vec<Point<f32>> = (0..line.len()).map(side).collect();
+    let left = line.iter().zip(&sides).map(|(p, side)| *p + *side);
+    let right = line.iter().zip(&sides).map(|(p, side)| *p - *side);
+    left.chain(right.rev()).collect()
+}
+
+/**
+ * [`stroke_lines`] for the many lines drawn again on every frame of a pan: GPUI's cost is per
+ * edge, and its stroke gives a point about seven to a ribbon's two. Sharp corners come out thinner.
+ */
+pub(crate) fn ribbons<'a>(
+    lines: impl IntoIterator<Item = &'a [Point<f32>]>,
+    width: f32,
+) -> Option<Path> {
+    let mut builder = PathBuilder::fill().with_style(PathStyle::Fill(FillOptions {
+        // A line that crosses itself, or another, has no hole there.
+        fill_rule: FillRule::NonZero,
+    }));
+    for line in lines.into_iter().filter(|line| line.len() > 1) {
+        let ring: Vec<_> = ribbon(line, width).into_iter().map(to_px).collect();
+        builder.add_polygon(&ring, true);
+    }
+    builder.build().ok()
 }
 
 /// Strokes `line` in dashes, `phase` shifting them along it.
@@ -305,5 +349,38 @@ impl Text {
         };
         let origin = point(left, y - self.line_height / 2.);
         let _ = line.paint(origin, self.line_height, TextAlign::Left, None, window, cx);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_line_is_as_wide_in_a_bend_and_has_no_spikes() {
+        let straight = ribbon(&[point(0., 0.), point(10., 0.)], 1.);
+        assert_eq!(
+            straight,
+            [
+                point(0., 0.5),
+                point(10., 0.5),
+                point(10., -0.5),
+                point(0., -0.5)
+            ]
+        );
+        let bend = ribbon(&[point(0., 0.), point(10., 0.), point(10., 10.)], 1.);
+        assert_eq!((bend[1], bend[4]), (point(9.5, 0.5), point(10.5, -0.5)));
+        // There and back, and a point twice: no corner far off, nothing that isn't a number.
+        for line in [
+            [point(0., 0.), point(10., 0.), point(0., 0.1)],
+            [point(0., 0.), point(10., 0.), point(10., 0.)],
+        ] {
+            assert!(
+                ribbon(&line, 1.)
+                    .iter()
+                    .all(|p| (-1. ..=11.).contains(&p.x) && (-1. ..=1.1).contains(&p.y)),
+                "{line:?}"
+            );
+        }
     }
 }

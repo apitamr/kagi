@@ -776,7 +776,7 @@ fn vim_multiple_cursors(cx: &mut TestAppContext) {
 }
 
 fn wheel_down(cx: &mut VisualTestContext) {
-    cx.simulate_event(gpui::ScrollWheelEvent {
+    cx.simulate_event(gpui::ScrollEvent {
         position: gpui::point(gpui::px(200.), gpui::px(100.)),
         delta: gpui::ScrollDelta::Pixels(gpui::point(gpui::px(0.), gpui::px(-300.))),
         ..Default::default()

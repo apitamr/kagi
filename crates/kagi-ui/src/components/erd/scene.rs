@@ -6,14 +6,18 @@
 use gpui::{
     App, BorderStyle, Bounds, ContentMask, Corners, Edges, Font, FontWeight, Hsla, Path,
     PathBuilder, Pixels, Point, SharedString, TextAlign, TextRun, TransformationMatrix, Window,
-    point, px, quad, size,
+    fill, point, px, quad, size,
 };
 
 use super::{
     Cardinality, ColumnKey, ErdTable,
     layout::{self, FONT, HEADER, ICON, PAD_X, ROW, Rect, Route},
 };
-use crate::{components::chart::curve, icon::IconName, theme::ThemeColors};
+use crate::{
+    components::chart::{curve, paint::ribbons},
+    icon::IconName,
+    theme::ThemeColors,
+};
 
 /// Below this zoom, tables lose their text and icons and relations their end markers.
 pub(super) const DETAIL_ZOOM: f32 = 0.4;
@@ -41,31 +45,8 @@ pub(super) fn grid_step(base: f32, zoom: f32) -> f32 {
     step
 }
 
-/**
- * Rectangles of one color collected into one path: every primitive painted costs an insert
- * into the scene's bounds tree, so thousands of quads would dominate the frame.
- */
-#[derive(Default)]
-struct Rects(Option<Path<Pixels>>);
-
-impl Rects {
-    fn push(&mut self, r: Rect) {
-        let st = (point(0., 1.), point(0., 1.), point(0., 1.));
-        let (top_left, top_right) = (to_px(point(r.x, r.y)), to_px(point(r.right(), r.y)));
-        let (bottom_right, bottom_left) = (
-            to_px(point(r.right(), r.bottom())),
-            to_px(point(r.x, r.bottom())),
-        );
-        let path = self.0.get_or_insert_with(|| Path::new(top_left));
-        path.push_triangle((top_left, top_right, bottom_right), st);
-        path.push_triangle((top_left, bottom_right, bottom_left), st);
-    }
-
-    fn paint(self, color: Hsla, window: &mut Window) {
-        if let Some(path) = self.0 {
-            window.paint_path(path, color);
-        }
-    }
+fn paint_rect(r: Rect, color: Hsla, window: &mut Window) {
+    window.paint_quad(fill(bounds(r), color));
 }
 
 /// Paints 1px dots `step` apart over `area`, shifted by `offset`.
@@ -78,22 +59,24 @@ pub(super) fn paint_grid(
 ) {
     let origin = layout::f32_point(area.origin);
     let (w, h) = (f32::from(area.size.width), f32::from(area.size.height));
-    let mut dots = Rects::default();
-    let mut y = offset.y.rem_euclid(step);
-    while y < h {
-        let mut x = offset.x.rem_euclid(step);
-        while x < w {
-            dots.push(Rect {
-                x: origin.x + x,
-                y: origin.y + y,
-                w: 1.,
-                h: 1.,
-            });
-            x += step;
+    // One layer: on its own, each of the thousands of dots takes a spot in the scene's bounds tree.
+    window.paint_layer(|window| {
+        let mut y = offset.y.rem_euclid(step);
+        while y < h {
+            let mut x = offset.x.rem_euclid(step);
+            while x < w {
+                let dot = Rect {
+                    x: origin.x + x,
+                    y: origin.y + y,
+                    w: 1.,
+                    h: 1.,
+                };
+                paint_rect(dot, color, window);
+                x += step;
+            }
+            y += step;
         }
-        y += step;
-    }
-    dots.paint(color, window);
+    });
 }
 
 /// A relation to draw, on screen but without the pan (see [`paint_paths`]).
@@ -104,80 +87,54 @@ pub(super) struct LinkShape {
     pub dashed: bool,
 }
 
-/// Paths and their colors, in paint order.
-pub(super) type Paths = Vec<(Path<Pixels>, Hsla)>;
+/// Shapes and their colors, in paint order.
+pub(super) type Paths = Vec<(Batch, Hsla)>;
 
 /**
- * Collects many lines or polygons into as few paths as it can. GPUI tessellates a path with
- * 16-bit indices, so one past 65,535 vertices fails to build: a new path starts before that.
+ * Many lines (or polygons, with no `width`) painted as one path. Kept as points, as a built
+ * path can't be moved.
  */
-struct Batch {
+pub(super) struct Batch {
     width: Option<f32>,
-    builder: PathBuilder,
-    points: usize,
-    paths: Vec<Path<Pixels>>,
+    lines: Vec<(Line, bool)>,
 }
 
 impl Batch {
-    /// Points per path; a stroke makes a handful of vertices per point.
-    const BUDGET: usize = 8_000;
-
     fn stroke(width: f32) -> Self {
         Self {
             width: Some(width),
-            builder: PathBuilder::stroke(px(width)),
-            points: 0,
-            paths: Vec::new(),
+            lines: Vec::new(),
         }
     }
 
     fn fill() -> Self {
         Self {
             width: None,
-            builder: PathBuilder::fill(),
-            points: 0,
-            paths: Vec::new(),
-        }
-    }
-
-    fn flush(&mut self) {
-        if self.points == 0 {
-            return;
-        }
-        let next = match self.width {
-            Some(width) => PathBuilder::stroke(px(width)),
-            None => PathBuilder::fill(),
-        };
-        let builder = std::mem::replace(&mut self.builder, next);
-        self.points = 0;
-        if let Ok(path) = builder.build() {
-            self.paths.push(path);
+            lines: Vec::new(),
         }
     }
 
     fn line(&mut self, line: &[Point<f32>], closed: bool) {
-        let [first, rest @ ..] = line else {
-            return;
-        };
-        if rest.is_empty() {
-            return;
-        }
-        if self.points + line.len() + 4 > Self::BUDGET {
-            self.flush();
-        }
-        self.points += line.len() + 4;
-        self.builder.move_to(to_px(*first));
-        for p in rest {
-            self.builder.line_to(to_px(*p));
-        }
-        if closed {
-            self.builder.close();
+        if line.len() > 1 {
+            self.lines.push((line.to_vec(), closed));
         }
     }
 
-    fn push_to(mut self, paths: &mut Paths, color: Hsla) {
-        self.flush();
-        paths.extend(self.paths.into_iter().map(|path| (path, color)));
+    fn path(&self, map: impl Fn(Point<f32>) -> Point<f32>) -> Option<Path> {
+        let lines = self.lines.iter().map(|(line, closed)| {
+            let back = closed.then(|| line[0]);
+            line.iter().copied().chain(back).map(&map).collect()
+        });
+        if let Some(width) = self.width {
+            let lines: Vec<Line> = lines.collect();
+            return ribbons(lines.iter().map(Vec::as_slice), width);
+        }
+        let mut builder = PathBuilder::fill();
+        for line in lines {
+            let line: Vec<_> = Line::into_iter(line).map(to_px).collect();
+            builder.add_polygon(&line, true);
+        }
+        builder.build().ok()
     }
 }
 
@@ -293,12 +250,15 @@ pub(super) fn link_paths(
             }
         }
     }
-    let mut paths = Vec::new();
-    solid.push_to(&mut paths, color);
-    dashes.push_to(&mut paths, color);
-    insides.push_to(&mut paths, fill);
-    marks.push_to(&mut paths, color);
-    paths
+    [
+        (solid, color),
+        (dashes, color),
+        (insides, fill),
+        (marks, color),
+    ]
+    .into_iter()
+    .filter(|(batch, _)| !batch.lines.is_empty())
+    .collect()
 }
 
 /**
@@ -306,24 +266,16 @@ pub(super) fn link_paths(
  * canvas's origin, so panning and zooming can reuse them; the 1px border offset doesn't scale.
  */
 pub(super) fn paint_paths(paths: &Paths, scale: f32, by: Point<f32>, window: &mut Window) {
-    let map = |p: Point<Pixels>| {
-        let p = layout::f32_point(p);
-        to_px(point(
+    let map = |p: Point<f32>| {
+        point(
             (p.x - 1.) * scale + 1. + by.x,
             (p.y - 1.) * scale + 1. + by.y,
-        ))
+        )
     };
-    for (path, color) in paths {
-        let mut path = path.clone();
-        for v in &mut path.vertices {
-            v.xy_position = map(v.xy_position);
+    for (batch, color) in paths {
+        if let Some(path) = batch.path(map) {
+            window.paint_path(path, *color);
         }
-        path.bounds.origin = map(path.bounds.origin);
-        path.bounds.size = size(
-            path.bounds.size.width * scale,
-            path.bounds.size.height * scale,
-        );
-        window.paint_path(path, *color);
     }
 }
 
@@ -521,8 +473,7 @@ impl Style {
             ));
             title_x += d + 6. * z;
         }
-        // One path per table, as a quad each would be thousands of primitives.
-        let mut bars = Rects::default();
+        let mut bars: Vec<Rect> = Vec::new();
         let mut bar = |x: f32, y: f32, chars: usize| {
             let h = (size * 0.5).max(1.);
             bars.push(Rect {
@@ -642,24 +593,27 @@ impl Style {
                 }
             },
         );
-        bars.paint(c.muted_foreground.opacity(0.35), window);
+        for bar in bars {
+            paint_rect(bar, c.muted_foreground.opacity(0.35), window);
+        }
     }
 }
 
-/// Rectangles filled one path per color (the minimap's tables), at least 1px wide and tall.
+/// Rectangles filled as one layer (the minimap's tables), at least 1px wide and tall.
 pub(super) fn paint_rects(groups: &[(Hsla, Vec<Rect>)], origin: Point<f32>, window: &mut Window) {
-    for (color, rects) in groups {
-        let mut path = Rects::default();
-        for r in rects {
-            path.push(Rect {
-                x: origin.x + r.x,
-                y: origin.y + r.y,
-                w: r.w.max(1.),
-                h: r.h.max(1.),
-            });
+    window.paint_layer(|window| {
+        for (color, rects) in groups {
+            for r in rects {
+                let table = Rect {
+                    x: origin.x + r.x,
+                    y: origin.y + r.y,
+                    w: r.w.max(1.),
+                    h: r.h.max(1.),
+                };
+                paint_rect(table, *color, window);
+            }
         }
-        path.paint(*color, window);
-    }
+    });
 }
 
 #[cfg(test)]

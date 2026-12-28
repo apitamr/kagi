@@ -923,7 +923,7 @@ mod tests {
     }
 
     /// GPUI turns Enter into a click on key up.
-    fn tap(cx: &mut VisualTestContext, key: &str) {
+    fn tap(cx: &mut VisualTestContext, key: &'static str) {
         cx.simulate_keystrokes(key);
         cx.simulate_event(KeyUpEvent {
             keystroke: Keystroke::parse(key).expect("valid keystroke"),

@@ -333,7 +333,7 @@ fn frozen_columns_stay_while_the_rest_scroll(cx: &mut TestAppContext) {
         left(cx, "table-header-0"),
     );
 
-    cx.simulate_event(gpui::ScrollWheelEvent {
+    cx.simulate_event(gpui::ScrollEvent {
         position: point(px(400.), px(60.)),
         delta: gpui::ScrollDelta::Pixels(point(px(-300.), px(0.))),
         ..Default::default()
@@ -368,7 +368,7 @@ fn a_wide_row_builds_only_the_columns_in_view(cx: &mut TestAppContext) {
     let first = built(cx).expect("some columns are left out");
     assert!(first.contains(&5) && !first.contains(&30), "{first:?}");
 
-    cx.simulate_event(gpui::ScrollWheelEvent {
+    cx.simulate_event(gpui::ScrollEvent {
         position: point(px(400.), px(60.)),
         delta: gpui::ScrollDelta::Pixels(point(px(-5000.), px(0.))),
         ..Default::default()
@@ -424,7 +424,7 @@ fn built(table: &Entity<Table>, cx: &mut VisualTestContext) -> std::ops::Range<u
 }
 
 fn scroll_right(cx: &mut VisualTestContext) {
-    cx.simulate_event(gpui::ScrollWheelEvent {
+    cx.simulate_event(gpui::ScrollEvent {
         position: point(px(400.), px(60.)),
         delta: gpui::ScrollDelta::Pixels(point(px(-5000.), px(0.))),
         ..Default::default()
@@ -497,7 +497,7 @@ fn columns_can_be_frozen_and_unfrozen_while_shown(cx: &mut TestAppContext) {
     let left =
         |cx: &mut VisualTestContext| cx.debug_bounds("table-cell-0-1").expect("rendered").left();
     let scroll = |cx: &mut VisualTestContext| {
-        cx.simulate_event(gpui::ScrollWheelEvent {
+        cx.simulate_event(gpui::ScrollEvent {
             position: point(px(400.), px(60.)),
             delta: gpui::ScrollDelta::Pixels(point(px(-300.), px(0.))),
             ..Default::default()
@@ -613,7 +613,7 @@ fn a_mostly_vertical_swipe_leaves_the_columns_alone(cx: &mut TestAppContext) {
     cx.run_until_parked();
     let before = cx.debug_bounds("table-content").expect("rendered").left();
 
-    cx.simulate_event(gpui::ScrollWheelEvent {
+    cx.simulate_event(gpui::ScrollEvent {
         position: point(px(400.), px(60.)),
         delta: gpui::ScrollDelta::Pixels(point(px(-4.), px(-120.))),
         ..Default::default()
@@ -625,7 +625,7 @@ fn a_mostly_vertical_swipe_leaves_the_columns_alone(cx: &mut TestAppContext) {
         "the small sideways part of a vertical swipe is ignored"
     );
 
-    cx.simulate_event(gpui::ScrollWheelEvent {
+    cx.simulate_event(gpui::ScrollEvent {
         position: point(px(400.), px(60.)),
         delta: gpui::ScrollDelta::Pixels(point(px(-300.), px(-20.))),
         ..Default::default()
@@ -653,7 +653,7 @@ fn a_mostly_sideways_swipe_leaves_the_rows_alone(cx: &mut TestAppContext) {
     cx.run_until_parked();
     let before = cx.debug_bounds("table-content").expect("rendered").left();
 
-    cx.simulate_event(gpui::ScrollWheelEvent {
+    cx.simulate_event(gpui::ScrollEvent {
         position: point(px(400.), px(60.)),
         delta: gpui::ScrollDelta::Pixels(point(px(-300.), px(-6.))),
         ..Default::default()
@@ -667,7 +667,7 @@ fn a_mostly_sideways_swipe_leaves_the_rows_alone(cx: &mut TestAppContext) {
         assert_eq!(t.scroll_handle.offset_y(), px(0.), "the rows stayed");
     });
 
-    cx.simulate_event(gpui::ScrollWheelEvent {
+    cx.simulate_event(gpui::ScrollEvent {
         position: point(px(400.), px(60.)),
         delta: gpui::ScrollDelta::Pixels(point(px(0.), px(-120.))),
         // A swipe of its own.
@@ -701,7 +701,7 @@ fn a_swipe_over_rows_too_few_to_scroll_keeps_the_cursors_top_edge(cx: &mut TestA
     assert_eq!(table.read_with(cx, |t, _| t.cursor_cell()), Some((0, 0)));
     assert!(cx.debug_bounds("table-header-outline").is_some());
 
-    cx.simulate_event(gpui::ScrollWheelEvent {
+    cx.simulate_event(gpui::ScrollEvent {
         position: point(px(100.), px(60.)),
         delta: gpui::ScrollDelta::Pixels(point(px(0.), px(-20.))),
         ..Default::default()
@@ -917,7 +917,7 @@ fn a_swipe_that_drifts_sideways_moves_the_rows_alone_and_never_back(cx: &mut Tes
     cx.run_until_parked();
     let mut down = px(0.);
     for (x, y) in [(-1., -8.), (-6., -5.), (-2., -9.), (-7., -6.), (-2., 0.)] {
-        cx.simulate_event(gpui::ScrollWheelEvent {
+        cx.simulate_event(gpui::ScrollEvent {
             position: point(px(400.), px(200.)),
             delta: gpui::ScrollDelta::Pixels(point(px(x), px(y))),
             ..Default::default()

@@ -6,9 +6,7 @@
 
 use std::{collections::HashMap, rc::Rc, sync::OnceLock};
 
-use gpui::{
-    Action, App, DummyKeyboardMapper, Global, KeyBinding, KeyBindingContextPredicate, NoAction,
-};
+use gpui::{Action, App, Global, KeyBinding, KeyBindingContextPredicate, NoAction};
 use kagi_core::keymap;
 
 use crate::state::app_settings;
@@ -148,10 +146,9 @@ pub fn bind_defaults(shortcuts: Vec<Shortcut>, cx: &mut App) {
         .iter()
         .filter(|shortcut| !shortcut.default.is_empty())
         .flat_map(|shortcut| {
-            shortcut
-                .targets
-                .iter()
-                .filter_map(|target| binding(&shortcut.default, (target.action)(), target.context))
+            shortcut.targets.iter().filter_map(|target| {
+                binding(&shortcut.default, (target.action)(), target.context, cx)
+            })
         })
         .collect();
     cx.bind_keys(bindings);
@@ -187,10 +184,10 @@ fn apply(cx: &mut App) {
         }
         for target in &shortcut.targets {
             if let Some(old) = before.cloned().flatten() {
-                freed.extend(binding(&old, Box::new(NoAction), target.context));
+                freed.extend(binding(&old, Box::new(NoAction), target.context, cx));
             }
             if let Some(new) = &keys {
-                taken.extend(binding(new, (target.action)(), target.context));
+                taken.extend(binding(new, (target.action)(), target.context, cx));
             }
         }
         bound.insert(shortcut.id, keys);
@@ -202,12 +199,17 @@ fn apply(cx: &mut App) {
 }
 
 /// `None` for keys GPUI can't read (a hand-edited settings file), which are left unbound.
-fn binding(keys: &str, action: Box<dyn Action>, context: Option<&str>) -> Option<KeyBinding> {
+fn binding(
+    keys: &str,
+    action: Box<dyn Action>,
+    context: Option<&str>,
+    cx: &App,
+) -> Option<KeyBinding> {
     let predicate = match context {
         Some(context) => Some(Rc::new(KeyBindingContextPredicate::parse(context).ok()?)),
         None => None,
     };
-    KeyBinding::load(keys, action, predicate, false, None, &DummyKeyboardMapper).ok()
+    KeyBinding::load(keys, action, predicate, false, None, cx).ok()
 }
 
 /// The keys shortcut `id` runs on now, if any.

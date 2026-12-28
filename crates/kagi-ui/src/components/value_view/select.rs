@@ -27,8 +27,8 @@ const KEY_CONTEXT: &str = "SelectableText";
 pub(crate) fn init(cx: &mut App) {
     let context = Some(KEY_CONTEXT);
     cx.bind_keys([
-        KeyBinding::new("secondary-c", Copy, context),
-        KeyBinding::new("secondary-a", SelectAll, context),
+        KeyBinding::new(secondary!("c"), Copy, context),
+        KeyBinding::new(secondary!("a"), SelectAll, context),
     ]);
 }
 

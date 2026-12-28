@@ -144,49 +144,53 @@ pub fn show_settings(section: Option<Section>, cx: &mut App) {
     });
 }
 
-/// Connects `connections` again, as the sidebar does: the last session, at start.
-pub fn reopen(connections: &[ConnectionId], cx: &mut App) {
-    with_shell(cx, |shell, _, cx| {
-        shell.update(cx, |shell, cx| {
-            for id in connections {
-                shell.start_connecting(id, cx);
-            }
-        });
-    });
-}
-
-/// Opens the workspace window with no session yet; `notices` are shown once it is up.
-pub fn open(profiles: &Entity<Profiles>, notices: Vec<Toast>, cx: &mut App) {
+/**
+ * Opens the workspace window with no session yet. Once it is up, `notices` are shown and
+ * `reopen` (the last session's connections) connected, as the sidebar does.
+ */
+pub fn open(
+    profiles: &Entity<Profiles>,
+    notices: Vec<Toast>,
+    reopen: Vec<ConnectionId>,
+    cx: &mut App,
+) {
     let profiles = profiles.clone();
-    let mut shown = None;
-    let handle = cx
-        .open_window(
-            window_options::centered("Kagi", WINDOW_SIZE, MIN_SIZE, cx),
-            |window, cx| {
-                theme::follow_system(window).detach();
-                let shell = cx.new(|cx| Shell::new(profiles.clone(), window, cx));
-                let closing = shell.downgrade();
-                window.on_window_should_close(cx, move |window, cx| {
-                    closing.upgrade().is_none_or(|shell| {
-                        shell.update(cx, |shell, cx| shell.may_close_window(window, cx))
-                    })
+    let opened = cx.open_window(
+        window_options::centered("Kagi", WINDOW_SIZE, MIN_SIZE, cx),
+        move |window, cx| {
+            theme::follow_system(window).detach();
+            let shell = cx.new(|cx| Shell::new(profiles.clone(), window, cx));
+            let closing = shell.downgrade();
+            window.on_window_should_close(cx, move |window, cx| {
+                closing.upgrade().is_none_or(|shell| {
+                    shell.update(cx, |shell, cx| shell.may_close_window(window, cx))
+                })
+            });
+            window
+                .subscribe(&shell, cx, move |shell, event: &ShellEvent, window, cx| {
+                    on_shell_event(&profiles, &shell, event, window, cx);
+                })
+                .detach();
+            cx.set_global(Current(window.window_handle(), shell.downgrade()));
+            for notice in notices {
+                window.push_toast(cx, notice);
+            }
+            cx.new(|cx| Root::new(shell, window, cx))
+        },
+    );
+    cx.spawn(async move |cx| {
+        opened.await.expect("failed to open the workspace window");
+        cx.update(|cx| {
+            with_shell(cx, |shell, _, cx| {
+                shell.update(cx, |shell, cx| {
+                    for id in &reopen {
+                        shell.start_connecting(id, cx);
+                    }
                 });
-                window
-                    .subscribe(&shell, cx, move |shell, event: &ShellEvent, window, cx| {
-                        on_shell_event(&profiles, &shell, event, window, cx);
-                    })
-                    .detach();
-                shown = Some(shell.downgrade());
-                for notice in notices {
-                    window.push_toast(cx, notice);
-                }
-                cx.new(|cx| Root::new(shell, window, cx))
-            },
-        )
-        .expect("failed to open the workspace window");
-    if let Some(shell) = shown {
-        cx.set_global(Current(handle.into(), shell));
-    }
+            });
+        });
+    })
+    .detach();
 }
 
 fn on_shell_event(
@@ -270,9 +274,41 @@ fn on_shell_event(
 #[cfg(test)]
 mod tests {
     use gpui::TestAppContext;
-    use kagi_core::{MemorySecrets, MemoryStore, Settings};
+    use kagi_core::{Engine, MemorySecrets, MemoryStore, ProfileDraft, Settings};
 
     use super::*;
+
+    #[gpui::test]
+    fn the_last_sessions_connections_open_with_the_window(cx: &mut TestAppContext) {
+        let dir = tempfile::tempdir().unwrap();
+        let file = dir.path().join("shop.db");
+        std::fs::write(&file, "").unwrap();
+        let shop = ConnectionId("shop".into());
+        let profile = ProfileDraft {
+            name: "shop".into(),
+            host: file.to_string_lossy().into_owned(),
+            ..ProfileDraft::new(Engine::Sqlite)
+        }
+        .build(shop.clone())
+        .unwrap();
+        cx.update(|cx| {
+            ui::init(cx);
+            crate::views::workspace::init(cx);
+            crate::views::shell::init(cx);
+            crate::state::app_settings::init_in_memory(Settings::default(), cx);
+            let profiles = cx.new(|_| {
+                Profiles::open(
+                    Box::new(MemoryStore::with(vec![profile])),
+                    Box::new(MemorySecrets::default()),
+                )
+                .unwrap()
+            });
+            open(&profiles, Vec::new(), vec![shop.clone()], cx);
+        });
+        cx.run_until_parked();
+        let shell = cx.update(|cx| cx.global::<Current>().1.upgrade().unwrap());
+        assert!(shell.read_with(cx, |shell, _| shell.is_open(&shop)));
+    }
 
     #[gpui::test]
     fn a_connect_that_fails_keeps_the_window(cx: &mut TestAppContext) {
@@ -289,8 +325,9 @@ mod tests {
                 )
                 .unwrap()
             });
-            open(&profiles, Vec::new(), cx);
+            open(&profiles, Vec::new(), Vec::new(), cx);
         });
+        cx.run_until_parked();
         let shell = cx.update(|cx| cx.global::<Current>().1.upgrade().unwrap());
         // No such profile: the connect fails at once, nothing else is open.
         shell.update(cx, |shell, cx| shell.start_connecting(&shop, cx));

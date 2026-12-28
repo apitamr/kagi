@@ -140,7 +140,7 @@ impl Shell {
     }
 
     /// Whether connection `id` is connected, or connecting.
-    pub(super) fn is_open(&self, id: &ConnectionId) -> bool {
+    pub(crate) fn is_open(&self, id: &ConnectionId) -> bool {
         self.servers.contains_key(id)
             || self
                 .connecting
@@ -406,7 +406,7 @@ impl Shell {
             .key
             .strip_prefix('f')
             .is_some_and(|n| n.parse::<u8>().is_ok());
-        if !(keys.modifiers.secondary() || keys.modifiers.alt || function_key)
+        if !(keys.modifiers.secondary(cx) || keys.modifiers.alt || function_key)
             || !self.has_open_tab(cx)
         {
             return;

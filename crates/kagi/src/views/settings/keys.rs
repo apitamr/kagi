@@ -3,8 +3,8 @@
 use std::collections::BTreeMap;
 
 use gpui::{
-    AnyElement, Context, Entity, Focusable, IntoElement, Keystroke, SharedString, WeakEntity,
-    Window, div, prelude::*, px,
+    AnyElement, Context, Entity, Focusable, IntoElement, Keystroke, OperatingSystem, SharedString,
+    WeakEntity, Window, div, prelude::*, px,
 };
 use kagi_core::keymap;
 use ui::{DISABLED_OPACITY, prelude::*};
@@ -33,12 +33,12 @@ pub(super) enum Recorded {
 }
 
 /// What `keystroke` asks for; its keys as [`keymap::canonical`] writes them.
-pub(super) fn recorded(keystroke: &Keystroke) -> Recorded {
+pub(super) fn recorded(keystroke: &Keystroke, os: OperatingSystem) -> Recorded {
     let bare = !keystroke.modifiers.modified();
     match keystroke.key.as_str() {
         "escape" if bare => Recorded::Cancel,
         "backspace" | "delete" if bare => Recorded::Clear,
-        _ => Recorded::Keys(keymap::canonical(&keystroke.unparse())),
+        _ => Recorded::Keys(keymap::canonical(&keystroke.unparse(os))),
     }
 }
 
@@ -53,7 +53,7 @@ impl SettingsView {
         self.intercept = Some(cx.intercept_keystrokes(move |event, window, cx| {
             // Nothing else sees it: not the bindings, not the focused input.
             cx.stop_propagation();
-            let outcome = recorded(&event.keystroke);
+            let outcome = recorded(&event.keystroke, cx.platform_info().os);
             view.update(cx, |view, cx| view.finish_recording(outcome, window, cx))
                 .ok();
         }));
@@ -72,7 +72,7 @@ impl SettingsView {
         let view = cx.weak_entity();
         self.intercept = Some(cx.intercept_keystrokes(move |event, _, cx| {
             cx.stop_propagation();
-            let outcome = recorded(&event.keystroke);
+            let outcome = recorded(&event.keystroke, cx.platform_info().os);
             view.update(cx, |view, cx| view.finish_search_recording(outcome, cx))
                 .ok();
         }));
@@ -472,7 +472,8 @@ mod tests {
 
     #[test]
     fn escape_cancels_backspace_clears_and_the_rest_are_keys() {
-        let key = |text: &str| recorded(&Keystroke::parse(text).unwrap());
+        let key =
+            |text: &'static str| recorded(&Keystroke::parse(text).unwrap(), OperatingSystem::Mac);
         assert_eq!(key("escape"), Recorded::Cancel);
         assert_eq!(key("backspace"), Recorded::Clear);
         assert_eq!(key("delete"), Recorded::Clear);

@@ -91,7 +91,7 @@ pub(crate) fn init(cx: &mut App) {
         KeyBinding::new("end", SelectLastRow, ctx),
         KeyBinding::new("shift-down", ExtendSelectionNext, ctx),
         KeyBinding::new("shift-up", ExtendSelectionPrev, ctx),
-        KeyBinding::new("secondary-a", SelectAllRows, ctx),
+        KeyBinding::new(secondary!("a"), SelectAllRows, ctx),
         KeyBinding::new("escape", ClearSelection, ctx),
     ]);
     edit::bind_keys(cx);
@@ -1182,7 +1182,7 @@ impl Table {
 
     fn on_row_click(&mut self, display_ix: usize, event: &ClickEvent, cx: &mut Context<Self>) {
         let modifiers: Modifiers = event.modifiers();
-        self.select_display(display_ix, modifiers.shift, modifiers.secondary(), cx);
+        self.select_display(display_ix, modifiers.shift, modifiers.secondary(cx), cx);
     }
 
     fn next_display(&self) -> usize {
@@ -1270,12 +1270,7 @@ impl Table {
      * (deeper) have already moved by this event, so a sideways swipe puts
      * them back where they were before it.
      */
-    fn on_wheel(
-        &mut self,
-        event: &gpui::ScrollWheelEvent,
-        window: &mut Window,
-        cx: &mut Context<Self>,
-    ) {
+    fn on_wheel(&mut self, event: &gpui::ScrollEvent, window: &mut Window, cx: &mut Context<Self>) {
         let delta = event.delta.pixel_delta(window.line_height());
         let axis = self.swipe.follow(delta, event.touch_phase);
         // With no vertical part, the rows took the sideways one for theirs.
@@ -2462,7 +2457,7 @@ impl Render for Table {
                     .child(
                         div()
                             .debug_selector(|| "table-content".into())
-                            .on_scroll_wheel(cx.listener(Self::on_wheel))
+                            .on_scroll(cx.listener(Self::on_wheel))
                             .flex()
                             .flex_col()
                             .h_full()
@@ -2502,7 +2497,7 @@ impl Table {
                     window.on_next_frame(move |_, cx| table.update(cx, |_, cx| cx.notify()));
                 }
                 // Before the rows move: where `on_wheel` may put them back.
-                window.on_mouse_event(move |_: &gpui::ScrollWheelEvent, phase, _, cx| {
+                window.on_mouse_event(move |_: &gpui::ScrollEvent, phase, _, cx| {
                     if phase == DispatchPhase::Capture {
                         table.update(cx, |this, _| {
                             this.row_scroll_y = this.scroll_handle.offset_y();
@@ -2657,7 +2652,7 @@ mod tests {
 
         // Rows are 36px under a 36px header, inside a 1px border.
         let row_y = |ix: f32| px(1. + 36. + 36. * ix + 18.);
-        let secondary = Modifiers::secondary_key();
+        let secondary = cx.update(|_, cx| Modifiers::secondary_key(cx));
         cx.simulate_click(point(px(20.), row_y(6.)), secondary);
         table.read_with(cx, |t, _| assert_eq!(t.selected_rows(), vec![1, 2, 6]));
         cx.simulate_click(point(px(20.), row_y(1.)), secondary);
@@ -2913,7 +2908,7 @@ mod tests {
             "content keeps its columns' width"
         );
 
-        cx.simulate_event(gpui::ScrollWheelEvent {
+        cx.simulate_event(gpui::ScrollEvent {
             position: point(px(400.), px(20.)),
             delta: gpui::ScrollDelta::Pixels(point(px(-300.), px(0.))),
             ..Default::default()
@@ -2926,7 +2921,7 @@ mod tests {
             "header and rows moved left"
         );
 
-        cx.simulate_event(gpui::ScrollWheelEvent {
+        cx.simulate_event(gpui::ScrollEvent {
             position: point(px(400.), px(20.)),
             delta: gpui::ScrollDelta::Pixels(point(px(0.), px(-200.))),
             ..Default::default()
@@ -3358,7 +3353,7 @@ mod tests {
             "row 0 starts in view"
         );
 
-        cx.simulate_event(gpui::ScrollWheelEvent {
+        cx.simulate_event(gpui::ScrollEvent {
             position: point(px(400.), px(400.)),
             delta: gpui::ScrollDelta::Pixels(point(px(0.), px(-2000.))),
             ..Default::default()

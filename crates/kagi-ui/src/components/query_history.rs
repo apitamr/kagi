@@ -55,7 +55,7 @@ pub(crate) fn init(cx: &mut App) {
         KeyBinding::new("home", SelectFirst, ctx),
         KeyBinding::new("end", SelectLast, ctx),
         KeyBinding::new("enter", OpenEntry, ctx),
-        KeyBinding::new("secondary-enter", RunEntry, ctx),
+        KeyBinding::new(secondary!("enter"), RunEntry, ctx),
         KeyBinding::new("space", ToggleStar, ctx),
         KeyBinding::new("delete", RemoveEntry, ctx),
         KeyBinding::new("backspace", RemoveEntry, ctx),

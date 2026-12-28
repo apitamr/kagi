@@ -26,7 +26,7 @@ fn open(cx: &mut TestAppContext) -> (Entity<SettingsView>, &mut VisualTestContex
  * A key pressed and released: GPUI clicks the focused element on Space's
  * key up, which `simulate_keystrokes` doesn't send.
  */
-fn tap(cx: &mut VisualTestContext, key: &str) {
+fn tap(cx: &mut VisualTestContext, key: &'static str) {
     cx.simulate_keystrokes(key);
     cx.simulate_event(KeyUpEvent {
         keystroke: Keystroke::parse(key).expect("valid keystroke"),
@@ -462,7 +462,7 @@ fn the_page_scrolls_over_the_editors_sample(cx: &mut TestAppContext) {
     view.update(cx, |view, cx| view.show(Section::Editor, cx));
     cx.run_until_parked();
     let before = cx.debug_bounds("editor-sample").expect("the sample");
-    cx.simulate_event(gpui::ScrollWheelEvent {
+    cx.simulate_event(gpui::ScrollEvent {
         position: before.center(),
         delta: gpui::ScrollDelta::Pixels(gpui::point(px(0.), px(-40.))),
         ..Default::default()

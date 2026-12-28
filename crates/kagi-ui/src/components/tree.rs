@@ -93,7 +93,7 @@ pub(crate) fn init(cx: &mut App) {
         KeyBinding::new("pageup", SelectPageUp, ctx),
         KeyBinding::new("shift-down", ExtendNext, ctx),
         KeyBinding::new("shift-up", ExtendPrev, ctx),
-        KeyBinding::new("secondary-a", SelectAll, ctx),
+        KeyBinding::new(secondary!("a"), SelectAll, ctx),
         KeyBinding::new("right", ExpandOrEnter, ctx),
         KeyBinding::new("left", CollapseOrParent, ctx),
         KeyBinding::new("enter", Confirm, ctx),
@@ -1358,7 +1358,7 @@ impl Tree {
         }
         window.focus(&self.focus_handle, cx);
         let modifiers: Modifiers = event.modifiers();
-        self.move_to(row, modifiers.shift, modifiers.secondary(), cx);
+        self.move_to(row, modifiers.shift, modifiers.secondary(cx), cx);
         if event.click_count() >= 2 {
             self.activate(row, cx);
         }

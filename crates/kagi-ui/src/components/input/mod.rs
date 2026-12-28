@@ -21,7 +21,7 @@ use std::{ops::Range, rc::Rc, time::Duration};
 use gpui::{
     App, Bounds, ClipboardItem, Context, CursorStyle, EntityInputHandler, EventEmitter,
     FocusHandle, Focusable, IntoElement, KeyBinding, MouseButton, MouseDownEvent, MouseMoveEvent,
-    MouseUpEvent, Pixels, Point, Render, ScrollWheelEvent, SharedString, Subscription, Task,
+    MouseUpEvent, Pixels, Point, Render, ScrollEvent, SharedString, Subscription, Task,
     UTF16Selection, Window, actions, div, point, prelude::*, px,
 };
 
@@ -94,18 +94,18 @@ pub(crate) fn init(cx: &mut App) {
         KeyBinding::new("end", End, ctx),
         KeyBinding::new("shift-home", SelectToHome, ctx),
         KeyBinding::new("shift-end", SelectToEnd, ctx),
-        KeyBinding::new("secondary-a", SelectAll, ctx),
-        KeyBinding::new("secondary-c", Copy, ctx),
-        KeyBinding::new("secondary-x", Cut, ctx),
-        KeyBinding::new("secondary-v", Paste, ctx),
-        KeyBinding::new("secondary-z", Undo, ctx),
-        KeyBinding::new("secondary-shift-z", Redo, ctx),
+        KeyBinding::new(secondary!("a"), SelectAll, ctx),
+        KeyBinding::new(secondary!("c"), Copy, ctx),
+        KeyBinding::new(secondary!("x"), Cut, ctx),
+        KeyBinding::new(secondary!("v"), Paste, ctx),
+        KeyBinding::new(secondary!("z"), Undo, ctx),
+        KeyBinding::new(secondary!("shift-z"), Redo, ctx),
         KeyBinding::new("up", Up, ctx),
         KeyBinding::new("down", Down, ctx),
         KeyBinding::new("shift-up", SelectUp, ctx),
         KeyBinding::new("shift-down", SelectDown, ctx),
         KeyBinding::new("enter", Enter, ctx),
-        KeyBinding::new("secondary-enter", Submit, ctx),
+        KeyBinding::new(secondary!("enter"), Submit, ctx),
     ]);
     #[cfg(target_os = "macos")]
     cx.bind_keys([
@@ -878,7 +878,7 @@ impl TextInput {
 
     fn on_scroll_wheel(
         &mut self,
-        event: &ScrollWheelEvent,
+        event: &ScrollEvent,
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
@@ -1208,7 +1208,7 @@ impl Render for TextInput {
                     .on_mouse_up_out(MouseButton::Left, cx.listener(Self::on_mouse_up))
                     .on_mouse_move(cx.listener(Self::on_mouse_move))
                     .when(self.is_multi_line(), |this| {
-                        this.on_scroll_wheel(cx.listener(Self::on_scroll_wheel))
+                        this.on_scroll(cx.listener(Self::on_scroll_wheel))
                     })
             })
             .children(

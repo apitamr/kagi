@@ -735,7 +735,7 @@ mod tests {
      * Presses and releases `key`: GPUI turns Enter/Space into a click on
      * key up, which `simulate_keystrokes` doesn't send.
      */
-    fn tap(cx: &mut VisualTestContext, key: &str) {
+    fn tap(cx: &mut VisualTestContext, key: &'static str) {
         cx.simulate_keystrokes(key);
         cx.simulate_event(KeyUpEvent {
             keystroke: Keystroke::parse(key).expect("valid keystroke"),

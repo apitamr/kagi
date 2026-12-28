@@ -1874,7 +1874,7 @@ fn open_root<V: Render>(
 }
 
 fn press(cx: &mut HeadlessAppContext, window: AnyWindowHandle, keys: &str) -> Result {
-    let keystroke = Keystroke::parse(keys)?;
+    let keystroke = Keystroke::parse_with_os(keys, cx.update(|cx| cx.platform_info().os))?;
     cx.update_window(window, |_, window, cx| {
         window.dispatch_keystroke(keystroke, cx)
     })?;

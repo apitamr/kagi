@@ -25,8 +25,8 @@ use std::{ops::Range, time::Duration};
 use gpui::{
     App, Axis, ClipboardItem, Context, CursorStyle, EntityInputHandler, EventEmitter, FocusHandle,
     Focusable, IntoElement, KeyBinding, KeyContext, KeyDownEvent, MouseButton, MouseDownEvent,
-    MouseMoveEvent, MouseUpEvent, Pixels, Point, Render, ScrollWheelEvent, SharedString,
-    Subscription, Task, UTF16Selection, Window, actions, div, prelude::*, px,
+    MouseMoveEvent, MouseUpEvent, Pixels, Point, Render, ScrollEvent, SharedString, Subscription,
+    Task, UTF16Selection, Window, actions, div, prelude::*, px,
 };
 
 use super::input::text::{offset_from_utf16, offset_to_utf16, range_from_utf16, range_to_utf16};
@@ -295,8 +295,8 @@ pub(crate) fn init(cx: &mut App) {
         KeyBinding::new("alt-down", MoveLineDown, plain),
         KeyBinding::new("alt-shift-up", DuplicateLineUp, plain),
         KeyBinding::new("alt-shift-down", DuplicateLineDown, plain),
-        KeyBinding::new("secondary-shift-k", DeleteLine, plain),
-        KeyBinding::new("secondary-l", SelectLine, plain),
+        KeyBinding::new(secondary!("shift-k"), DeleteLine, plain),
+        KeyBinding::new(secondary!("l"), SelectLine, plain),
         KeyBinding::new("ctrl-g", GoToLine, plain),
         KeyBinding::new("escape", CloseGoToLine, Some("EditorGoTo")),
     ]);
@@ -1383,7 +1383,7 @@ impl Editor {
         }
         let offset = self.offset_for_position(event.position);
         self.marked_range = None;
-        if event.modifiers.secondary() && event.click_count == 1 {
+        if event.modifiers.secondary(cx) && event.click_count == 1 {
             self.doc.others.clear();
             self.doc.set_cursor(offset);
             let position = self.offset_to_position(offset);
@@ -1574,12 +1574,7 @@ impl Editor {
         }));
     }
 
-    fn on_scroll_wheel(
-        &mut self,
-        event: &ScrollWheelEvent,
-        _: &mut Window,
-        cx: &mut Context<Self>,
-    ) {
+    fn on_scroll_wheel(&mut self, event: &ScrollEvent, _: &mut Window, cx: &mut Context<Self>) {
         if self.inert {
             return;
         }
@@ -1981,7 +1976,7 @@ impl Render for Editor {
             || self.goto_focused(window, cx)
             || self.rename_focused(window, cx);
         self.close_stale_signature();
-        let mut context = KeyContext::new_with_defaults();
+        let mut context = KeyContext::new_with_defaults(cx.platform_info().os);
         context.add(KEY_CONTEXT);
         if self.vim.is_some() {
             context.add("vim");
@@ -2097,7 +2092,7 @@ impl Render for Editor {
                             this.mouse_left(cx);
                         }
                     }))
-                    .on_scroll_wheel(cx.listener(Self::on_scroll_wheel))
+                    .on_scroll(cx.listener(Self::on_scroll_wheel))
                     .child(EditorElement::new(cx.entity())),
             )
             .when(show_status, |this| this.child(self.render_status_bar(cx)))

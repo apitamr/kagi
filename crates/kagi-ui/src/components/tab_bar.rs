@@ -80,7 +80,7 @@ pub(crate) fn init(cx: &mut App) {
         KeyBinding::new("ctrl-shift-tab", ActivatePrevTab, pane),
         KeyBinding::new("ctrl-pagedown", ActivateNextTab, pane),
         KeyBinding::new("ctrl-pageup", ActivatePrevTab, pane),
-        KeyBinding::new("secondary-w", CloseActiveTab, pane),
+        KeyBinding::new(secondary!("w"), CloseActiveTab, pane),
     ]);
     #[cfg(target_os = "macos")]
     cx.bind_keys([
@@ -88,22 +88,25 @@ pub(crate) fn init(cx: &mut App) {
         KeyBinding::new("cmd-alt-left", ActivatePrevTab, pane),
     ]);
     // ⌘1-⌘9 on macOS, Alt+1-9 elsewhere (Ctrl+digit is often taken).
-    let modifier = if cfg!(target_os = "macos") {
-        "cmd"
-    } else {
-        "alt"
-    };
-    let key = |n: u8| format!("{modifier}-{n}");
+    macro_rules! key {
+        ($n:literal) => {
+            if cfg!(target_os = "macos") {
+                concat!("cmd-", $n)
+            } else {
+                concat!("alt-", $n)
+            }
+        };
+    }
     cx.bind_keys([
-        KeyBinding::new(&key(1), ActivateTab1, pane),
-        KeyBinding::new(&key(2), ActivateTab2, pane),
-        KeyBinding::new(&key(3), ActivateTab3, pane),
-        KeyBinding::new(&key(4), ActivateTab4, pane),
-        KeyBinding::new(&key(5), ActivateTab5, pane),
-        KeyBinding::new(&key(6), ActivateTab6, pane),
-        KeyBinding::new(&key(7), ActivateTab7, pane),
-        KeyBinding::new(&key(8), ActivateTab8, pane),
-        KeyBinding::new(&key(9), ActivateLastTab, pane),
+        KeyBinding::new(key!(1), ActivateTab1, pane),
+        KeyBinding::new(key!(2), ActivateTab2, pane),
+        KeyBinding::new(key!(3), ActivateTab3, pane),
+        KeyBinding::new(key!(4), ActivateTab4, pane),
+        KeyBinding::new(key!(5), ActivateTab5, pane),
+        KeyBinding::new(key!(6), ActivateTab6, pane),
+        KeyBinding::new(key!(7), ActivateTab7, pane),
+        KeyBinding::new(key!(8), ActivateTab8, pane),
+        KeyBinding::new(key!(9), ActivateLastTab, pane),
     ]);
 }
 
@@ -920,7 +923,7 @@ impl RenderOnce for TabBar {
              * A vertical wheel scrolls the tabs sideways; keep it here
              * while they can scroll.
              */
-            .on_scroll_wheel(move |_, _, cx| {
+            .on_scroll(move |_, _, cx| {
                 if wheel_scroll.max_offset().x > px(0.) {
                     cx.stop_propagation();
                 }
