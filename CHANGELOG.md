@@ -2,7 +2,7 @@
 
 What changed in each release of Kagi, for the people who use it.
 
-## Unreleased
+## 0.17.1
 
 ### Fixed
 - **The Snap Store shows Kagi's current icon and description.** Its page kept the old ones from release to release.
