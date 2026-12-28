@@ -2,7 +2,7 @@
 
 What changed in each release of Kagi, for the people who use it.
 
-## Unreleased
+## 0.17.0
 
 ### Added
 - **An AI assistant.** ⇧⌘A (Ctrl+Shift+A on Linux and Windows) opens a chat beside your tabs that knows your schema and the query in front: ask for a query, or why one fails, and open what it writes in a tab. It never runs anything. Bring your own key for OpenAI, OpenRouter or any service with OpenAI's API, or use a model on your computer such as Ollama's. It is off until you set it up in Settings › Assistant, and rows are never sent. It is told to keep to databases, shows how full the model's context is, and sends less when a question is too long. Chats are kept with their connection: start a new one, or go back to an earlier one.
