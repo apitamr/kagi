@@ -12,8 +12,8 @@ use std::{cell::Cell, collections::HashSet, rc::Rc};
 use gpui::{
     AnyElement, App, Bounds, Context, CursorStyle, EventEmitter, FocusHandle, Focusable, Hitbox,
     HitboxBehavior, Hsla, IntoElement, KeyBinding, MouseButton, MouseDownEvent, MouseExitEvent,
-    MouseMoveEvent, MouseUpEvent, PinchEvent, Pixels, Point, Render, ScrollWheelEvent,
-    SharedString, Window, actions, canvas, div, font, outline, point, prelude::*, px, size,
+    MouseMoveEvent, MouseUpEvent, PinchEvent, Pixels, Point, Render, ScrollEvent, SharedString,
+    Window, actions, canvas, div, font, outline, point, prelude::*, px, size,
 };
 
 use self::{
@@ -94,11 +94,11 @@ pub(crate) fn init(cx: &mut App) {
     cx.bind_keys([
         KeyBinding::new("=", ZoomIn, ctx),
         KeyBinding::new("+", ZoomIn, ctx),
-        KeyBinding::new("secondary-=", ZoomIn, ctx),
+        KeyBinding::new(secondary!("="), ZoomIn, ctx),
         KeyBinding::new("-", ZoomOut, ctx),
-        KeyBinding::new("secondary--", ZoomOut, ctx),
+        KeyBinding::new(secondary!("-"), ZoomOut, ctx),
         KeyBinding::new("0", ResetZoom, ctx),
-        KeyBinding::new("secondary-0", ResetZoom, ctx),
+        KeyBinding::new(secondary!("0"), ResetZoom, ctx),
         KeyBinding::new("f", FitView, ctx),
         KeyBinding::new("up", PanUp, ctx),
         KeyBinding::new("down", PanDown, ctx),
@@ -427,7 +427,7 @@ struct LinkKey {
 }
 
 /**
- * Every relation drawn plain, batched into a few paths, for the links
+ * Every relation drawn plain, batched into a few shapes, for the links
  * within `region` (diagram units). They're built at the zoom but without
  * the pan, so panning within `region` reuses them; highlighted relations
  * are drawn over them each frame.
@@ -1256,10 +1256,10 @@ impl Erd {
         }
     }
 
-    fn on_wheel(&mut self, event: &ScrollWheelEvent, window: &mut Window, cx: &mut Context<Self>) {
+    fn on_wheel(&mut self, event: &ScrollEvent, window: &mut Window, cx: &mut Context<Self>) {
         let delta = event.delta.pixel_delta(window.line_height());
         let (dx, dy) = (f32::from(delta.x), f32::from(delta.y));
-        if event.modifiers.secondary() || event.modifiers.control {
+        if event.modifiers.secondary(cx) || event.modifiers.control {
             let anchor = self.anchor(event.position);
             self.zoom_at(self.zoom * (dy * 0.005).exp(), anchor);
         } else {
@@ -1639,11 +1639,10 @@ impl Erd {
     }
 
     /**
-     * The plain relation paths for the view and the scale to paint them
+     * The plain relations' shapes for the view and the scale to paint them
      * at. They're rebuilt when the layout, colors or flow change or the
      * view leaves the region they cover; while the zoom moves, the last
-     * ones are scaled (lines a little thicker or thinner) until the scale
-     * passes 80%–125% or the zoom settles.
+     * ones are scaled until the scale passes 80%–125% or the zoom settles.
      */
     fn plain_links(
         &mut self,
@@ -2139,7 +2138,7 @@ impl Render for Erd {
             .on_action(cx.listener(Self::on_prev_column))
             .on_action(cx.listener(Self::on_confirm))
             .on_action(cx.listener(Self::on_clear))
-            .on_scroll_wheel(cx.listener(Self::on_wheel))
+            .on_scroll(cx.listener(Self::on_wheel))
             .on_pinch(cx.listener(Self::on_pinch))
             .on_mouse_down(MouseButton::Left, cx.listener(Self::on_background_down))
             .relative()
@@ -2194,9 +2193,7 @@ impl Render for Erd {
                              * instead of each taking a spot in the scene's
                              * bounds tree.
                              */
-                            let r = card.rect;
-                            let at = point(px(o.x + r.x), px(o.y + r.y));
-                            window.paint_layer(Bounds::new(at, size(px(r.w), px(r.h))), |window| {
+                            window.paint_layer(|window| {
                                 style.paint_table(&tables[card.ix], card, o, detail, window, cx);
                             });
                         }

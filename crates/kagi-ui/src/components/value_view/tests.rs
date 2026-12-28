@@ -119,7 +119,7 @@ fn an_unwrapped_line_runs_on_past_the_view_to_scroll_to(cx: &mut TestAppContext)
         line.size.width,
         header.size.width
     );
-    cx.simulate_event(gpui::ScrollWheelEvent {
+    cx.simulate_event(gpui::ScrollEvent {
         position: gpui::point(header.center().x, line.center().y),
         delta: gpui::ScrollDelta::Pixels(gpui::point(gpui::px(-300.), gpui::px(0.))),
         ..Default::default()
@@ -335,7 +335,7 @@ fn a_wrapped_value_scrolls_down(cx: &mut TestAppContext) {
     show(&view, cx, &format!("[{}]", rows.join(",")));
     let header = cx.debug_bounds("value-header").expect("header");
     let top = cx.debug_bounds("value-line-3").expect("an early line");
-    cx.simulate_event(gpui::ScrollWheelEvent {
+    cx.simulate_event(gpui::ScrollEvent {
         position: gpui::point(header.center().x, top.center().y),
         delta: gpui::ScrollDelta::Pixels(gpui::point(gpui::px(0.), gpui::px(-300.))),
         ..Default::default()
@@ -361,7 +361,7 @@ fn a_replaced_value_keeps_its_place_and_folds(cx: &mut TestAppContext) {
     show(&view, cx, &page(0));
     view.update(cx, |v, cx| v.toggle_fold(1, cx));
     let header = cx.debug_bounds("value-header").expect("header");
-    cx.simulate_event(gpui::ScrollWheelEvent {
+    cx.simulate_event(gpui::ScrollEvent {
         position: gpui::point(header.center().x, header.bottom() + gpui::px(50.)),
         delta: gpui::ScrollDelta::Pixels(gpui::point(gpui::px(0.), gpui::px(-300.))),
         ..Default::default()

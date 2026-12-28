@@ -7,9 +7,9 @@ use std::ops::Range;
 
 use gpui::{
     App, Bounds, ContentMask, ElementId, ElementInputHandler, Entity, Font, FontStyle,
-    GlobalElementId, Hsla, InspectorElementId, IntoElement, LayoutId, PaintQuad, Pixels, Point,
-    ShapedLine, Style, TextAlign, TextRun, TransformationMatrix, UnderlineStyle, Window, fill,
-    outline, point, prelude::*, px, relative, size,
+    GlobalElementId, Hsla, InspectorElementId, LayoutId, PaintQuad, Pixels, Point, ShapedLine,
+    Style, TextAlign, TextRun, TransformationMatrix, UnderlineStyle, Window, fill, outline, point,
+    prelude::*, px, relative, size,
 };
 
 use super::{
@@ -33,14 +33,6 @@ pub struct EditorElement {
 impl EditorElement {
     pub fn new(editor: Entity<Editor>) -> Self {
         Self { editor }
-    }
-}
-
-impl IntoElement for EditorElement {
-    type Element = Self;
-
-    fn into_element(self) -> Self::Element {
-        self
     }
 }
 

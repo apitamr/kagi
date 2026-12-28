@@ -607,7 +607,7 @@ fn a_batch_past_the_capacity_lands_as_one_change(cx: &mut TestAppContext) {
 
 #[gpui::test]
 fn a_sideways_swipe_scrolls_and_the_wheel_stays_up_and_down(cx: &mut TestAppContext) {
-    use gpui::{ScrollDelta, ScrollWheelEvent, point};
+    use gpui::{ScrollDelta, ScrollEvent, point};
 
     let (console, cx) = setup(cx);
     console.update(cx, |c, cx| {
@@ -619,7 +619,7 @@ fn a_sideways_swipe_scrolls_and_the_wheel_stays_up_and_down(cx: &mut TestAppCont
     let view = cx.debug_bounds("console-sideways").expect("the log");
     let offset = |cx: &mut VisualTestContext| console.read_with(cx, |c, _| c.sideways.offset().x);
     let wheel = |cx: &mut VisualTestContext, x: f32, y: f32| {
-        cx.simulate_event(ScrollWheelEvent {
+        cx.simulate_event(ScrollEvent {
             position: view.center(),
             delta: ScrollDelta::Pixels(point(px(x), px(y))),
             ..Default::default()

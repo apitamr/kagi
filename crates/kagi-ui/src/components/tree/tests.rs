@@ -305,7 +305,8 @@ fn clicks_select_and_chevrons_toggle(cx: &mut TestAppContext) {
             ["main", "ui", "cargo"].map(SharedString::from)
         );
     });
-    cx.simulate_click(row(2.), Modifiers::secondary_key());
+    let secondary = cx.update(|_, cx| Modifiers::secondary_key(cx));
+    cx.simulate_click(row(2.), secondary);
     tree.read_with(cx, |t, _| {
         assert_eq!(t.selected_ids(), ["main", "cargo"].map(SharedString::from));
     });
@@ -698,11 +699,12 @@ fn long(sticky: bool) -> impl FnOnce(&mut Context<Tree>) -> Tree {
 }
 
 fn scrolled(cx: &mut VisualTestContext, rows: i32) {
-    cx.simulate_event(gpui::ScrollWheelEvent {
+    cx.simulate_event(gpui::ScrollEvent {
         position: point(px(100.), px(100.)),
         delta: gpui::ScrollDelta::Pixels(point(px(0.), px(-(rows as f32) * 28.))),
         modifiers: Modifiers::default(),
         touch_phase: gpui::TouchPhase::Moved,
+        ..gpui::ScrollEvent::default()
     });
     // Each frame can change what the next one needs (scroll, then pin).
     for frame in 0..4 {
@@ -742,7 +744,7 @@ fn scrolling_on_at_the_bottom_keeps_the_pinned_rows(cx: &mut TestAppContext) {
     let top = tree.read_with(cx, |t, _| t.sticky_top);
     // One frame each, as a trackpad's momentum sends them.
     for _ in 0..3 {
-        cx.simulate_event(gpui::ScrollWheelEvent {
+        cx.simulate_event(gpui::ScrollEvent {
             position: point(px(100.), px(100.)),
             delta: gpui::ScrollDelta::Pixels(point(px(0.), px(-3000.))),
             ..Default::default()

@@ -12,6 +12,22 @@
  * ```
  */
 
+/**
+ * The keys of a `KeyBinding::new` that hold the platform's command key: `secondary!("s")` is
+ * `cmd-s` on a Mac and `ctrl-s` elsewhere. GPUI reads `secondary-` only where it has an `App`,
+ * and panics on it there.
+ */
+#[macro_export]
+macro_rules! secondary {
+    ($keys:literal) => {
+        if cfg!(target_os = "macos") {
+            concat!("cmd-", $keys)
+        } else {
+            concat!("ctrl-", $keys)
+        }
+    };
+}
+
 mod assets;
 pub mod components;
 pub mod edit;

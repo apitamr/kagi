@@ -35,10 +35,10 @@ pub(super) fn bind_keys(cx: &mut App) {
     cx.bind_keys([
         KeyBinding::new("shift-left", ExtendCellLeft, ctx),
         KeyBinding::new("shift-right", ExtendCellRight, ctx),
-        KeyBinding::new("secondary-d", FillDown, ctx),
-        KeyBinding::new("secondary-r", FillRight, ctx),
-        KeyBinding::new("secondary-c", Copy, ctx),
-        KeyBinding::new("secondary-v", Paste, ctx),
+        KeyBinding::new(secondary!("d"), FillDown, ctx),
+        KeyBinding::new(secondary!("r"), FillRight, ctx),
+        KeyBinding::new(secondary!("c"), Copy, ctx),
+        KeyBinding::new(secondary!("v"), Paste, ctx),
         KeyBinding::new("delete", ClearRange, ctx),
         KeyBinding::new("backspace", ClearRange, ctx),
     ]);

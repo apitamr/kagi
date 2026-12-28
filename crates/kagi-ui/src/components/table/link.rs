@@ -30,7 +30,7 @@ actions!(
 
 pub(super) fn bind_keys(cx: &mut App) {
     cx.bind_keys([KeyBinding::new(
-        "secondary-enter",
+        secondary!("enter"),
         FollowLink,
         Some(KEY_CONTEXT),
     )]);

@@ -2,6 +2,11 @@
 
 What changed in each release of Kagi, for the people who use it.
 
+## Unreleased
+
+### Changed
+- **Kagi runs on GPUI 0.3**, the newest release of the toolkit that draws its windows. Scrolling a table and typing in the editor take about half the work they did.
+
 ## 0.17.1
 
 ### Fixed

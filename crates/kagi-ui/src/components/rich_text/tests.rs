@@ -198,7 +198,8 @@ fn links(cx: &mut TestAppContext) {
         Some(RowLayout::Text(layout)) => layout.position_for_index(5).unwrap(),
         _ => panic!("not laid out"),
     });
-    cx.simulate_click(at + point(px(1.), px(4.)), Modifiers::secondary_key());
+    let secondary = cx.update(|_, cx| Modifiers::secondary_key(cx));
+    cx.simulate_click(at + point(px(1.), px(4.)), secondary);
     assert_eq!(
         events.borrow().last(),
         Some(&RichTextEvent::LinkClicked("https://x.dev".into()))

@@ -153,7 +153,7 @@ impl IntoElement for VirtualList {
         if self.lets_wheel_out {
             return list;
         }
-        list.on_scroll_wheel(move |event, window, cx| {
+        list.on_scroll(move |event, window, cx| {
             contain_wheel(event, handle.max_offset(), window, cx);
         })
     }
@@ -358,7 +358,7 @@ impl IntoElement for VariableList {
         *wrapper.style() = std::mem::take(list.style());
         wrapper
             .child(list.size_full())
-            .on_scroll_wheel(move |event, window, cx| {
+            .on_scroll(move |event, window, cx| {
                 contain_wheel(event, state.max_offset_for_scrollbar(), window, cx);
             })
     }
@@ -517,7 +517,7 @@ mod variable_tests {
 #[cfg(test)]
 mod contain_tests {
     use gpui::{
-        Context, Render, ScrollDelta, ScrollHandle, ScrollWheelEvent, TestAppContext, div, point,
+        Context, Render, ScrollDelta, ScrollEvent, ScrollHandle, TestAppContext, div, point,
         prelude::*, px,
     };
 
@@ -588,7 +588,7 @@ mod contain_tests {
             div: div.clone(),
         });
         cx.run_until_parked();
-        cx.simulate_event(ScrollWheelEvent {
+        cx.simulate_event(ScrollEvent {
             position: point(px(50.), px(100.)),
             delta: ScrollDelta::Pixels(point(px(0.), px(-100.))),
             ..Default::default()

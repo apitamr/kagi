@@ -1,15 +1,15 @@
 /*!
  * The faint map under the features when there are no tiles: land as
- * polygons, borders as lines, in Web Mercator. Paths are kept for the scale
- * they were made at: a pan shifts them, only a zoom or a resize remakes them.
+ * polygons, borders as lines, in Web Mercator. Points are kept for the scale
+ * they were placed at: a pan shifts them, only a zoom or a resize remakes them.
  */
 
 use std::sync::Arc;
 
-use gpui::{Bounds, Hsla, Path, Pixels, Point, Window, point, px};
+use gpui::{Bounds, Hsla, Point, Window, point, px};
 
 use super::super::{
-    chart::paint::stroke_lines,
+    chart::paint::{KeptLine, Placement, placed, ribbons},
     drawing::Subpath,
     shape_view::{Extent, Fit, ShapeViewPart, fill_path, holes_against_outer},
 };
@@ -17,7 +17,7 @@ use super::globe::project_part;
 
 const EDGE_WIDTH: f32 = 1.;
 /// How far apart two kept points must be, in pixels across plus down.
-const MIN_STEP: f32 = 0.75;
+const MIN_STEP: f32 = 1.;
 
 /// One outline, projected, with its box to skip it when out of view.
 #[derive(Debug, Clone, PartialEq)]
@@ -112,7 +112,29 @@ fn thinned(coords: &[(f64, f64)], at: &dyn Fn((f64, f64)) -> Point<f32>) -> Vec<
 }
 
 /**
- * The outlines' paths, made for one scale, size and colours, covering a view's
+ * `line` without its points far out: those with the ones before and after them past the same
+ * side of the box `min` to `max`. The straight line drawn instead stays out there too, so a
+ * fill or a line within the box is the same.
+ */
+fn without_far(line: &[Point<f32>], (min, max): (Point<f32>, Point<f32>)) -> Vec<Point<f32>> {
+    let mut kept: Vec<Point<f32>> = Vec::new();
+    for (ix, p) in line.iter().enumerate() {
+        let far = kept.last().zip(line.get(ix + 1)).is_some_and(|(a, b)| {
+            let all = |past: &dyn Fn(&Point<f32>) -> bool| past(a) && past(p) && past(b);
+            all(&|p| p.x < min.x)
+                || all(&|p| p.x > max.x)
+                || all(&|p| p.y < min.y)
+                || all(&|p| p.y > max.y)
+        });
+        if !far {
+            kept.push(*p);
+        }
+    }
+    kept
+}
+
+/**
+ * The outlines' points, placed for one scale, size and colours, covering a view's
  * width and height past each side so panning within that reuses them.
  */
 pub(super) struct Made {
@@ -121,28 +143,27 @@ pub(super) struct Made {
     colors: (Hsla, Hsla),
     center: (f64, f64),
     covers: Extent,
-    /// The land in a grid of pieces, so a pan copies only those in view.
+    /// The land in a grid of pieces, each painted as a path: GPUI searches a smaller one faster.
     cells: Vec<Cell>,
 }
 
-/// Keeps the lines its stroke came from, to stroke again at their own width when stretched.
+#[derive(Default)]
 struct Cell {
-    fill: Option<Path<Pixels>>,
-    stroke: Option<Path<Pixels>>,
-    lines: Vec<Vec<Point<f32>>>,
-    bounds: Bounds<Pixels>,
+    /// The land: filled, and stroked for its coast.
+    rings: Vec<KeptLine>,
+    borders: Vec<KeptLine>,
 }
 
 const GRID: usize = 6;
 
-/// The outlines' paths as last made, and whether new ones are being made.
+/// The outlines' points as last made, and whether new ones are being made.
 #[derive(Default)]
 pub(super) struct Land {
     made: Option<Made>,
     building: bool,
 }
 
-/// Paths to make off the UI thread: everything [`Made::new`] needs, owned.
+/// Points to place off the UI thread: everything [`Made::new`] needs, owned.
 pub(super) struct Build {
     outlines: MapOutlines,
     fit: Fit,
@@ -152,7 +173,7 @@ pub(super) struct Build {
 
 impl Build {
     /**
-     * Makes the paths; `None` if that failed. `Made::new` neither indexes
+     * Places the points; `None` if that failed. `Made::new` neither indexes
      * nor unwraps, so a panic would be a bug in it; caught all the same, as
      * one must not leave the land stretched for good (`building` set).
      */
@@ -166,7 +187,7 @@ impl Build {
 
 impl Land {
     /**
-     * Makes the first paths here; after that a view the last ones don't fit gets
+     * Places the first points here; after that a view the last ones don't fit gets
      * back a [`Build`] to make off the UI thread and hand to [`Self::built`].
      */
     pub(super) fn prepare(
@@ -191,10 +212,7 @@ impl Land {
         })
     }
 
-    /**
-     * Paints the pieces in view; paths drawn stretched get their lines stroked
-     * again so coasts and borders keep their width.
-     */
+    /// Paints what is in view.
     pub(super) fn paint(
         &self,
         fit: &Fit,
@@ -206,73 +224,28 @@ impl Land {
         };
         let (land, edge) = made.colors;
         let placement = made.placement(fit, size, origin);
-        let stretched = (placement.scale - 1.).abs() > 1e-4;
         let view = Bounds::new(
             point(px(origin.x), px(origin.y)),
             gpui::size(px(size.0), px(size.1)),
         );
-        for cell in made
-            .cells
-            .iter()
-            .filter(|cell| placement.bounds(cell.bounds).intersects(&view))
-        {
-            if let Some(fill) = &cell.fill {
-                window.paint_path(placement.path(fill), land);
+        for cell in &made.cells {
+            let rings = placed(&cell.rings, placement, view);
+            let borders = placed(&cell.borders, placement, view);
+            if let Some(fill) = fill_path(&rings) {
+                window.paint_path(fill, land);
             }
-            let stroke = if stretched {
-                let lines: Vec<Vec<Point<f32>>> = cell
-                    .lines
-                    .iter()
-                    .map(|line| line.iter().map(|p| placement.point(*p)).collect())
-                    .collect();
-                stroke_lines(lines.iter().map(Vec::as_slice), EDGE_WIDTH)
-            } else {
-                cell.stroke.as_ref().map(|stroke| placement.path(stroke))
-            };
-            if let Some(stroke) = stroke {
+            if let Some(stroke) = ribbons(rings.iter().chain(&borders), EDGE_WIDTH) {
                 window.paint_path(stroke, edge);
             }
         }
     }
 
-    /// Takes the paths a [`Build`] made, if any; either way the next view may ask again.
+    /// Takes the points a [`Build`] made, if any; either way the next view may ask again.
     pub(super) fn built(&mut self, made: Option<Made>) {
         if let Some(made) = made {
             self.made = Some(made);
         }
         self.building = false;
-    }
-}
-
-#[derive(Debug, Clone, Copy, PartialEq)]
-struct Placement {
-    scale: f32,
-    offset: Point<f32>,
-}
-
-impl Placement {
-    fn bounds(self, bounds: Bounds<Pixels>) -> Bounds<Pixels> {
-        Bounds::new(
-            bounds.origin * self.scale + point(px(self.offset.x), px(self.offset.y)),
-            gpui::size(
-                bounds.size.width * self.scale,
-                bounds.size.height * self.scale,
-            ),
-        )
-    }
-
-    fn point(self, p: Point<f32>) -> Point<f32> {
-        p * self.scale + self.offset
-    }
-
-    fn path(self, path: &Path<Pixels>) -> Path<Pixels> {
-        let offset = point(px(self.offset.x), px(self.offset.y));
-        let mut path = path.clone();
-        path.bounds = self.bounds(path.bounds);
-        for vertex in &mut path.vertices {
-            vertex.xy_position = vertex.xy_position * self.scale + offset;
-        }
-        path
     }
 }
 
@@ -310,8 +283,7 @@ impl Made {
          * rings winding either way fill alike; only land overlapping land
          * would leave a gap, and Natural Earth's doesn't.
          */
-        let mut fills: Vec<Vec<Vec<Point<f32>>>> = (0..GRID * GRID).map(|_| Vec::new()).collect();
-        let mut borders: Vec<Vec<Vec<Point<f32>>>> = (0..GRID * GRID).map(|_| Vec::new()).collect();
+        let mut cells: Vec<Cell> = (0..GRID * GRID).map(|_| Cell::default()).collect();
         for outline in outlines.iter().filter(|o| o.extent.overlaps(&covers)) {
             match &outline.part {
                 ShapeViewPart::Polygon(rings) => {
@@ -322,37 +294,23 @@ impl Made {
                     let rings =
                         holes_against_outer(rings.iter().map(|ring| thinned(ring, &at)).collect());
                     let cell = rings.first().map_or(0, |ring| cell_of(ring));
-                    fills[cell].extend(rings.into_iter().filter(|r| r.len() >= 3));
+                    cells[cell].rings.extend(
+                        rings
+                            .iter()
+                            .map(|ring| without_far(ring, (corner, far)))
+                            .filter(|ring| ring.len() >= 3)
+                            .map(KeptLine::new),
+                    );
                 }
                 ShapeViewPart::Line(coords) => {
                     let line = thinned(coords, &at);
-                    borders[cell_of(&line)].push(line);
+                    let line = without_far(&line, (corner, far));
+                    cells[cell_of(&line)].borders.push(KeptLine::new(line));
                 }
                 ShapeViewPart::Point(..) => {}
             }
         }
-        let cells = fills
-            .into_iter()
-            .zip(borders)
-            .filter(|(fills, borders)| !fills.is_empty() || !borders.is_empty())
-            .filter_map(|(fills, borders)| {
-                let fill = fill_path(&fills);
-                // Coasts are the land's rings: stroked from them, not copies.
-                let lines: Vec<Vec<Point<f32>>> = fills.into_iter().chain(borders).collect();
-                let stroke = stroke_lines(lines.iter().map(Vec::as_slice), EDGE_WIDTH);
-                let bounds = [&fill, &stroke]
-                    .into_iter()
-                    .flatten()
-                    .map(|path| path.bounds)
-                    .reduce(|a, b| a.union(&b))?;
-                Some(Cell {
-                    fill,
-                    stroke,
-                    lines,
-                    bounds,
-                })
-            })
-            .collect();
+        cells.retain(|cell| !cell.rings.is_empty() || !cell.borders.is_empty());
         Self {
             scale: fit.scale,
             size,
@@ -435,10 +393,7 @@ mod tests {
         let size = (400., 300.);
         let made = Made::new(&outlines, &fit((5., 5.), 10.), size, colors);
         assert_eq!(made.cells.len(), 1, "one piece");
-        assert!(
-            made.cells[0].fill.is_some() && made.cells[0].stroke.is_some(),
-            "the land and its coast"
-        );
+        assert_eq!(made.cells[0].rings.len(), 1, "the land");
         assert!(made.serves(&fit((6., 5.), 10.), size, colors), "a pan");
         assert!(!made.serves(&fit((5., 5.), 20.), size, colors), "a zoom");
         assert!(
@@ -519,7 +474,38 @@ mod tests {
     }
 
     #[test]
-    fn land_is_in_pieces_and_keeps_its_line_width_when_stretched() {
+    fn points_far_out_are_dropped_and_the_shape_within_the_box_is_kept() {
+        let within = (point(0., 0.), point(10., 10.));
+        // Land around the whole box: a corner past each two sides has to stay.
+        let around = [
+            point(-5., -5.),
+            point(5., -9.),
+            point(15., -5.),
+            point(19., 5.),
+            point(15., 15.),
+            point(5., 19.),
+            point(-5., 15.),
+            point(-9., 5.),
+        ];
+        let corners = [around[0], around[2], around[4], around[6], around[7]];
+        assert_eq!(without_far(&around, within), corners);
+        // A coast through the box, then far off to one side and back.
+        let coast = [
+            point(5., 5.),
+            point(12., 5.),
+            point(500., 80.),
+            point(900., -80.),
+            point(12., 6.),
+            point(5., 6.),
+        ];
+        let kept = [coast[0], coast[1], coast[4], coast[5]];
+        assert_eq!(without_far(&coast, within), kept);
+        assert_eq!(without_far(&coast[..1], within), coast[..1]);
+        assert!(without_far(&[], within).is_empty());
+    }
+
+    #[test]
+    fn land_is_in_pieces_and_stretches_with_the_zoom() {
         let MapOutlines(outlines) = MapOutlines::new(&[
             ShapeViewPart::Line(vec![(0., 0.), (10., 0.)]),
             ShapeViewPart::Polygon(vec![vec![(30., 30.), (31., 30.), (31., 31.), (30., 30.)]]),
@@ -537,12 +523,14 @@ mod tests {
         let line = made
             .cells
             .iter()
-            .find(|cell| cell.fill.is_none())
+            .find(|cell| cell.rings.is_empty())
             .expect("the line's piece");
-        let placed: Vec<Point<f32>> = line.lines[0].iter().map(|p| placement.point(*p)).collect();
-        let stroke = stroke_lines([placed.as_slice()], EDGE_WIDTH).expect("a stroke");
-        let height = f32::from(stroke.bounds.size.height);
-        assert!((height - EDGE_WIDTH).abs() < 0.1, "{height}");
-        assert!(f32::from(stroke.bounds.size.width) > 190., "twice as long");
+        let placed: Vec<Point<f32>> = line.borders[0]
+            .points
+            .iter()
+            .map(|p| placement.point(*p))
+            .collect();
+        let length = placed[placed.len() - 1].x - placed[0].x;
+        assert!(length > 190., "twice as long: {length}");
     }
 }

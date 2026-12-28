@@ -573,12 +573,10 @@ mod tests {
         root.read_with(cx, |root, _| root.dialog_count())
     }
 
-    /**
-     * Lets enter animations finish and paints their final frame. GPUI
-     * animations run on the wall clock, not the test scheduler's.
-     */
+    /// Lets enter animations finish and paints their final frame.
     fn settle(cx: &mut gpui::VisualTestContext) {
-        std::thread::sleep(SHEET_ENTER + Duration::from_millis(50));
+        cx.executor()
+            .advance_clock(SHEET_ENTER + Duration::from_millis(50));
         cx.update(|window, _| window.refresh());
         cx.run_until_parked();
     }

@@ -323,7 +323,7 @@ fn fill_rings(rings: &[Vec<Point<f32>>], color: Hsla, window: &mut Window) {
  * The path filling a polygon's rings as one, its holes left empty; `None`
  * with no ring of three points or more.
  */
-pub(super) fn fill_path(rings: &[Vec<Point<f32>>]) -> Option<Path<Pixels>> {
+pub(super) fn fill_path(rings: &[Vec<Point<f32>>]) -> Option<Path> {
     let mut builder = PathBuilder::fill();
     let mut any = false;
     for ring in rings.iter().filter(|ring| ring.len() >= 3) {

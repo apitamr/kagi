@@ -8,7 +8,7 @@ Guidance for working in `crates/kagi-ui`. The [root CLAUDE.md](../../CLAUDE.md) 
 
 The visual reference is shadcn/ui's **Lyra** style: compact controls, 1px borders, square corners by default. "Lyra" names the look only, never a crate or a type.
 
-GPUI comes from Zed's repository, pinned to one `rev` in the root `Cargo.toml` (`gpui` and `gpui_platform`: bump both together, as GPUI has no stable API). To look something up, read the checkout under `~/.cargo/git/checkouts/zed-*/<rev>/crates/gpui`, `examples/` above all.
+GPUI comes from crates.io, pinned to one version in the root `Cargo.toml` (`gpui` and `gpui_platform`: bump both together, as GPUI has no stable API). To look something up, read its source under `~/.cargo/registry/src/*/gpui-<version>`, and the examples in [its repository](https://github.com/zed-industries/gpui). In a `KeyBinding::new`, write the platform's command key as `secondary!("s")`: `secondary-s` panics there.
 
 ## Commands
 

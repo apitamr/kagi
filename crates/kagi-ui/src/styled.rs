@@ -8,7 +8,7 @@
 use std::time::{Duration, Instant};
 
 use gpui::{
-    Along, App, Axis, InteractiveElement, Pixels, Point, ScrollHandle, ScrollWheelEvent,
+    Along, App, Axis, InteractiveElement, Pixels, Point, ScrollEvent, ScrollHandle,
     StatefulInteractiveElement, Styled, TouchPhase, Window, point,
 };
 
@@ -167,7 +167,7 @@ pub trait ScrollContainExt: StatefulInteractiveElement + Sized {
     fn contain_scroll(self, handle: &ScrollHandle) -> Self {
         let max = handle.clone();
         self.track_scroll(handle)
-            .on_scroll_wheel(move |event, window, cx| {
+            .on_scroll(move |event, window, cx| {
                 contain_wheel(event, max.max_offset(), window, cx);
             })
     }
@@ -182,7 +182,7 @@ impl<E: StatefulInteractiveElement> ScrollContainExt for E {}
  * scrolling (and its children's), so the container itself still moves.
  */
 pub(crate) fn contain_wheel(
-    event: &ScrollWheelEvent,
+    event: &ScrollEvent,
     max_offset: Point<Pixels>,
     window: &Window,
     cx: &mut App,

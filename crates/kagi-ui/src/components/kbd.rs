@@ -134,7 +134,7 @@ mod tests {
 
     use super::*;
 
-    fn label(keys: &str, mac: bool) -> String {
+    fn label(keys: &'static str, mac: bool) -> String {
         let keystroke = Keystroke::parse(keys).expect("parses");
         keystroke_label(keystroke.modifiers, &keystroke.key, mac)
     }
