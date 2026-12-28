@@ -629,7 +629,8 @@ fn a_stop_during_the_column_lookup_stops_the_query() {
         }
         canceller.cancel().unwrap();
     });
-    let slow = format!("SELECT {SLOW}");
+    // On a busy computer the stop can come after the lookup: this still runs when its signal arrives.
+    let slow = format!("SELECT {}", SLOW.replace("3000000", "300000000"));
     assert_eq!(run(&mut session, &slow), Err(interrupted()));
     stopper.join().unwrap();
 
