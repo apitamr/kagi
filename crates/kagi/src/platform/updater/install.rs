@@ -167,7 +167,8 @@ pub enum Staged {
     Installed(PathBuf),
     /// Installed by Flatpak: launching starts the new version.
     Flatpak,
-    /// The macOS app, copied to `staged`: launching puts it in `app`'s place and opens it.
+    /// The macOS app, copied to `staged`: launching puts it in `app`'s place, to open
+    /// once this one has quit.
     Mac { app: PathBuf, staged: PathBuf },
 }
 
@@ -179,7 +180,9 @@ impl Staged {
             Self::Msi(installer) => run_installer(installer),
             Self::Installed(program) => std::process::Command::new(program).spawn().map(drop),
             Self::Flatpak => super::flatpak::restart(),
-            Self::Mac { app, staged } => super::mac::replace(app, staged, super::mac::open),
+            Self::Mac { app, staged } => {
+                super::mac::replace(app, staged, |old| super::mac::restart(app, staged, old))
+            }
         };
         started.map_err(|error| Error::Update(format!("The update can't be started: {error}")))
     }

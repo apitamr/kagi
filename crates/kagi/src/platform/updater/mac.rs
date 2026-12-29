@@ -93,11 +93,14 @@ fn copy_out(image: &Path, to: &Path) -> Result<()> {
         .arg(to))
 }
 
-/// Puts `staged` in `app`'s place and starts it with `open`; if either fails, `app` stays as it was.
+/**
+ * Puts `staged` in `app`'s place, then has `restart` see to the rest, given where the old one is
+ * now; if either fails, `app` stays as it was.
+ */
 pub fn replace(
     app: &Path,
     staged: &Path,
-    open: impl FnOnce(&Path) -> io::Result<()>,
+    restart: impl FnOnce(&Path) -> io::Result<()>,
 ) -> io::Result<()> {
     if !staged.is_dir() {
         return Err(io::Error::new(
@@ -111,24 +114,46 @@ pub fn replace(
         fs::rename(&old, app)?;
         return Err(error);
     }
-    if let Err(error) = open(app) {
+    if let Err(error) = restart(&old) {
         fs::rename(app, staged)?;
         fs::rename(&old, app)?;
         return Err(error);
     }
-    // Another account's files may not be ours to delete; the update is in place all the same.
-    remove(&old).ok();
     Ok(())
 }
 
-/// Starts `app` as a second copy, as this one is still quitting; an error if macOS refuses it.
-pub fn open(app: &Path) -> io::Result<()> {
-    let output = Command::new("/usr/bin/open").arg("-n").arg(app).output()?;
-    if output.status.success() {
-        return Ok(());
-    }
-    let said = String::from_utf8_lossy(&output.stderr);
-    Err(io::Error::other(said.trim().to_owned()))
+/**
+ * Waits for the process `$0` to quit, then opens the app `$1`: opened sooner, it gets a second
+ * icon in the Dock. The old one at `$3` is deleted, or put back and opened if macOS refuses the
+ * new one, which goes back to `$2`. Opening is tried twice, as macOS may still be letting go of
+ * the one that quit, and with `-n`, or another copy still running would come to the front instead.
+ */
+const RESTART: &str = r#"
+while kill -0 "$0" 2>/dev/null; do sleep 0.1; done
+if open -n "$1" || { sleep 1; open -n "$1"; }; then
+    rm -rf "$3"
+elif mv "$1" "$2" && mv "$3" "$1"; then
+    open -n "$1"
+    osascript -e 'display alert "Kagi couldn’t be updated" message "macOS didn’t open the new version, so the one you had is back. You can install the new one from the release page."'
+fi
+"#;
+
+/// Starts the new `app` once this one has quit, from a shell that outlives it.
+pub fn restart(app: &Path, staged: &Path, old: &Path) -> io::Result<()> {
+    restarter(std::process::id(), app, staged, old)
+        .spawn()
+        .map(drop)
+}
+
+fn restarter(quitting: u32, app: &Path, staged: &Path, old: &Path) -> Command {
+    let mut shell = Command::new("/bin/sh");
+    shell
+        .args(["-c", RESTART, &quitting.to_string()])
+        .args([app, staged, old]);
+    // macOS may end what is left of an app's process group when it quits.
+    #[cfg(unix)]
+    std::os::unix::process::CommandExt::process_group(&mut shell, 0);
+    shell
 }
 
 fn remove(app: &Path) -> io::Result<()> {
@@ -209,7 +234,8 @@ mod tests {
 
         replace(&current, &staged, |_| Ok(())).unwrap();
         assert_eq!(version(&current), "new");
-        assert_eq!(names(folder.path()), ["Kagi.app"]);
+        let old = beside(&current, "old");
+        assert_eq!(version(&old), "old", "kept until the new one has opened");
 
         assert!(
             replace(&current, &staged, |_| Ok(())).is_err(),
@@ -217,6 +243,66 @@ mod tests {
         );
         assert_eq!(version(&current), "new", "left as it was");
         assert!(!replaceable(&folder.path().join("missing/Kagi.app")));
+    }
+
+    /// Restarts into a new app with a stand-in for `open`; returns what it opened, and the folder.
+    #[cfg(target_os = "macos")]
+    fn restarted(open: &str) -> (String, tempfile::TempDir) {
+        use std::os::unix::fs::PermissionsExt as _;
+        let folder = tempfile::tempdir().unwrap();
+        let at = |name: &str| folder.path().join(name);
+        app(&at("Kagi.app"), "new");
+        app(&at("old.app"), "old");
+        fs::create_dir(at("bin")).unwrap();
+        let stub = |name: &str, script: &str| {
+            let path = at("bin").join(name);
+            fs::write(&path, format!("#!/bin/sh\n{script}\n")).unwrap();
+            fs::set_permissions(&path, fs::Permissions::from_mode(0o755)).unwrap();
+        };
+        stub("osascript", r#"echo ,told >> "$LOG""#);
+        stub(
+            "open",
+            &format!(
+                r#"kill -0 $QUITTING && echo early >> "$LOG"
+                shift # -n
+                cat "$1/Contents/version" >> "$LOG"
+                {open}"#
+            ),
+        );
+
+        let mut quitting = Command::new("/bin/sleep").arg("0.2").spawn().unwrap();
+        let mut shell = restarter(
+            quitting.id(),
+            &at("Kagi.app"),
+            &at("staged.app"),
+            &at("old.app"),
+        )
+        .env("PATH", format!("{}:/usr/bin:/bin", at("bin").display()))
+        .env("QUITTING", quitting.id().to_string())
+        .env("LOG", at("log"))
+        .spawn()
+        .unwrap();
+        quitting.wait().unwrap();
+        shell.wait().unwrap();
+        (fs::read_to_string(at("log")).unwrap(), folder)
+    }
+
+    #[cfg(target_os = "macos")]
+    #[test]
+    fn the_new_app_opens_once_the_old_one_has_quit() {
+        let (opened, folder) = restarted("exit 0");
+        assert_eq!(opened, "new");
+        assert_eq!(names(folder.path()), ["Kagi.app", "bin", "log"]);
+    }
+
+    #[cfg(target_os = "macos")]
+    #[test]
+    fn the_old_app_is_back_if_the_new_one_is_refused() {
+        let (opened, folder) = restarted("grep -q old \"$1/Contents/version\"");
+        assert_eq!(opened, "newnewold,told\n");
+        assert_eq!(version(&folder.path().join("Kagi.app")), "old");
+        assert_eq!(version(&folder.path().join("staged.app")), "new");
+        assert!(!folder.path().join("old.app").exists());
     }
 
     #[cfg(target_os = "macos")]

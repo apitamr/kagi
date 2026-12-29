@@ -14,6 +14,7 @@ What changed in each release of Kagi, for the people who use it.
 ### Fixed
 - **Kagi says when it couldn't read your settings, snippets, connections or backup schedules.** The message at start never showed.
 - **Links in the notes of a new version open.** Clicking one did nothing.
+- **Restarting into an update keeps Kagi's icon in the Dock.** On a Mac, the new version showed up as a second icon beside the one you had. The update that brings this fix still does it once.
 
 ## 0.17.1
 
