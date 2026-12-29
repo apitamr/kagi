@@ -2,9 +2,12 @@
 # with the package repositories on its GitHub Pages and the snap on the Snap
 # Store. docs/releasing.md says how a release is made.
 #
-# Started only by a maintainer: `make release` runs it on the version's tag.
-# A manual run with publish off tries the packages from any branch. Never by a
-# pull request, so forks never run it with the secrets.
+# Started only by a maintainer: `make release` runs it on main, publishing.
+# The checks run beside the packages, and only when all of it passes is the
+# version's tag made and the release published. On main and not on the tag, as a
+# tag's caches reach no other run. A manual run with publish off tries the
+# packages from any branch. Never by a pull request, so forks never run it with
+# the secrets.
 #
 # SNAPCRAFT_STORE_CREDENTIALS: `snapcraft export-login` of the Snap Store
 # account that owns the kagi snap; without it the snap is attached to the
@@ -20,7 +23,7 @@ on:
   workflow_dispatch:
     inputs:
       publish:
-        description: Publish a release (run it on the version's tag)
+        description: Publish the release of Cargo.toml's version (on main only)
         type: boolean
         default: false
 
@@ -31,17 +34,54 @@ permissions:
   contents: read
 
 env:
-  # The version's tag when publishing.
-  TAG: ${{ github.ref_name }}
   CARGO_TERM_COLOR: always
   CARGO_INCREMENTAL: 0
 
 jobs:
+  # What is released: the version's tag, and its notes. Before anything long
+  # starts, so a release without them stops here.
+  plan:
+    name: plan
+    if: inputs.publish
+    runs-on: ubuntu-24.04
+    outputs:
+      tag: ${{ steps.plan.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v7
+      - id: plan
+        run: |
+          [ "$GITHUB_REF" = refs/heads/main ] || { echo "releases are made from main, not $GITHUB_REF" >&2; exit 1; }
+          version=$(sed -n '/^\[workspace.package\]/,/^\[/s/^version = "\(.*\)"/\1/p' Cargo.toml)
+          # The version's own section of the changelog, from its "## <version>"
+          # to the next "## ", blank lines around it dropped.
+          awk -v heading="## $version" '$0 == heading {found=1; next} found && /^## / {exit} found' \
+            CHANGELOG.md | sed -e '/./,$!d' | sed -e :a -e '/^\n*$/{$d;N;ba' -e '}' > notes.md
+          grep -q . notes.md || { echo "CHANGELOG.md has no notes under \"## $version\"" >&2; exit 1; }
+          echo "tag=v$version" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: notes
+          path: notes.md
+
+  checks:
+    needs: plan
+    uses: ./.github/workflows/check.yml
+    with:
+      windows: true
+      macos: true
+
+  drivers:
+    needs: plan
+    uses: ./.github/workflows/drivers.yml
+
   # Linux's tarball, .deb, AppImage and Flatpak (and the Arch package from
   # the tarball), Windows' MSI and the macOS .dmg. The Linux and Windows ones
   # are installed and started, and must still be running 10 seconds later.
   package:
     name: package (${{ matrix.os }})
+    needs: plan
+    # Without publishing there is no plan to wait for.
+    if: ${{ !cancelled() && needs.plan.result != 'failure' }}
     strategy:
       fail-fast: false
       matrix:
@@ -60,11 +100,8 @@ jobs:
       - uses: Swatinem/rust-cache@v2
         with:
           key: package
-      - name: The tag names the version
-        if: inputs.publish
-        run: |
-          version=$(sed -n '/^\[workspace.package\]/,/^\[/s/^version = "\(.*\)"/\1/p' Cargo.toml)
-          [ "${TAG#v}" = "$version" ] || { echo "tag $TAG, Cargo.toml $version" >&2; exit 1; }
+          # Only main's caches reach other branches, and the 10 GB are shared.
+          save-if: ${{ github.ref == 'refs/heads/main' }}
       - name: Linux packages
         if: runner.os == 'Linux'
         run: |
@@ -204,20 +241,24 @@ jobs:
             target/release/bundle/*.dmg
           if-no-files-found: error
 
-  # Publishes the packages as this repository's release of the tag, its
-  # notes the version's section of CHANGELOG.md (else the
-  # commits since the version tag before it).
+  # Publishes the packages as this repository's release of the tag, made on
+  # this commit.
   # After the package repositories, so a copy that updates from them
   # (Flatpak, apt upgrade) finds the version as soon as Kagi says it's out;
   # their failing doesn't hold the release back.
   release:
     name: release
-    needs: [package, pages]
-    if: always() && inputs.publish && needs.package.result == 'success'
+    needs: [plan, checks, drivers, package, pages]
+    if: >-
+      always() && needs.checks.result == 'success' &&
+      needs.drivers.result == 'success' && needs.package.result == 'success'
     runs-on: ubuntu-24.04
     permissions:
       contents: write
     steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: notes
       # The packages' artifacts only: the pages job's (its site as
       # artifact.tar) is in the run too.
       - uses: actions/download-artifact@v8
@@ -225,12 +266,9 @@ jobs:
           pattern: kagi-*
           path: dist
           merge-multiple: true
-      - uses: actions/checkout@v7
-        with:
-          path: source
-          fetch-depth: 0
       - name: Publish
         env:
+          TAG: ${{ needs.plan.outputs.tag }}
           GH_TOKEN: ${{ github.token }}
         run: |
           # A run that only finishes a release, its repositories or its snap
@@ -238,32 +276,18 @@ jobs:
           if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
             exit 0
           fi
-          # The version's own section of the changelog, from its "## <version>"
-          # to the next "## ", blank lines around it dropped.
-          awk -v heading="## ${TAG#v}" '$0 == heading {found=1; next} found && /^## / {exit} found' \
-            source/CHANGELOG.md | sed -e '/./,$!d' | sed -e :a -e '/^\n*$/{$d;N;ba' -e '}' > notes.md
-          # Without one: the commits since the version before; the first
-          # release says so.
-          if ! grep -q . notes.md; then
-            previous=$(git -C source describe --tags --abbrev=0 "$TAG^" 2>/dev/null || true)
-            if [ -n "$previous" ]; then
-              git -C source log --format='- %s' "$previous..$TAG" > notes.md
-            else
-              echo "The first release of Kagi." > notes.md
-            fi
-          fi
           # The artifacts keep their folders (the .dmg in release/bundle/):
           # every file under dist, wherever it lies.
           find dist -type f -print0 | xargs -0 gh release create "$TAG" \
-            --repo "$GITHUB_REPOSITORY" --title "Kagi ${TAG#v}" --notes-file notes.md
+            --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "Kagi ${TAG#v}" --notes-file notes.md
 
   # The release's snap on the Snap Store's stable channel, so Ubuntu's App
   # Center lists and updates it.
   snap:
     name: snap
-    needs: release
+    needs: [plan, release]
     # Not held back by the repositories failing: only the release matters here.
-    if: always() && inputs.publish && needs.release.result == 'success'
+    if: always() && needs.release.result == 'success'
     runs-on: ubuntu-24.04
     steps:
       # The build's own snaps, not the release's: its download counts stay
@@ -275,6 +299,7 @@ jobs:
           merge-multiple: true
       - name: Upload
         env:
+          TAG: ${{ needs.plan.outputs.tag }}
           SNAPCRAFT_STORE_CREDENTIALS: ${{ secrets.SNAPCRAFT_STORE_CREDENTIALS }}
         run: |
           if [ -z "$SNAPCRAFT_STORE_CREDENTIALS" ]; then
@@ -306,8 +331,7 @@ jobs:
   # update with the system and from Kagi's Update button.
   pages:
     name: pages
-    needs: package
-    if: inputs.publish
+    needs: [plan, checks, drivers, package]
     runs-on: ubuntu-24.04
     permissions:
       contents: read
@@ -349,6 +373,7 @@ jobs:
       - name: The packages
         if: steps.key.outputs.present == 'true'
         env:
+          TAG: ${{ needs.plan.outputs.tag }}
           GH_TOKEN: ${{ github.token }}
         run: |
           mkdir files

@@ -259,7 +259,7 @@ pub struct Settings {
     pub map: MapSettings,
     /// Which warnings ask before going on.
     pub confirm: Confirmations,
-    /// Whether the app looks for updates.
+    /// Whether the app looks for updates, and says what they changed.
     pub updates: UpdateSettings,
     /// How the app starts.
     pub startup: StartupSettings,
@@ -386,7 +386,10 @@ mod tests {
                 delete_connection: false,
                 ..Confirmations::default()
             },
-            updates: UpdateSettings { check: false },
+            updates: UpdateSettings {
+                check: false,
+                whats_new: false,
+            },
             startup: StartupSettings {
                 open_last_session: false,
             },
@@ -407,7 +410,10 @@ mod tests {
         assert!(text.contains("ui_text_size = 14"), "{text}");
         assert!(text.contains("street_map = true"), "{text}");
         assert!(text.contains("grid_density = \"regular\""), "{text}");
-        assert!(text.contains("[updates]\ncheck = false"), "{text}");
+        assert!(
+            text.contains("[updates]\ncheck = false\nwhats_new = false"),
+            "{text}"
+        );
 
         std::fs::write(&path, "vim_mode = true\nfrom_the_future = 3\n").unwrap();
         assert_eq!(

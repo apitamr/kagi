@@ -1,7 +1,7 @@
 /*!
  * Updates: the app looks for a newer release at start and every few hours, or when asked, and
  * offers it in a toast and the title bar's button. Copies that can install it do, then restart
- * into it; any other is only told.
+ * into it; any other is only told. The first start of a new version says what it changed.
  */
 
 mod flatpak;
@@ -16,7 +16,7 @@ use kagi_core::{Offer, Release, ReleaseAsset, Result, Version};
 use ui::{Toast, ToastId, ToastVariant, prelude::*};
 
 use crate::{
-    state::app_settings,
+    state::{app_settings, last_session},
     windows::{window_options, workspace_window},
 };
 
@@ -125,6 +125,41 @@ pub fn press(window: &mut Window, cx: &mut App) {
         Some(Pending::Ready(_, staged)) => restart(staged, cx),
         Some(Pending::Downloading(_)) | None => {}
     }
+}
+
+/// Says that Kagi was updated since it last ran, with what changed, unless the settings say not to.
+pub fn whats_new(cx: &mut App) -> Option<Toast> {
+    let before = last_session::updated_from(current(), cx)?;
+    app_settings::current(cx)
+        .updates
+        .whats_new
+        .then(|| updated(before))
+}
+
+/// The toast of an update from `before`.
+fn updated(before: Version) -> Toast {
+    let notes = kagi_core::release_notes(notes::CHANGELOG, |v| v > before && v <= current());
+    Toast::new(format!("Kagi was updated to {}", current()))
+        .variant(ToastVariant::Success)
+        .persistent()
+        .action("What's new", move |window, cx| {
+            notes::show_installed(&notes, window, cx);
+        })
+}
+
+/// Shows this version's release notes in the front window.
+pub fn show_release_notes(cx: &mut App) {
+    // Deferred: the action may come from inside the window's own update.
+    cx.defer(|cx| {
+        if let Some(window) = window_options::front(cx) {
+            let notes = kagi_core::release_notes(notes::CHANGELOG, |v| v == current());
+            window
+                .update(cx, |_, window, cx| {
+                    notes::show_installed(&notes, window, cx);
+                })
+                .ok();
+        }
+    });
 }
 
 fn set_pending(pending: Pending, cx: &mut App) {
@@ -355,6 +390,13 @@ pub fn preview_notes(window: &mut Window, cx: &mut App) {
     }
 }
 
+/// Says Kagi was updated from 0.15.0, for snapshots.
+#[cfg(feature = "snapshot")]
+pub fn preview_updated(cx: &mut App) {
+    let before = "0.15.0".parse().expect("a version");
+    window_options::toast_in_front(updated(before), cx);
+}
+
 /// Finds a newer version (99.0.0) without asking GitHub, for tests and snapshots.
 #[cfg(any(test, feature = "snapshot"))]
 pub fn preview_offer(cx: &mut App) {
@@ -409,6 +451,49 @@ mod tests {
         assert_eq!(titles(cx).len(), 2);
         cx.update(|cx| checked(Ok(release("0.0.1")), &APPIMAGE, true, cx));
         assert_eq!(titles(cx).last().unwrap(), "Kagi is up to date");
+    }
+
+    #[test]
+    fn this_version_has_notes_to_show() {
+        assert!(
+            !kagi_core::release_notes(notes::CHANGELOG, |v| v == current()).is_empty(),
+            "CHANGELOG.md has no section named {}",
+            current()
+        );
+    }
+
+    #[gpui::test]
+    fn the_first_start_after_an_update_says_so_unless_turned_off(cx: &mut TestAppContext) {
+        let started = |whats_new: bool, cx: &mut TestAppContext| {
+            cx.update(|cx| {
+                let mut settings = kagi_core::Settings::default();
+                settings.updates.whats_new = whats_new;
+                app_settings::init_in_memory(settings, cx);
+                let session = kagi_core::LastSession {
+                    ran: Some("0.1.0".parse().unwrap()),
+                    ..kagi_core::LastSession::default()
+                };
+                last_session::init_in_memory(session, cx);
+                [super::whats_new(cx), super::whats_new(cx)]
+                    .map(|toast| toast.map(|toast| toast.title().to_string()))
+            })
+        };
+        let said = format!("Kagi was updated to {}", current());
+        assert_eq!(started(true, cx), [Some(said), None], "once");
+        assert_eq!(started(false, cx), [None, None]);
+    }
+
+    #[gpui::test]
+    fn release_notes_open_in_the_app(cx: &mut TestAppContext) {
+        cx.update(ui::init);
+        let window = cx.add_window(|window, cx| {
+            let blank = cx.new(|_| Blank);
+            ui::Root::new(blank, window, cx)
+        });
+        cx.update(show_release_notes);
+        cx.run_until_parked();
+        let open = window.update(cx, |root, _, _| root.dialog_count()).unwrap();
+        assert_eq!(open, 1);
     }
 
     #[gpui::test]

@@ -79,8 +79,12 @@ fn about_turns_updates_off_and_check_now_asks_for_a_check(cx: &mut TestAppContex
     });
     view.update(cx, |view, cx| view.show(Section::About, cx));
     cx.run_until_parked();
-    // Back round past Sponsor to Check now, then the switch before it.
+    // Back round past Sponsor to what's new, then Check now and the switch before it.
     cx.simulate_keystrokes("shift-tab shift-tab shift-tab");
+    tap(cx, "space");
+    assert!(!cx.update(|_, cx| app_settings::current(cx).updates.whats_new));
+    // Past the reset button that turning it off brought.
+    cx.simulate_keystrokes("shift-tab shift-tab");
     tap(cx, "space");
     assert_eq!(checks.get(), 1);
     cx.simulate_keystrokes("shift-tab");

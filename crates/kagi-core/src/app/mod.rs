@@ -1,5 +1,6 @@
 //! The app's own state: settings, shortcuts, tabs, history and updates, and the files they live in.
 
+pub(crate) mod changelog;
 pub(crate) mod history;
 pub mod keymap;
 pub(crate) mod last_session;

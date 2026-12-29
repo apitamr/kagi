@@ -85,6 +85,8 @@ It needs FUSE 2: `sudo apt install libfuse2` (`libfuse2t64` on Ubuntu 24.04 and 
 
 Kagi looks for a new version when it starts and every six hours, and says when one is out. Turn that off in **Settings › About**.
 
+The first time a new version opens, **What's new** shows the notes of every version since the one you had. That has a switch there too. To read this version's notes later, click **Release notes** in the same place.
+
 | Installed as | How it updates |
 | --- | --- |
 | macOS, Windows `.msi`, AppImage | From the **Update** button in the title bar |

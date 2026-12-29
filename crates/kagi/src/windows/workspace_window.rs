@@ -169,15 +169,19 @@ pub fn open(
                 })
                 .detach();
             cx.set_global(Current(window.window_handle(), shell.downgrade()));
-            for notice in notices {
-                window.push_toast(cx, notice);
-            }
             shell.update(cx, |shell, cx| {
                 for id in &reopen {
                     shell.start_connecting(id, cx);
                 }
             });
-            cx.new(|cx| Root::new(shell, window, cx))
+            cx.new(|cx| {
+                let mut root = Root::new(shell, window, cx);
+                // On the root itself: the window only has it once this returns.
+                for notice in notices {
+                    root.push_toast(notice, cx);
+                }
+                root
+            })
         },
     );
     cx.spawn(async move |_| {
@@ -273,9 +277,10 @@ mod tests {
 
     use super::*;
 
-    /// The window opened with the `saved` connections, connecting `reopen`.
+    /// The window opened with the `saved` connections, showing `notices` and connecting `reopen`.
     fn opened(
         saved: Vec<ConnectionProfile>,
+        notices: Vec<Toast>,
         reopen: Vec<ConnectionId>,
         cx: &mut TestAppContext,
     ) -> Entity<Shell> {
@@ -291,7 +296,7 @@ mod tests {
                 )
                 .unwrap()
             });
-            open(&profiles, Vec::new(), reopen, cx);
+            open(&profiles, notices, reopen, cx);
         });
         cx.run_until_parked();
         cx.update(|cx| cx.global::<Current>().1.upgrade().unwrap())
@@ -310,14 +315,33 @@ mod tests {
         }
         .build(shop.clone())
         .unwrap();
-        let shell = opened(vec![profile], vec![shop.clone()], cx);
+        let shell = opened(vec![profile], Vec::new(), vec![shop.clone()], cx);
         assert!(shell.read_with(cx, |shell, _| shell.is_open(&shop)));
+    }
+
+    #[gpui::test]
+    fn what_the_start_has_to_say_shows_in_the_window(cx: &mut TestAppContext) {
+        opened(
+            Vec::new(),
+            vec![Toast::new("Settings could not be loaded")],
+            Vec::new(),
+            cx,
+        );
+        let window = cx.windows()[0].downcast::<Root>().unwrap();
+        let titles: Vec<String> = window
+            .update(cx, |root, _, _| {
+                root.toasts()
+                    .map(|(_, toast)| toast.title().to_string())
+                    .collect()
+            })
+            .unwrap();
+        assert_eq!(titles, ["Settings could not be loaded"]);
     }
 
     #[gpui::test]
     fn a_connect_that_fails_keeps_the_window(cx: &mut TestAppContext) {
         let shop = ConnectionId("shop".into());
-        let shell = opened(Vec::new(), Vec::new(), cx);
+        let shell = opened(Vec::new(), Vec::new(), Vec::new(), cx);
         // No such profile: the connect fails at once, nothing else is open.
         shell.update(cx, |shell, cx| shell.start_connecting(&shop, cx));
         cx.run_until_parked();

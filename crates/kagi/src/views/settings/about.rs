@@ -79,15 +79,28 @@ fn updates(cx: &App) -> FormGroup {
     )
     .label("Check for updates")
     .description("Look for a newer version now.");
+    let whats_new = Field::new(toggle(
+        "whats-new",
+        app_settings::current(cx).updates.whats_new,
+        |s, on| s.updates.whats_new = on,
+    ))
+    .label("Say what's new")
+    .description("After an update, offer the release notes once.");
     FormGroup::new()
         .title("Updates")
         .field(resettable(
             check,
             "reset-updates",
-            |s, d| s.updates = d.updates,
+            |s, d| s.updates.check = d.updates.check,
             cx,
         ))
         .field(now)
+        .field(resettable(
+            whats_new,
+            "reset-whats-new",
+            |s, d| s.updates.whats_new = d.updates.whats_new,
+            cx,
+        ))
 }
 
 fn sponsor() -> FormGroup {

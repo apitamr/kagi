@@ -1,5 +1,5 @@
 # make check on every push and pull request that touches more than the docs
-# or the website; nightly on Windows too.
+# or the website; nightly on Windows too, and on all three for a release.
 # Needs no secrets, so forks' pull requests run it as well.
 name: Check
 
@@ -19,9 +19,18 @@ on:
       macos:
         description: Also on macOS
         type: boolean
+  # release.yml runs it before publishing.
+  workflow_call:
+    inputs:
+      windows:
+        type: boolean
+      macos:
+        type: boolean
 
+# One run per branch, only the newest push waiting; a pull request's replaces the
+# one under way. A run asked for, nightly or for a release waits for none.
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  group: check-${{ contains(fromJSON('["push", "pull_request"]'), github.event_name) && github.ref || github.run_id }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:
@@ -56,6 +65,9 @@ jobs:
       - if: runner.os == 'Windows'
         run: choco install make --no-progress
       - uses: Swatinem/rust-cache@v2
+        with:
+          # Only main's caches reach other branches, and the 10 GB are shared.
+          save-if: ${{ github.ref == 'refs/heads/main' }}
       - run: make check
 
       # Passwords through the platform's real keyring: the Secret Service on

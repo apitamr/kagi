@@ -4,8 +4,16 @@ What changed in each release of Kagi, for the people who use it.
 
 ## Unreleased
 
+### Added
+- **What's new, after an update.** The first time a new version opens, Kagi says so and shows the notes of every version since the one you had, also offline. Turn it off in Settings › About.
+
 ### Changed
 - **Kagi runs on GPUI 0.3**, the newest release of the toolkit that draws its windows. Scrolling a table and typing in the editor take about half the work they did.
+- **Release notes open in Kagi**, from Settings › About and the Help menu, instead of in your browser.
+
+### Fixed
+- **Kagi says when it couldn't read your settings, snippets, connections or backup schedules.** The message at start never showed.
+- **Links in the notes of a new version open.** Clicking one did nothing.
 
 ## 0.17.1
 

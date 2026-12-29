@@ -1,15 +1,14 @@
 # The server drivers' integration tests against containers, nightly and on
-# demand (make ci DRIVERS=1). CockroachDB and CrateDB run through the
-# PostgreSQL driver's tests, Vitess through MySQL's.
+# demand (make ci DRIVERS=1), and for a release. CockroachDB and CrateDB run
+# through the PostgreSQL driver's tests, Vitess through MySQL's.
 name: Drivers
 
 on:
   schedule:
     - cron: "0 3 * * *"
   workflow_dispatch:
-
-concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  # release.yml runs it before publishing.
+  workflow_call:
 
 permissions:
   contents: read
@@ -53,6 +52,8 @@ jobs:
       - uses: Swatinem/rust-cache@v2
         with:
           key: drivers
+          # Only main's caches reach other branches, and the 10 GB are shared.
+          save-if: ${{ github.ref == 'refs/heads/main' }}
       - run: cargo test -p kagi-drivers --no-run
       - run: scripts/ci/driver-servers.sh wait
       - run: scripts/ci/driver-tests.sh

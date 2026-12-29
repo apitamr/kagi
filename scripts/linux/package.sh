@@ -19,8 +19,7 @@ repo_site=https://apitamr.github.io/kagi
 appimagetool_url="https://github.com/AppImage/appimagetool/releases/download/1.9.0/appimagetool-$arch.AppImage"
 
 cargo build --release -p kagi --manifest-path "$root/Cargo.toml"
-# Release, as the build above: the example links every dependency.
-cargo run -q --release -p kagi --example render_icon --manifest-path "$root/Cargo.toml" >/dev/null
+cargo run -q --release -p kagi-core --example render_icon --manifest-path "$root/Cargo.toml" >/dev/null
 
 rm -rf "$stage" && mkdir -p "$stage/usr/bin" "$stage/usr/share/applications"
 install -m 755 -s "${CARGO_TARGET_DIR:-$root/target}/release/kagi" "$stage/usr/bin/kagi"

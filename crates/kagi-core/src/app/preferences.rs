@@ -343,17 +343,22 @@ impl Default for Confirmations {
     }
 }
 
-/// Whether the app looks for updates by itself.
+/// What the app says about its updates by itself.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct UpdateSettings {
     /// Checks at start and every few hours, and says when one is out.
     pub check: bool,
+    /// Says what changed at the first start of a new version.
+    pub whats_new: bool,
 }
 
 impl Default for UpdateSettings {
     fn default() -> Self {
-        Self { check: true }
+        Self {
+            check: true,
+            whats_new: true,
+        }
     }
 }
 

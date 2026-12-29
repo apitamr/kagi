@@ -150,7 +150,7 @@ All in the app's data folder (`~/Library/Application Support/kagi` on macOS):
 | --- | --- |
 | Connections, without passwords | `connections.toml` |
 | Preferences | `settings.toml` |
-| Connections open at the last quit | `session.toml` |
+| Connections open at the last quit, the version that ran | `session.toml` |
 | Backup schedules and their log | `backups.toml` |
 | Query history, per connection | `history/` |
 | Open tabs, per connection | `tabs/` |

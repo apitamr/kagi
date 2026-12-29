@@ -11,6 +11,7 @@ mod error;
 mod geo;
 mod sql;
 
+pub use app::changelog::release_notes;
 pub use app::history::{
     HISTORY_LIMIT, History, HistoryItem, HistoryStore, MemoryHistory, Run, SaveOutcome,
     TomlHistoryFile,

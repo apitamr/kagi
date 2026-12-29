@@ -95,6 +95,10 @@ fn main() {
             if let Some(error) = session_error {
                 notices.push(load_failure("The last session could not be loaded", &error));
             }
+            // First, so it's what goes when the window has no room for every notice.
+            if let Some(updated) = updater::whats_new(cx) {
+                notices.insert(0, updated);
+            }
             // The last session's connections open again if asked to; otherwise the home page.
             let reopen = if app_settings::current(cx).startup.open_last_session {
                 last.to_reopen(|id| profiles.get(id).is_some())

@@ -48,6 +48,21 @@ pub fn front(cx: &App) -> Option<AnyWindowHandle> {
     cx.active_window().or_else(|| cx.windows().first().copied())
 }
 
+/**
+ * Opens the links clicked in `viewer`, whose text a model or a server wrote: only the web, never a
+ * file or another app.
+ */
+pub fn open_web_links(viewer: &gpui::Entity<ui::RichTextEditor>, cx: &mut App) {
+    cx.subscribe(viewer, |_, event: &ui::RichTextEvent, cx| {
+        if let ui::RichTextEvent::LinkClicked(url) = event
+            && (url.starts_with("https://") || url.starts_with("http://"))
+        {
+            cx.open_url(url);
+        }
+    })
+    .detach();
+}
+
 /// Shows `toast` in the front window, if one is open.
 pub fn toast_in_front(toast: ui::Toast, cx: &mut App) {
     use ui::prelude::*;

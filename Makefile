@@ -85,7 +85,7 @@ sandbox-down: ## Stop the sandbox and drop its data
 ##@ Package
 
 icon: ## Render the app icons to brand/icon/out (PNGs, .icns, AppIcon.icon, hicolor, .ico)
-	cargo run -p kagi --example render_icon
+	cargo run --release -p kagi-core --example render_icon
 	@command -v iconutil >/dev/null && for v in kagi kagi-dark; do \
 		iconutil -c icns brand/icon/out/$$v.iconset -o brand/icon/out/$$v.icns; done || true
 	rm -rf brand/icon/out/AppIcon.icon && mkdir -p brand/icon/out/AppIcon.icon/Assets
@@ -145,14 +145,15 @@ ci: ## Run CI on the pushed branch with more (WINDOWS=1, MACOS=1, DRIVERS=1)
 	$(if $(DRIVERS),gh workflow run drivers.yml --ref $(BRANCH))
 	@echo "https://github.com/apitamr/kagi/actions"
 
-release: ## Tag v<version> on the pushed HEAD, then build and publish it
+release: ## Check, build and publish the pushed main as v<version>
 	@[ "$$(gh repo view $(REPO) --json visibility -q .visibility)" = PUBLIC ] || \
 		{ echo "$(REPO) is private: installed copies couldn't see its releases" >&2; exit 1; }
 	@git diff --quiet HEAD || { echo "commit your changes first" >&2; exit 1; }
-	@$(PUSHED)
-	git tag v$(VERSION)
-	git push origin v$(VERSION)
-	gh workflow run release.yml --repo $(REPO) --ref v$(VERSION) -f publish=true
+	@git fetch -q origin && [ "$$(git rev-parse HEAD)" = "$$(git rev-parse origin/main)" ] || \
+		{ echo "HEAD isn't what's on GitHub's main" >&2; exit 1; }
+	@! git ls-remote --exit-code --tags origin v$(VERSION) >/dev/null || \
+		{ echo "v$(VERSION) is released already: set the next version" >&2; exit 1; }
+	gh workflow run release.yml --repo $(REPO) --ref main -f publish=true
 	@echo "https://github.com/$(REPO)/actions/workflows/release.yml"
 
 downloads: ## Downloads of each release's files

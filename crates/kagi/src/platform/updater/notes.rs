@@ -1,11 +1,17 @@
-//! The dialog of a new version's release notes, with one button for what this copy does with it.
+//! The dialogs of release notes: a new version's, with one button for what this copy does with it,
+//! and the installed one's.
 
-use gpui::{App, AppContext as _, Window, px};
+use gpui::{App, AppContext as _, Entity, Window, px};
 use kagi_core::Offer;
 use ui::{Button, IconName, RichTextEditor, prelude::*};
 
 use super::{Install, Updater, current, download};
+use crate::windows::window_options;
 
+/// Every version's notes, built into the app so they show offline.
+pub(super) const CHANGELOG: &str = include_str!("../../../../../CHANGELOG.md");
+
+const RELEASES_URL: &str = "https://github.com/apitamr/kagi/releases";
 const NOTES_HEIGHT: f32 = 320.;
 const WIDTH: f32 = 520.;
 
@@ -19,11 +25,7 @@ fn action(offer: &Offer, install: &Install) -> (&'static str, IconName) {
     }
 }
 
-/// Opens the dialog for `offer`, with the notes of the release it is of.
-pub(super) fn show(offer: Offer, install: &'static Install, window: &mut Window, cx: &mut App) {
-    let notes = cx
-        .try_global::<Updater>()
-        .map_or_default(|updater| updater.notes.clone());
+fn viewer(notes: &str, window: &mut Window, cx: &mut App) -> Entity<RichTextEditor> {
     let viewer = cx.new(|cx| {
         RichTextEditor::new(window, cx)
             .read_only(true)
@@ -32,9 +34,44 @@ pub(super) fn show(offer: Offer, install: &'static Install, window: &mut Window,
             .markdown(if notes.is_empty() {
                 "This version came without notes."
             } else {
-                &notes
+                notes
             })
     });
+    window_options::open_web_links(&viewer, cx);
+    viewer
+}
+
+/// Opens the dialog of the installed version's `notes`.
+pub(super) fn show_installed(notes: &str, window: &mut Window, cx: &mut App) {
+    let viewer = viewer(notes, window, cx);
+    window.open_dialog(cx, move |dialog, _, _| {
+        dialog
+            .title(format!("What's new in Kagi {}", current()))
+            .width(px(WIDTH))
+            .child(viewer.clone())
+            .footer(
+                Button::new("all-releases")
+                    .label("All releases")
+                    .icon(IconName::ExternalLink)
+                    .outline()
+                    .xsmall()
+                    .on_click(|_, _, cx| cx.open_url(RELEASES_URL)),
+            )
+            .footer(
+                Button::new("close-notes")
+                    .label("Close")
+                    .xsmall()
+                    .on_click(|_, window, cx| window.close_dialog(cx)),
+            )
+    });
+}
+
+/// Opens the dialog for `offer`, with the notes of the release it is of.
+pub(super) fn show(offer: Offer, install: &'static Install, window: &mut Window, cx: &mut App) {
+    let notes = cx
+        .try_global::<Updater>()
+        .map_or_default(|updater| updater.notes.clone());
+    let viewer = viewer(&notes, window, cx);
     let version = offer.version();
     let (label, icon) = action(&offer, install);
     window.open_dialog(cx, move |dialog, _, _| {

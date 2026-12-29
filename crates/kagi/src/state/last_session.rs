@@ -6,7 +6,7 @@ use std::{
 };
 
 use gpui::{App, Global};
-use kagi_core::{ConnectionId, Error, LastSession, RecentConnection, Result};
+use kagi_core::{ConnectionId, Error, LastSession, RecentConnection, Result, Version};
 
 use crate::{dev::demo, platform::storage};
 
@@ -72,6 +72,20 @@ pub fn opened(id: &ConnectionId, cx: &mut App) -> Result<()> {
     write(session, cx)
 }
 
+/**
+ * [`LastSession::runs`], written. An update that couldn't be kept isn't returned either, as every
+ * start would tell of it again.
+ */
+pub fn updated_from(version: Version, cx: &mut App) -> Option<Version> {
+    let mut session = cx.try_global::<Kept>()?.session.clone();
+    if session.ran == Some(version) {
+        return None;
+    }
+    let before = session.runs(version);
+    write(session, cx).ok()?;
+    before
+}
+
 /// The connections opened lately, the latest first.
 pub fn recent(cx: &App) -> Vec<RecentConnection> {
     cx.try_global::<Kept>()
@@ -94,4 +108,38 @@ fn write(session: LastSession, cx: &mut App) -> Result<()> {
         cx.global_mut::<Kept>().session = session;
     }
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use gpui::TestAppContext;
+
+    use super::*;
+
+    #[gpui::test]
+    fn an_update_is_kept_and_one_that_cant_be_is_not_told(cx: &mut TestAppContext) {
+        let version = |text: &str| text.parse::<Version>().unwrap();
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("session.toml");
+        let start = |text: &str, path: PathBuf, cx: &mut TestAppContext| {
+            cx.update(|cx| {
+                let session = LastSession {
+                    ran: Some(version("1.0.0")),
+                    ..LastSession::default()
+                };
+                cx.set_global(Kept {
+                    session,
+                    path: Some(path),
+                });
+                updated_from(version(text), cx)
+            })
+        };
+        assert_eq!(start("1.2.0", path.clone(), cx), Some(version("1.0.0")));
+        assert_eq!(
+            LastSession::load(&path).unwrap().ran,
+            Some(version("1.2.0"))
+        );
+        // A file stands where its folder should be.
+        assert_eq!(start("1.2.0", path.join("session.toml"), cx), None);
+    }
 }

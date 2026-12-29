@@ -1,14 +1,20 @@
-//! The connections open when the app last quit, and when each was last opened.
+//! The connections open when the app last quit, when each was last opened, and which Kagi ran.
 
 use std::path::Path;
 
 use serde::{Deserialize, Serialize};
 
 use crate::app::toml_file;
-use crate::{ConnectionId, Error, Result};
+use crate::{ConnectionId, Error, Result, Version};
 
 const FORMAT_VERSION: u32 = 1;
 const RECENT_LIMIT: usize = 20;
+/// The last version that didn't write its own number into the file.
+const BEFORE_VERSIONS_WERE_KEPT: Version = Version {
+    major: 0,
+    minor: 17,
+    patch: 1,
+};
 
 /// The connections open when the app last quit, in opening order, and the recently opened ones.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
@@ -17,6 +23,8 @@ pub struct LastSession {
     pub connections: Vec<ConnectionId>,
     /// The connections opened lately, the latest first, each once.
     pub recent: Vec<RecentConnection>,
+    /// The version of Kagi that last ran; `None` when none has yet.
+    pub ran: Option<Version>,
 }
 
 /// A connection and when it was last opened.
@@ -35,6 +43,9 @@ struct SessionFile {
     connections: Vec<ConnectionId>,
     #[serde(default)]
     recent: Vec<RecentConnection>,
+    /// The version of Kagi that wrote it.
+    #[serde(default)]
+    ran: Option<String>,
 }
 
 impl LastSession {
@@ -58,6 +69,10 @@ impl LastSession {
         Ok(Self {
             connections: file.connections,
             recent: file.recent,
+            ran: file
+                .ran
+                .and_then(|version| version.parse().ok())
+                .or(Some(BEFORE_VERSIONS_WERE_KEPT)),
         })
     }
 
@@ -74,6 +89,7 @@ impl LastSession {
                 version: FORMAT_VERSION,
                 connections: self.connections.clone(),
                 recent: self.recent.clone(),
+                ran: self.ran.map(|version| version.to_string()),
             },
         )
     }
@@ -88,6 +104,14 @@ impl LastSession {
             }
         }
         reopen
+    }
+
+    /**
+     * Keeps `version` as the one that runs now. Returns the older one it replaced: once per update,
+     * never at the first run or after a downgrade.
+     */
+    pub fn runs(&mut self, version: Version) -> Option<Version> {
+        self.ran.replace(version).filter(|before| *before < version)
     }
 
     /// Notes that `id` was opened at `now` (Unix seconds): it becomes the most recent.
@@ -120,11 +144,23 @@ mod tests {
 
         let mut session = LastSession {
             connections: vec![id("shop"), id("analytics 🐕")],
+            ran: Some("1.2.3".parse().unwrap()),
             ..LastSession::default()
         };
         session.opened(&id("shop"), 1_700_000_000);
         session.save(&path).unwrap();
         assert_eq!(LastSession::load(&path), Ok(session));
+    }
+
+    #[test]
+    fn an_update_is_told_once_and_a_first_run_or_a_downgrade_never() {
+        let version = |text: &str| text.parse::<Version>().unwrap();
+        let mut session = LastSession::default();
+        assert_eq!(session.runs(version("1.0.0")), None, "a first run");
+        assert_eq!(session.runs(version("1.0.0")), None);
+        assert_eq!(session.runs(version("1.2.0")), Some(version("1.0.0")));
+        assert_eq!(session.runs(version("1.2.0")), None, "told once");
+        assert_eq!(session.runs(version("1.1.0")), None, "a downgrade");
     }
 
     #[test]
@@ -171,12 +207,13 @@ mod tests {
     }
 
     #[test]
-    fn a_file_without_recent_connections_still_reads() {
+    fn a_file_of_an_older_kagi_still_reads() {
         let dir = tempfile::tempdir().unwrap();
         let path = dir.path().join("session.toml");
         std::fs::write(&path, "version = 1\nconnections = [\"a\"]\n").unwrap();
         let session = LastSession::load(&path).unwrap();
         assert_eq!(session.connections, [id("a")]);
         assert_eq!(session.recent, Vec::<RecentConnection>::new());
+        assert_eq!(session.ran, Some(BEFORE_VERSIONS_WERE_KEPT));
     }
 }

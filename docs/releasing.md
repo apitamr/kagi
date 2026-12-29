@@ -4,11 +4,10 @@ For maintainers. `.github/workflows/release.yml` builds every package and publis
 
 ## Cutting a release
 
-1. Set the version in the root `Cargo.toml`, and name the changelog's `Unreleased` section after it. That section becomes the release's notes.
+1. Set the version in the root `Cargo.toml`, and name the changelog's `Unreleased` section after it. That section becomes the release's notes, and what Kagi shows after updating.
 2. Run `make check`, commit and push.
-3. Run `make ci WINDOWS=1 MACOS=1 DRIVERS=1` for the checks a push doesn't run.
-4. Run `make release`. It tags `v<version>` and starts the workflow on the tag.
-5. Run `make www-deploy`, so the website's links name the new version.
+3. Run `make release`. On `main`, it runs the checks (Linux, Windows, macOS, the databases) and builds the packages at the same time. Only when all of it passes does it make the tag `v<version>` and publish. If a part fails, nothing is published: rerun the failed jobs, or push a fix and run `make release` again. Don't push a change to `.github/workflows/` while it runs: GitHub then refuses to make the tag.
+4. Run `make www-deploy`, so the website's links name the new version.
 
 To try the packages without publishing, run the workflow by hand on any branch with publish off.
 

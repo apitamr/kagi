@@ -9,7 +9,7 @@ use kagi_core::{
     AnswerEnd, AnswerPart, AnswerPiece, AssistantSettings, ChatId, Exchange, SavedChats,
     answer_parts, chat_request, context_percent, grouped, recent_chat, that_fit,
 };
-use ui::{Block, BlockKind, Language, RichDocument, RichTextEditor, RichTextEvent, prelude::*};
+use ui::{Block, BlockKind, Language, RichDocument, RichTextEditor, prelude::*};
 
 use crate::{
     state::{
@@ -18,6 +18,7 @@ use crate::{
         keymap::{self, Shortcut},
     },
     views::{settings::OpenAssistantSettings, tool_bar::tool_bar},
+    windows::window_options,
 };
 
 const KEY_CONTEXT: &str = "AssistantPane";
@@ -555,15 +556,7 @@ impl AssistantPane {
                             .code_language(language)
                             .document(document(&part))
                     });
-                    cx.subscribe(&view, |_, _, event: &RichTextEvent, cx| {
-                        // The model wrote it: only the web, never a file or another app.
-                        if let RichTextEvent::LinkClicked(url) = event
-                            && (url.starts_with("https://") || url.starts_with("http://"))
-                        {
-                            cx.open_url(url);
-                        }
-                    })
-                    .detach();
+                    window_options::open_web_links(&view, cx);
                     shown.parts.push((part, view));
                 }
             }

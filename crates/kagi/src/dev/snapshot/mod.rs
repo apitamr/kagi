@@ -80,6 +80,8 @@ enum Step {
     DownloadPreview(bool),
     UpdateFound,
     UpdatePressed,
+    /// The first start of a new version.
+    Updated,
     Snippets,
     /// Opens the Compare tab and compares: a table's rows when named.
     Compare(Option<&'static str>),
@@ -134,7 +136,7 @@ fn scenes() -> Vec<(&'static str, Vec<Step>)> {
     use Step::{
         Assistant, Click, Compare, Configure, DoubleClick, DownloadPreview, Dump, EditConnection,
         Follow, Import, ImportConnections, Key, NewConnection, NewOfType, Open, OpenIn, RightClick,
-        Shortcut, Show, Snippets, Type, UpdateFound, UpdatePressed, Wait,
+        Shortcut, Show, Snippets, Type, UpdateFound, UpdatePressed, Updated, Wait,
     };
     vec![
         ("empty", vec![]),
@@ -524,6 +526,12 @@ fn scenes() -> Vec<(&'static str, Vec<Step>)> {
             vec![Key("secondary-shift-f"), Type("name"), Wait(50)],
         ),
         ("update", vec![UpdateFound, Wait(30)]),
+        ("updated", vec![Updated, Wait(30)]),
+        // Its button pressed: the notes of every version since.
+        (
+            "updated-notes",
+            vec![Updated, Wait(30), Click(911., 737.), Wait(30)],
+        ),
         ("update-notes", vec![UpdateFound, UpdatePressed, Wait(30)]),
         ("table-edit", pending_edit()),
         (
@@ -1936,6 +1944,7 @@ fn play(
             })?;
         }
         Step::UpdateFound => cx.update(crate::platform::updater::preview_offer),
+        Step::Updated => cx.update(crate::platform::updater::preview_updated),
         Step::Snippets => cx.update(|cx| -> kagi_core::Result<()> {
             for (trigger, label, body) in [
                 (

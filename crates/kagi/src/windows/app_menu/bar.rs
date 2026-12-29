@@ -8,7 +8,7 @@ use ui::edit;
 
 use super::Quit;
 use crate::views::{settings, shell, workspace};
-use crate::{state::keymap::Shortcut, windows::window_options};
+use crate::{platform::updater, state::keymap::Shortcut, windows::window_options};
 
 actions!(
     kagi,
@@ -23,7 +23,7 @@ actions!(
         Minimize,
         /// Zooms the front window.
         Zoom,
-        /// Opens the release notes.
+        /// Shows what changed in this version.
         ReleaseNotes,
         /// Opens a new issue on the public repository.
         ReportIssue,
@@ -32,7 +32,6 @@ actions!(
     ]
 );
 
-const RELEASES_URL: &str = "https://github.com/apitamr/kagi/releases";
 const NEW_ISSUE_URL: &str = "https://github.com/apitamr/kagi/issues/new";
 const SPONSOR_URL: &str = "https://github.com/sponsors/apitamr";
 
@@ -73,7 +72,7 @@ pub(super) fn init(cx: &mut App) {
         on_front_window(cx, |window| window.minimize_window());
     });
     cx.on_action(|_: &Zoom, cx| on_front_window(cx, |window| window.zoom_window()));
-    cx.on_action(|_: &ReleaseNotes, cx| cx.open_url(RELEASES_URL));
+    cx.on_action(|_: &ReleaseNotes, cx| updater::show_release_notes(cx));
     cx.on_action(|_: &ReportIssue, cx| cx.open_url(NEW_ISSUE_URL));
     cx.on_action(|_: &Sponsor, cx| cx.open_url(SPONSOR_URL));
     cx.set_menus(menus());
