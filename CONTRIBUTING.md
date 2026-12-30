@@ -30,7 +30,7 @@ A few rules matter most:
 
 - Keep a pull request to one change, and run `make check` before you open it. CI runs it too, on Linux.
 - Write the commit subject as a conventional commit: `feat(drivers): add …`, `fix(app): …`, `docs: …`.
-- Add a line to `CHANGELOG.md` under `## Unreleased` for anything a user would notice, one line per entry.
+- Add a line to `CHANGELOG.md` under `## Unreleased` for anything a user would notice, one line per entry. [CLAUDE.md](CLAUDE.md#finishing-a-change) says which section it goes in.
 - When a change finishes a [ROADMAP.md](ROADMAP.md) item, take it out.
 
 ## License

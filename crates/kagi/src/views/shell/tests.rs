@@ -1546,6 +1546,29 @@ fn cmd_b_shows_the_sidebar_again_after_hiding_it_from_the_tree(cx: &mut TestAppC
     );
 }
 
+/// The system draws them on macOS, so this only bites where the bar does.
+#[gpui::test]
+fn hiding_the_sidebar_keeps_the_window_s_buttons(cx: &mut TestAppContext) {
+    let dir = tempfile::tempdir().unwrap();
+    let (shell, _, cx) = open(&dir.path().join("a.db"), &["a"], cx);
+    let drawn = |cx: &mut VisualTestContext| {
+        [
+            "ui-window-minimize",
+            "ui-window-maximize",
+            "ui-window-close",
+        ]
+        .map(|button| cx.debug_bounds(button).is_some())
+    };
+    let beside = drawn(cx);
+    if cfg!(target_os = "windows") {
+        assert_eq!(beside, [true; 3]);
+    }
+    shell.update_in(cx, Shell::toggle_sidebar);
+    cx.run_until_parked();
+    assert!(shell.read_with(cx, |shell, _| shell.sidebar_hidden()));
+    assert_eq!(drawn(cx), beside);
+}
+
 #[gpui::test]
 fn the_sidebar_slides_away_and_home_has_a_key(cx: &mut TestAppContext) {
     let dir = tempfile::tempdir().unwrap();

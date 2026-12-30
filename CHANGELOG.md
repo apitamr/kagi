@@ -4,7 +4,7 @@ What changed in each release of Kagi, for the people who use it.
 
 ## Unreleased
 
-### Added
+### New
 - **What's new, after an update.** The first time a new version opens, Kagi says so and shows the notes of every version since the one you had, also offline. Turn it off in Settings › About.
 
 ### Changed
@@ -14,16 +14,21 @@ What changed in each release of Kagi, for the people who use it.
 ### Fixed
 - **Kagi says when it couldn't read your settings, snippets, connections or backup schedules.** The message at start never showed.
 - **Links in the notes of a new version open.** Clicking one did nothing.
+
+### macOS
 - **Restarting into an update keeps Kagi's icon in the Dock.** On a Mac, the new version showed up as a second icon beside the one you had. The update that brings this fix still does it once.
+
+### Windows and Linux
+- **Hiding the sidebar keeps the window's buttons.** On Windows and Linux, minimize, maximize and close went away with it.
 
 ## 0.17.1
 
-### Fixed
+### Linux
 - **The Snap Store shows Kagi's current icon and description.** Its page kept the old ones from release to release.
 
 ## 0.17.0
 
-### Added
+### New
 - **An AI assistant that writes queries.** ⇧⌘A (Ctrl+Shift+A on Linux and Windows) opens a chat beside your tabs that knows your schema and the query in front. Ask for a query, or why one fails, and open what it writes in a tab.
 - **You run the queries, never the assistant.** What it writes waits in a tab for you, where safe mode and the warnings work as for your own.
 - **Your own AI service, or none online.** Use a key for OpenAI, OpenRouter or any service with OpenAI's API, or a model on your computer with Ollama. The assistant is off until you set it up in Settings › Assistant.
@@ -35,21 +40,22 @@ What changed in each release of Kagi, for the people who use it.
 
 ## 0.16.0
 
-### Added
+### Fixed
+- **An update restarts after asking.** With changes not applied or a form not saved, Restart to update quit Kagi without starting the new version once you chose to discard them.
+
+### macOS
 - **Updates itself on a Mac.** The Update button downloads the new version, checks it and restarts into it, as on Windows, instead of opening GitHub. To get this version, update once by hand or with the command below.
 - **Install on a Mac with one command.** `curl -fsSL https://kagidb.com/install.sh | sh` puts the latest Kagi into Applications, or updates it, without macOS's "can't verify" warning.
-
-### Changed
 - **A new installer window on macOS.** The `.dmg` opens to large icons on Kagi's own background, with paw prints leading from the app to Applications.
-
-### Fixed
 - **macOS stops asking for your passwords after each update.** It asks once more after this one: click Always Allow, and later updates keep it.
-- **An update restarts after asking.** With changes not applied or a form not saved, Restart to update quit Kagi without starting the new version once you chose to discard them.
 
 ## 0.15.0
 
+### Breaking changes
+- **Updates on Arch need the setup command again.** Run it from the install guide once more so `pacman -Syu` finds the new address.
+
 ### Changed
-- **Kagi is open source.** Its source is on [GitHub](https://github.com/apitamr/kagi) under the MIT or the Apache 2.0 license, and its releases and issues are there now too. This version moves your copy's updates over by itself; on Arch, run the setup command from the install guide once more so `pacman -Syu` finds the new address.
+- **Kagi is open source.** Its source is on [GitHub](https://github.com/apitamr/kagi) under the MIT or the Apache 2.0 license, and its releases and issues are there now too. This version moves your copy's updates over by itself, except on Arch.
 - **One font, JetBrains Mono.** Menus, buttons and the sidebar are in it too in the Raised style, as your data and SQL already were. Settings › Appearance › Font brings your system's font back.
 
 ### Fixed
@@ -58,7 +64,7 @@ What changed in each release of Kagi, for the people who use it.
 
 ## 0.14.0
 
-### Added
+### New
 - **SQLite files on a server.** Turn on SSH in a SQLite connection to open a file where it lives: Kagi runs the server's own `sqlite3` (3.31 or newer) over your system's ssh, so nothing is copied and SQLite's locks hold. Dumps and scheduled backups copy it here, made whole on the server first.
 - **Raised or Console.** Settings › Appearance › Style picks how buttons, tabs, lists and tables look: Raised, the new default, with rounded, flat controls and the system font, or Console, square and in JetBrains Mono. Each has its own light and dark colours; a theme or font you picked stays.
 - **A table's SQL over its rows.** A table shows the statement its page is read with, filters and sorting included: change it and press Run to see your own query in the same place, or Explain for its plan. Drag its bottom edge to resize it, and hide it with SQL in the toolbar.
@@ -102,6 +108,7 @@ What changed in each release of Kagi, for the people who use it.
 
 ### Changed
 - **MQTT payloads as JSON.** A message whose payload is JSON shows it nested in the JSON view and the Row panel, its blocks folding, instead of as one escaped string.
+
 ### Fixed
 - **Live keeps your place.** With Live on, the JSON view stays where it is scrolled, its folded blocks folded, as messages arrive, instead of jumping back to the top.
 - **Long values wrap.** A line with no spaces (escaped JSON, a hash) wraps in the value viewer instead of running off its edge.
@@ -110,20 +117,24 @@ What changed in each release of Kagi, for the people who use it.
 
 ## 0.13.0
 
-### Added
+### Breaking changes
+- **Format SQL is Cmd+Alt+L**, as Cmd+Shift+F is now the sidebar's search.
+
+### New
 - **Global search in the sidebar.** Cmd+Shift+F puts the cursor in the sidebar's search, showing the sidebar if it is hidden; the search finds tables, views and functions, not every column named alike, and says "No matches" when nothing does.
 - **The sidebar follows the open tab.** Switching tabs, or bringing another connection to the front, selects that table in the sidebar and opens the folders above it.
 - **Shortcuts from the sidebar.** A shortcut the sidebar doesn't use (Cmd+F, Cmd+R, Cmd+J…) goes to the tab in front, as if pressed there.
 - **Where the keys go shows.** The sidebar's selected row is tinted while the sidebar has focus and grey otherwise, and the active tab has an accent line while focus is in it.
 - **Reload from the title bar.** Cmd+R reloads the open table, Cmd+Shift+R refreshes everything (the schema and the open table), and the title bar's Reload does the same, Shift-click for everything.
 - **Cmd+W all the way.** Cmd+W closes the tab in front from anywhere in the window; with no tab left it disconnects the connection in front while others stay open, then closes the window, which hands over to the connections window instead of quitting. Each step asks first (new switches in Settings › Warnings: Close a connection, Close the window).
+
 ### Changed
 - **A compact connections window.** One list under a plain title bar: the search with New, a row a connection (logo, name, address, when it was opened) with a ⋯ menu for Connect, Edit, Duplicate, its group, Backups and Delete, and a footer of keys. New connection and Edit open the form in the window itself instead of a dialog, the same height for every database so no form scrolls.
 - **A cleaner workspace title bar.** It is compact again, the sidebar runs up beside the window buttons, History sits with the tab actions, the split button and Settings moved up from the tab strip and the sidebar, and the light/dark switch lives in the connections window's footer.
 - **Friendlier connection facts.** TLS reads "TLS when offered", "TLS required" and so on; SSH and auto-commit show only when on; an empty user or database says "Not set" or "Server default" in muted text.
 - **One-line cells edit in place.** The larger editor opens only for values with line breaks; any single line, however long, is edited in its cell.
 - **Calmer bottom bars.** They share the sidebar's colour, with text at the normal size.
-- **Format SQL is Cmd+Alt+L**, as Cmd+Shift+F is now the sidebar's search.
+
 ### Fixed
 - **Sharp logos on external monitors.** Database logos were drawn from a bitmap made for Retina screens and looked jagged on a regular monitor; they are now drawn at the screen's own resolution.
 - **Data stays monospace with another UI font.** The grid, editor, hex view, console and diagrams keep a monospace font when Settings › Font picks a proportional one.
@@ -136,14 +147,14 @@ What changed in each release of Kagi, for the people who use it.
 
 ## 0.12.0
 
-### Added
+### New
 - **MongoDB backups.** Dump a MongoDB database to a gzipped archive and restore it, from the palette, or back it up on a schedule like the other databases. A collection's menu has Dump collection… to save that one alone. Kagi runs MongoDB's own tools, handing them the password in a private file, never on the command line, and signs in to Atlas (`mongodb+srv`) where its DNS record says; a restore takes the archive's database into the connection's, under the connection's name where they differ, and says how many documents it restored and how many failed; where they aren't installed, the dump's dialog downloads them from mongodb.org (about 80 MB, checked against MongoDB's checksum and its signature: MongoDB's PGP key for Linux and Windows, its Apple developer team's code signing on macOS; kept in Kagi's data folder; Settings › General shows the version and removes them).
 - **NATS.** Connect to a NATS server: pick NATS under Messaging in New connection or paste a `nats://` URL, with TLS, a user and password, a token, an NKey seed or a `.creds` credentials file, or an SSH tunnel; name a JetStream domain to reach a hub's from a leaf node. Kagi subscribes to the subjects in "Subscribe to" (a subject a line; everything, `>`, when left blank) and lists what arrives in `messages` and `subjects`, following them live. Where the server runs JetStream, the sidebar also lists its streams, newest message first, its key-value buckets, whose keys you edit in the grid (a key someone changed since you read it is refused rather than overwritten), and its object stores, which open in the same file browser as S3 buckets: preview, download, upload and delete files. Publish from the toolbar, or in a query tab use `PUB`, `REQ` (shows the reply), `SUB`, `STREAM ORDERS LAST 20`, `KV GET config app.theme`, `KV PUT …` and `INFO`; a read-only connection refuses to publish or write.
 - **RabbitMQ.** Connect to a RabbitMQ server through its management API: pick RabbitMQ under Messaging in New connection or paste a `rabbitmq://` URL, with HTTPS or an SSH tunnel. Each virtual host lists its queues, with how many messages are ready and unacknowledged, its exchanges and its bindings. Open a queue to see its first messages; RabbitMQ can't read a queue without taking them, so Kagi takes them and puts them back, and the tab says they come back marked redelivered. Publish sends a message through an exchange with a routing key, filled from the row you picked. The query tab takes `QUEUES`, `PEEK`, `PUBLISH`, `PURGE` and more, a command a line.
 - **Kafka.** Connect to a Kafka cluster, or Redpanda, Confluent Cloud, Amazon MSK or Aiven: pick it under Messaging in New connection or paste a `kafka://` URL, with TLS or an SSH tunnel that reaches every broker of the cluster, signing in with a user and password (SCRAM or PLAIN, whichever the cluster takes) or, for Amazon MSK, an AWS access key and region. Each topic opens to its newest messages across its partitions, with partition, offset, time, key, value and headers; name a Schema Registry (with its own key and secret where it has them, as Confluent Cloud's does) and Avro, Protobuf and JSON Schema payloads are decoded beside the raw value; each consumer group shows how far behind it is on each partition. Reading joins no consumer group, so nobody's offsets move. Publish sends a message with a key to the partition Kafka would pick. The query tab takes `TOPICS`, `CONSUME`, `PRODUCE`, `LAG` and more, a command a line.
-
 - **Empty and drop MongoDB collections from the sidebar.** A collection's menu has Empty collection… (its documents go, its indexes stay) and Drop collection…, each asking first as a table's do; a read-only connection offers neither.
 - **Replace on a MongoDB restore.** Restoring asks Restore, which adds what the file holds (a document already there stays as it is and counts as failed), or Replace collections, which drops each collection the file holds first so it comes back exactly as dumped (mongorestore's `--drop`); other collections are left alone.
+
 ### Changed
 - **Confluent Cloud and Aiven logos.** The picker and sidebar show Confluent's and Aiven's own marks in place of the generic database icon, so every type has its own.
 - **Autocomplete in MongoDB's query tab.** As you type a command it offers the command names, then that command's options, the database's collections as its value, and inside a filter, projection, sort, pipeline or update the collection's fields, query and update operators and pipeline stages, each with a short hint.
@@ -153,7 +164,7 @@ What changed in each release of Kagi, for the people who use it.
 
 ## 0.11.0
 
-### Added
+### New
 - **Split view.** Cmd+\ (Ctrl+\ off a Mac), the button at the end of the tab strip, View › Split View or Show Beside in a tab's menu puts two of a connection's tabs side by side, a query next to a table say. Drag the divider to resize them; Cmd+Alt+\ or a click moves between them, and a tab you bring forward opens in the pane you're in. The split comes back with the last session. You can also drag a tab onto the left or right of the content.
 - **Two connections side by side.** Cmd+Alt+B, View › Connections Side by Side, Show Beside in a connection's menu or the palette shows two connections next to each other, each with its own tabs and its name at the end of its strip. Click in one, or press Cmd+Alt+\, to work in it.
 
@@ -163,7 +174,7 @@ What changed in each release of Kagi, for the people who use it.
 
 ## 0.10.0
 
-### Added
+### New
 - **Elasticsearch and OpenSearch.** Connect with a user and password, an API key, or an AWS region and access key for Amazon's domains: pick either under Search in New connection or paste an `elasticsearch://` or `opensearch://` URL. Indices list with their mapped fields, and aliases and data streams beside them, read-only; pages sort and filter on the server and reach past the 10,000-result window; edit cells or whole documents as JSON, a document changed meanwhile refused rather than overwritten; the query tab takes console requests such as `GET /orders/_search`, showing hits, aggregation buckets and `_cat` tables as rows; Stop cancels a running search and Activity lists the cluster's tasks.
 - **MQTT brokers.** Connect to Mosquitto, EMQX, HiveMQ or any MQTT 3.1.1 or 5.0 broker: pick MQTT under Messaging in New connection or paste an `mqtt://` or `mqtts://` URL, with TLS, a user and password, or an SSH tunnel. Kagi subscribes to the topic filters in "Subscribe to" (a filter a line; everything, `#`, when left blank) and keeps the last 10,000 messages it receives. The sidebar's `messages` table lists them newest first with their topic, QoS, retain flag, payload and size (and MQTT 5's content type and user properties), and `topics` lists each topic once with its message count, a topic's name opening its messages; filter and sort them like any table, and reload to see what arrived since. In a query tab, `PUBLISH factory/cmd '{"action":"reset"}' QOS 1 RETAIN` publishes (an empty payload with `RETAIN` clears a retained message), and `SUBSCRIBE`, `UNSUBSCRIBE`, `SUBSCRIPTIONS` and `CLEAR` manage what is received; a read-only connection refuses to publish.
 - **MQTT sessions.** A broker connection's Session tab sets its client id, keep-alive and protocol (Auto, 5.0 or 3.1.1), a last will, and whether the broker keeps the session for a week while you're away, sending the QoS 1 and 2 messages you missed when you connect again. A dropped connection now comes back on its own, waiting longer between tries, and subscribes again, while the messages received still browse; one the broker refuses, or one through an SSH tunnel, is opened again whole instead. Messages too large to keep (over 16 MB) are listed without their payload, and MQTT 5 topic aliases are understood.
@@ -198,7 +209,7 @@ What changed in each release of Kagi, for the people who use it.
 
 ## 0.9.0
 
-### Added
+### New
 - **Turso.** Connect to Turso, or any libSQL server, with its database URL (`libsql://…`) and an auth token; a local server works over plain HTTP with `?tls=0`. Its tables, views and columns, browsing with sort and filters, editing rows (saved all or nothing), Structure, view definitions and transactions you open yourself all work, as on a SQLite file; vector columns show as `[1,2.5,-3]` and edit as text; Dump and Restore write and read a plain SQL file without Turso's own tool.
 - **Apache Doris.** Connect to Doris as its own database type (on its port 9030), or with a `doris://` URL; a MySQL connection that turns out to be Doris is marked as one. Its databases, tables, views and columns, browsing with sort and filters, editing rows of unique-key tables (saved all or nothing; duplicate-key and aggregate tables stay read only, as Doris updates only unique ones), Structure with adding, renaming and dropping columns, Explain of its plan's shape, view and user definitions, Activity, and dumps and restores with `mysqldump` all work.
 - **CrateDB.** Connect to CrateDB as its own database type, or with a `crate://` URL; a PostgreSQL connection that turns out to be CrateDB is marked as one. Its schemas, tables, views and columns (an object's keys stay inside it), browsing with sort and filters, editing rows (a `geo_point` as `POINT (lon lat)`), Structure with adding, renaming and dropping columns, Explain, view definitions and Activity of its running statements all work. CrateDB has no transactions, so if a save fails partway the changes before it stay, and Kagi says so and shows the rows as they are now with the rest of your edits still pending.
@@ -208,7 +219,7 @@ What changed in each release of Kagi, for the people who use it.
 
 ## 0.8.0
 
-### Added
+### New
 - **SQL checked as you type.** The query editor underlines syntax errors in red (a missing `;` between statements, a stray comma, an unclosed quote, a misspelled `SELEC`) and tables or columns the schema doesn't have in yellow, after a short pause and without asking the server; Settings › Editor › Check SQL turns it off
 - **Every built-in function in autocomplete.** Autocomplete now offers all of the server's own functions (`SLEEP`, `pg_sleep`, `levenshtein`…), read with the schema from PostgreSQL, MySQL, MariaDB, SQLite, DuckDB and ClickHouse, with their arguments where the server lists them
 - **The editor names its database.** The query editor's bottom bar says MySQL, SQLite, DuckDB and so on for the connection, where it said PostgreSQL for every SQL engine
@@ -220,7 +231,7 @@ What changed in each release of Kagi, for the people who use it.
 
 ## 0.7.0
 
-### Added
+### New
 - **Print a map.** Print layout (on the map's toolbar, Cmd+Alt+P, or the palette) puts the map as it shows on an A4, A3 or Letter page with a title, a legend of its shapes, a scale bar, a north arrow and the credits, saved as a PDF (vector, text selectable) or a PNG.
 - **GeoPackage and KML import.** Import a GeoPackage's layer (the one named like the table, else its first) or a KML or KMZ file's placemarks (names, descriptions and extended data) into a table, each shape going into its spatial column with its coordinate system.
 - **More coordinate systems on the map.** Shapes stored in the British National Grid, Lambert-93, RD New, a German Gauss-Krüger zone, a Japanese plane zone or a California State Plane zone now get the land and street map too, their datums shifted to WGS 84 where needed. Shapefiles in these systems keep them.
@@ -250,11 +261,10 @@ What changed in each release of Kagi, for the people who use it.
 
 ## 0.6.0
 
-### Added
+### New
 - **Ask, then Touch ID.** A new safe mode for the connections that matter: every change asks first, then Touch ID (Windows Hello on Windows) has to approve it. Leaving it for a weaker mode needs Touch ID too. Pick a connection's safe mode from the lock beside its name in the title bar.
 - **A question before what can't be undone.** `DROP`, `TRUNCATE`, `ALTER … DROP COLUMN`, MongoDB's drops and Redis's `FLUSHDB`/`FLUSHALL` now ask before they run (Settings › Warnings › Drop or empty).
 - **Save edits asks first.** Saving a grid's edits asks "Apply N changes to “table”?" on a connection whose safe mode doesn't ask already; Settings › Warnings › Save edits turns it off.
-- **A menu bar on the Mac.** File, Edit, View, Connection, Query, Navigate, Window and Help, each showing its shortcut and greyed out where it doesn't apply. Edit's Copy and Paste work in the editor, in text fields and in the grids.
 - **Settings › About.** Kagi's version, its updates, the release notes, the licences of the software it's built with, and a way to sponsor it.
 - **Any installed font for the UI.** Settings › Appearance › Font lists every font on the machine, the monospace ones first; the SQL editor keeps to monospace ones.
 
@@ -263,16 +273,21 @@ What changed in each release of Kagi, for the people who use it.
 - **Comparing schemas.** The Compare tab's toolbar reads Source → Target, and the target is one picker of every open connection's schemas.
 - **Safe mode covers files too.** Uploads, new folders, imports and restores are refused on a read-only connection and asked about on one that asks.
 - **New defaults.** A fresh install starts dark (GitHub Dark Dimmed), with 13 px text, taller grid rows, step lines flowing in diagrams, and in the launcher rather than reconnecting the last session.
-- **Updates on the Mac.** Kagi says when a new version is out and opens its release page.
 
 ### Fixed
 - **⌘S in a query tab** saves the rows' pending edits before the file.
+
+### macOS
+- **A menu bar on the Mac.** File, Edit, View, Connection, Query, Navigate, Window and Help, each showing its shortcut and greyed out where it doesn't apply. Edit's Copy and Paste work in the editor, in text fields and in the grids.
+- **Updates on the Mac.** Kagi says when a new version is out and opens its release page.
+
+### Linux
 - **A Flatpak's update right after a release.** Kagi's Flatpak repository now has a new version before Kagi says it's out; and when Flatpak finds nothing newer, the message no longer blames the install.
 - **What package managers show about Kagi.** `apt show kagi` now has its homepage, its maintainer, its size and a description naming every database it opens; `pacman -Si kagi-bin` names its packager.
 
 ## 0.5.7
 
-### Added
+### New
 - **SQL snippets.** Type a snippet's trigger in a query tab, then Tab, and its SQL goes in with the cursor where you'd type next: `sel`, `cnt`, `join`, `cte`, `ins`, `upd`, `ups` (insert or update) and more, written the way each database spells them. They show in the completions as you type, and the palette's **Insert snippet** lists them all. **Save as a snippet** in the palette keeps your own from the selection; Settings lists them under **Snippets**, where you can delete them.
 
 ## 0.5.6
@@ -282,35 +297,37 @@ What changed in each release of Kagi, for the people who use it.
 
 ## 0.5.5
 
-### Fixed
+### Linux
 - **The snap's update notice says how it updates**: the Snap Store installs it by itself within a few hours, or at once with `sudo snap refresh kagi`.
 - **The snap's permissions are asked for where they matter.** The launcher's notice is gone: the connection form says it under the password while saved passwords are off, and on the SSH tab once a tunnel is on while SSH keys are, with the command to copy.
 
 ## 0.5.4
 
-### Fixed
-- **The snap says what it needs.** While its saved passwords or SSH keys are off, the snap's launcher says so and where to turn them on (Settings, Apps, Kagi, or `sudo snap connect kagi:password-manager-service` and `kagi:ssh-keys`, with a button that copies them), and saving a password or opening an SSH tunnel names them too, instead of failing without a word on why.
-
 ### Changed
 - **A fast, lightweight database client**: Kagi's line in every store, package and page.
 - **A license of its own.** Kagi is free to use, at home and at work, and closed source; its packages now say so and carry the license text (LICENSE.txt), where they used to name open-source licenses by mistake.
 
+### Linux
+- **The snap says what it needs.** While its saved passwords or SSH keys are off, the snap's launcher says so and where to turn them on (Settings, Apps, Kagi, or `sudo snap connect kagi:password-manager-service` and `kagi:ssh-keys`, with a button that copies them), and saving a password or opening an SSH tunnel names them too, instead of failing without a word on why.
+
 ## 0.5.3
 
 ### Fixed
-- **Windows on Linux have edges.** On GNOME (Ubuntu's desktop), where the app draws its own window frame, each window has a border and a shadow, so windows over each other no longer run together, and its edges and corners resize it.
 - **A fixed-size window stays its size.** Double-clicking the title bar of one without a maximize button (the launcher) no longer maximizes it.
 - **The launcher shows Update too**, when a new version is out, as the workspace window's title bar does.
+
+### Linux
+- **Windows on Linux have edges.** On GNOME (Ubuntu's desktop), where the app draws its own window frame, each window has a border and a shadow, so windows over each other no longer run together, and its edges and corners resize it.
 - **The snap packs.** 0.5.2's was refused for its licence field.
 
 ## 0.5.2
 
-### Fixed
+### Linux
 - **The snap builds.** 0.5.1's snap didn't, so this is the first on the Snap Store.
 
 ## 0.5.1
 
-### New
+### Linux
 - **On the Snap Store.** Kagi is a snap, so Ubuntu's App Center finds it and keeps it up to date: `sudo snap install kagi`. Saved passwords and SSH tunnels need two permissions connected once: `sudo snap connect kagi:password-manager-service` and `sudo snap connect kagi:ssh-keys`.
 - **Linux on ARM.** The .deb, AppImage, Flatpak and snap are built for 64-bit ARM too (ARM laptops and servers, Linux on Apple silicon), served by the APT and Flatpak repositories, and update themselves there too.
 - **A proper listing for the .deb.** Opened in a software centre, it shows Kagi's icon, publisher, licence and description.
@@ -318,7 +335,6 @@ What changed in each release of Kagi, for the people who use it.
 ## 0.5.0
 
 ### New
-- **One Keychain question.** On macOS every saved password is kept in one Keychain entry, read when Kagi starts, so the Keychain asks once rather than for each connection. Passwords saved before move into it as they are first read. Editing a connection shows its saved password masked, and the eye reveals it.
 - **Object storage.** Amazon S3, Cloudflare R2 and MinIO can be chosen in New connection. Give the endpoint, region, access key and secret key (kept in the keychain), and optionally one bucket. Each bucket is one item in the sidebar; double-click it to open its files, listed one folder at a time, folders first, as a file browser does: a folder or file icon by each name, sizes as `482.1 KB`, times in your time zone, a path bar over the rows (click a folder above to go back up), the tab named after the place shown (`sandbox/2026/`) and the page summed up below (`3 folders · 1 file · 7 B`). A click picks the whole row, Shift picks several. Double-click a folder to open it, or a file to preview it in the value panel (pictures drawn, PNG, JPEG, GIF, WebP, BMP, TIFF, ICO and SVG; text as text; up to 8 MiB), which then follows the file picked. PDFs, office documents, videos, sounds and bigger files open in a Quick Look window on macOS (Esc closes it), and in their own app elsewhere, as archives do; each is downloaded to a temporary folder first, cleared a day later when the next file opens. Esc closes the value panel and the row view, in any table or query tab. Filter by name within a folder, or by `path` starting with some text across the whole bucket.
 - **Delete objects and folders.** Mark rows with Delete rows, check them in Review, then Apply. A folder goes with everything in it, after Kagi asks (Settings › Warnings, "dropping"). S3 has no transactions: if a delete is refused, the ones before it stay done and the message says how many. A long delete can be stopped with Stop in the bar; what went before it stays deleted and the folder is read again.
 - **Download files and folders.** Select rows and press Download: one file asks for its name, anything else for a folder to put it in (a folder's subfolders come along; many files picked in one folder are found with one listing of it). A big folder starts at once, its files fetched a thousand at a time as it is listed; the dialog shows the bytes and files so far, of those found until the listing ends (its bar sweeps until then, and never runs back when a file goes again). Past 10,000 files or 10 GB found, it asks before fetching more (Settings › Warnings, "Big downloads"); stopping keeps what came. Two files that would land on one, or one that is there already, stop it before that file is written (the ones before stay). Cancel stops it at once, even when the network has stalled, and removes the file it was writing. A file whose connection drops, or that moves nothing for two minutes, is fetched again from its start (three tries in all), as is a page of the listing.
@@ -327,6 +343,9 @@ What changed in each release of Kagi, for the people who use it.
 - **A self-signed object store.** Object storage connections have a TLS tab: a CA file to trust (a MinIO with its own certificate), a client certificate, and whether the certificate is checked at all.
 - **Object storage through SSH.** An endpoint only a server can reach (a MinIO on a private network) connects through an SSH tunnel, as the other servers do; HTTPS is still checked against the endpoint's name.
 - **Faster folders.** Opening a folder lists it once for its rows and their count, not twice.
+
+### macOS
+- **One Keychain question.** On macOS every saved password is kept in one Keychain entry, read when Kagi starts, so the Keychain asks once rather than for each connection. Passwords saved before move into it as they are first read. Editing a connection shows its saved password masked, and the eye reveals it.
 
 ## 0.4.0
 
@@ -353,7 +372,6 @@ What changed in each release of Kagi, for the people who use it.
 
 ### New
 - **Review changes before applying.** The pending changes bar has a Review button that shows every row your edits touch, before and after (changed cells struck through, added and deleted rows marked), or the exact statements Apply will run. You can Apply right from there. Works in table tabs and in editable query results.
-- **Update from the title bar.** When a newer Kagi is out, an Update button appears in the title bar. It downloads the new version, then turns into Restart to update. Where a package manager installs Kagi, it opens the release page instead. Linux and Windows for now.
 - **Placeholder rows while loading.** Opening, reloading, paging and sorting a table, or running a query, now shows pulsing placeholder rows under the column headers instead of a spinner.
 
 ### Changed
@@ -364,21 +382,26 @@ What changed in each release of Kagi, for the people who use it.
 - **Double-click the empty space under the rows to start a new row.** A single click there no longer opens an editor, so clicking away from a cell doesn't add a row by accident.
 
 ### Fixed
-- **Double-clicking a title bar button no longer zooms the window** on macOS. Double-clicking empty space in the title bar still does.
 - **The sidebar keeps its width** when you hide and show it again.
 - **Cmd/Ctrl+B always shows the sidebar again.** Hiding it while the cursor was in it, or opening the window with no connection, left nothing with the keyboard's focus, so Cmd/Ctrl+B and other shortcuts did nothing until you clicked somewhere.
 - **Closing the filter bar while edits wait to be saved** used to hide the bar but keep its filter, so rows went missing with nothing showing why. It now stays open until you apply or discard the edits.
 - **Reopening the filter bar** starts empty instead of showing conditions that were no longer applied.
 
+### macOS
+- **Double-clicking a title bar button no longer zooms the window** on macOS. Double-clicking empty space in the title bar still does.
+
+### Windows and Linux
+- **Update from the title bar.** When a newer Kagi is out, an Update button appears in the title bar. It downloads the new version, then turns into Restart to update. Where a package manager installs Kagi, it opens the release page instead. Linux and Windows for now.
+
 ## 0.2.0
+
+### Breaking changes
+- **Enter saves a cell, Shift+Enter adds a new line**, like a spreadsheet. Cmd/Ctrl+Enter still saves. Prefer the old keys? Change them in Settings › Keymap.
 
 ### New
 - **Edit query results.** A query that reads one table, such as `SELECT id, name FROM users WHERE city = 'Paris'`, can now be edited right in its results: type, paste or fill cells, undo, then Apply or Discard. Applying saves everything in one transaction and runs the query again. Queries that can't be edited (joins, `GROUP BY`, `DISTINCT`, unions, expressions, or no primary key) say why in the bottom bar.
 - **Rebind the cell editor's keys.** "Save the cell being edited" and "New line in the cell being edited" are now in Settings › Keymap, and so is the query editor's "Run the statement at the cursor". The cell editor's hint always shows your keys.
 - **Connection colors on the sidebar.** A colored connection now marks its whole section in the sidebar (the connection, its databases, schemas and roles) with a stripe and a soft tint, instead of tinting the title bar.
-
-### Changed
-- **Enter saves a cell, Shift+Enter adds a new line**, like a spreadsheet. Cmd/Ctrl+Enter still saves. Prefer the old keys? Change them in Settings › Keymap.
 
 ### Fixed
 - **No more freezing on disconnect.** Closing a connection whose server had stopped answering (after the laptop slept, or the Wi-Fi or VPN changed) could freeze the app for half a minute or more, especially with PostgreSQL over TLS. Connections now close in the background.

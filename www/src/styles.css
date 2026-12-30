@@ -20,6 +20,7 @@
   --color-focus: #4c8dff;
   --color-added: #6fdc9a;
   --color-fixed: #ffb35c;
+  --color-breaking: #ff7b72;
 }
 
 @layer base {

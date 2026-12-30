@@ -72,7 +72,11 @@ impl Shell {
         let bar = TitleBar::new()
             .height(window_options::TITLE_BAR)
             .transparent()
-            .controls(window_options::title_bar_controls(alone))
+            .controls(if alone {
+                ui::WindowControls::Auto
+            } else {
+                window_options::title_bar_controls(false)
+            })
             .justify_between()
             .gap_2()
             .when(!alone, gpui::Styled::pl_2)

@@ -7,9 +7,10 @@ import { pageHead } from "@/lib/page-head"
 import { RELEASES_URL } from "@/lib/release"
 import { cn } from "@/lib/utils"
 
-/** What a kind of change is written in. */
+/** What a kind of change is written in; a platform's section keeps the text's own color. */
 const KIND_COLORS: Record<string, string> = {
-  Added: "text-added",
+  "Breaking changes": "text-breaking",
+  New: "text-added",
   Changed: "text-focus",
   Fixed: "text-fixed",
 }

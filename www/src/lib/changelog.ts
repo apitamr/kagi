@@ -1,7 +1,7 @@
 // CHANGELOG.md read into releases for the changelog page. It is written to
 // a few rules (CLAUDE.md): `## <version>` or `## Unreleased`, then
-// `### Added`, `### Changed` or `### Fixed`, each entry one `- ` line with
-// **bold**, `code` and [links](url) in it, and now and then a plain paragraph.
+// a `### ` section for a kind of change or a platform, each entry one `- ` line
+// with **bold**, `code` and [links](url) in it, and now and then a plain paragraph.
 
 /** One release's notes, newest first in the file. */
 export type Release = {

@@ -85,7 +85,7 @@ A new file goes into the topic folder it fits, never loose beside `lib.rs` or `m
 ## Finishing a change
 
 1. Run `make check`, then the `code-review` and `simplify` skills if you are Claude Code.
-2. Add what a user would notice to `CHANGELOG.md`, under `## Unreleased`, in `### Added`, `### Changed` or `### Fixed`. One line per entry, never wrapped: release pages keep line breaks, and the website parses the file.
+2. Add what a user would notice to `CHANGELOG.md`, under `## Unreleased`, in the first section that fits: `### Breaking changes` (something stops working until the user acts, or a default shortcut moved), then `### macOS`, `### Windows`, `### Linux` or `### Windows and Linux` for what only they have, else `### New`, `### Changed` or `### Fixed`. In the file: breaking, new, changed, fixed, then platforms. One line per entry, never wrapped: release pages keep line breaks, and the website parses the file.
 3. Take a finished item out of `ROADMAP.md`.
 4. If the change made a line in these docs untrue, fix it. Add a rule here only if future code must follow it and the code can't show it.
 
