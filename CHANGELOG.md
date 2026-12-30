@@ -10,6 +10,7 @@ What changed in each release of Kagi, for the people who use it.
 ### Changed
 - **Kagi runs on GPUI 0.3**, the newest release of the toolkit that draws its windows. Scrolling a table and typing in the editor take about half the work they did.
 - **Release notes open in Kagi**, from Settings › About and the Help menu, instead of in your browser.
+- **Connections sit one step in from their group** in the sidebar, so a group no longer looks like one of its connections.
 
 ### Fixed
 - **Kagi says when it couldn't read your settings, snippets, connections or backup schedules.** The message at start never showed.

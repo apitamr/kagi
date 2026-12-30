@@ -71,7 +71,6 @@ impl Forest {
 
     fn push(&mut self, mut item: TreeItem, parent: Option<usize>, depth: usize) -> usize {
         let children = std::mem::take(&mut item.children);
-        let under = if item.heading { depth } else { depth + 1 };
         let ix = self.nodes.len();
         self.by_id.insert(item.id.clone(), ix);
         self.nodes.push(Node {
@@ -81,7 +80,7 @@ impl Forest {
             depth,
         });
         for child in children {
-            let child_ix = self.push(child, Some(ix), under);
+            let child_ix = self.push(child, Some(ix), depth + 1);
             self.nodes[ix].children.push(child_ix);
         }
         ix

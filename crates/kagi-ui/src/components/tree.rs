@@ -167,7 +167,7 @@ impl TreeItem {
         self
     }
 
-    /// A heading over its children, which sit at its own depth.
+    /// A heading over its children: a small, muted label that stays quiet when picked.
     #[must_use]
     pub fn heading(mut self) -> Self {
         self.heading = true;
