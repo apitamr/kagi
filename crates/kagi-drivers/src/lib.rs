@@ -91,6 +91,10 @@ fn rustls_ready() {
     static READY: std::sync::Once = std::sync::Once::new();
     READY.call_once(|| {
         // Another one installed first is as good: ignored.
+        #[expect(
+            deprecated,
+            reason = "ring has no post-quantum key exchange; every client here is on it"
+        )]
         let _ = rustls::crypto::ring::default_provider().install_default();
     });
 }

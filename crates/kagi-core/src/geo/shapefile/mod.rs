@@ -61,7 +61,11 @@ impl ShapefileFiles {
     pub fn from_zip(bytes: &[u8]) -> Result<Self, String> {
         let mut archive = zip::ZipArchive::new(std::io::Cursor::new(bytes))
             .map_err(|e| format!("this isn't a zip file ({e})."))?;
-        let names: Vec<String> = archive.file_names().map(str::to_owned).collect();
+        let names = archive
+            .file_names()
+            .map(|name| name.map(std::borrow::Cow::into_owned))
+            .collect::<Result<Vec<_>, _>>()
+            .map_err(|e| e.to_string())?;
         let shp = names
             .iter()
             .filter(|name| !name.starts_with("__MACOSX/"))
