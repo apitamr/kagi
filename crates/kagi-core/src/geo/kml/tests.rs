@@ -181,6 +181,25 @@ fn a_kmz_without_kml_and_files_that_arent_zips_are_errors() {
 }
 
 #[test]
+fn a_kmz_entry_named_in_an_old_encoding_is_found() {
+    let mut zip = zip::ZipWriter::new(std::io::Cursor::new(Vec::new()));
+    zip.start_file("caf@.kml", zip::write::SimpleFileOptions::default())
+        .unwrap();
+    std::io::Write::write_all(&mut zip, b"<kml/>").unwrap();
+    let mut bytes = zip.finish().unwrap().into_inner();
+    // The writer only takes UTF-8: make the name CP437's "café.kml" in both headers.
+    for at in 0..bytes.len() - 4 {
+        if bytes[at..].starts_with(b"caf@") {
+            bytes[at + 3] = 0x82;
+        }
+    }
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("old.kmz");
+    std::fs::write(&path, bytes).unwrap();
+    assert_eq!(read_kml(&path).unwrap(), "<kml/>");
+}
+
+#[test]
 fn extensions_mark_kml() {
     assert!(is_kml(Path::new("trip.KMZ")));
     assert!(is_kml(Path::new("trip.kml")));

@@ -22,6 +22,10 @@ pub(crate) fn config(options: &TlsOptions) -> Result<Option<Arc<ClientConfig>>> 
         return Ok(None);
     }
     crate::rustls_ready();
+    #[expect(
+        deprecated,
+        reason = "ring has no post-quantum key exchange; every client here is on it"
+    )]
     let provider = Arc::new(rustls::crypto::ring::default_provider());
     let mut roots = RootCertStore::empty();
     match &options.ca_file {

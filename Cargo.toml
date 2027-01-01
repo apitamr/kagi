@@ -10,7 +10,7 @@ publish = false
 
 [workspace.dependencies]
 # Reading Shapefiles shared as a .zip and writing Excel workbooks: deflate only.
-zip = { version = "6", default-features = false, features = ["deflate-flate2-zlib-rs"] }
+zip = { version = "9", default-features = false, features = ["deflate-flate2-zlib-rs"] }
 image = { version = "0.25", default-features = false, features = ["png", "jpeg", "webp"] }
 # Pinned to one release. Bump deliberately: GPUI has no stability guarantees
 # between them.

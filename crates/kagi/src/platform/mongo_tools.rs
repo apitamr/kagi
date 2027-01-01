@@ -308,7 +308,7 @@ fn unpack_into(build: &ToolBuild, archive: &Path, staging: &Path) -> Result<()> 
         let mut zip = zip::ZipArchive::new(file).map_err(|e| unreadable(&e))?;
         for index in 0..zip.len() {
             let mut entry = zip.by_index(index).map_err(|e| unreadable(&e))?;
-            let name = entry.name().to_owned();
+            let name = entry.name().map_err(|e| unreadable(&e))?.into_owned();
             take(&name, &mut entry)?;
         }
     }

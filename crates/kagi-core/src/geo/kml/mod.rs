@@ -32,8 +32,13 @@ pub fn read_kml(path: &Path) -> Result<String, String> {
     let bytes = if has_extension(path, "kmz") {
         let mut archive =
             zip::ZipArchive::new(file).map_err(|e| format!("this isn't a KMZ file ({e})."))?;
-        let entry = archive
+        let names = archive
             .file_names()
+            .map(|name| name.map(std::borrow::Cow::into_owned))
+            .collect::<Result<Vec<_>, _>>()
+            .map_err(|e| e.to_string())?;
+        let entry = names
+            .into_iter()
             .filter(|name| has_extension(name, "kml"))
             .min_by_key(|name| {
                 (
@@ -41,7 +46,6 @@ pub fn read_kml(path: &Path) -> Result<String, String> {
                     name.matches('/').count(),
                 )
             })
-            .map(str::to_owned)
             .ok_or("the KMZ file holds no KML file.")?;
         let file = archive.by_name(&entry).map_err(|e| e.to_string())?;
         read_capped(file, &entry)?
