@@ -111,7 +111,7 @@ const AFTER: Record<
       "From then on, Kagi updates itself.",
     ],
     commands: [
-      "brew install --cask apitamr/tap/kagi",
+      "brew install --cask apitamr/tap/kagi-db",
       `curl -fsSL ${SITE_URL}/install.sh | sh`,
     ],
   },
