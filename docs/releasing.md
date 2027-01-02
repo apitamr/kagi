@@ -27,7 +27,7 @@ The workflow reads these secrets. Without the Mac ones nothing is published; wit
 | Package | Built by | Updates |
 | --- | --- | --- |
 | macOS `.dmg` (Apple silicon) | `make bundle`, `make notarize`, `make dmg` | Kagi installs it |
-| Homebrew cask | [apitamr/homebrew-tap](https://github.com/apitamr/homebrew-tap), which takes over a release within a day | Kagi installs it |
+| Homebrew cask | [apitamr/homebrew-tap](https://github.com/apitamr/homebrew-tap), which takes over a release within about an hour | Kagi installs it |
 | Windows `.msi` | `make msi` | Kagi installs it |
 | Linux tarball, `.deb`, AppImage, Arch | `scripts/linux/package.sh` | APT and pacman repositories, or Kagi |
 | Flatpak | `scripts/linux/flatpak.sh` | The Flatpak repository, or Kagi |
