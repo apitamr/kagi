@@ -12,9 +12,9 @@
 # SNAPCRAFT_STORE_CREDENTIALS: `snapcraft export-login` of the Snap Store
 # account that owns the kagi snap; without it the snap is attached to the
 # release but not uploaded to the Store.
-# MAC_SIGNING_KEY: the certificate that signs the macOS app
-# (scripts/release_cert.sh makes it); without it the app is signed ad hoc, and
-# the keychain asks for its passwords again after the update.
+# MAC_DEVELOPER_ID, NOTARY_KEY, NOTARY_KEY_ID, NOTARY_ISSUER_ID: the Developer
+# ID that signs the macOS app, and the key that has Apple notarize it
+# (scripts/ci/mac_release.sh); nothing is published without them.
 # REPO_GPG_KEY: the private key that signs the package repositories
 # (scripts/linux/repo_key.sh makes it); without it they are not published.
 name: Release
@@ -204,22 +204,27 @@ jobs:
       - name: macOS app
         if: runner.os == 'macOS'
         run: make bundle
-      # Self-signed until there is a Developer ID (`make notarize`). A step of
-      # its own, so no dependency's build script sees the key.
-      - name: Sign the macOS app
+      # A step of its own, so no dependency's build script sees the keys. Long,
+      # as Apple answers in minutes, but not always.
+      - name: Sign, notarize and pack the macOS app
         if: runner.os == 'macOS'
-        timeout-minutes: 5
+        timeout-minutes: 60
         env:
-          MAC_SIGNING_KEY: ${{ secrets.MAC_SIGNING_KEY }}
+          MAC_DEVELOPER_ID: ${{ secrets.MAC_DEVELOPER_ID }}
+          NOTARY_KEY: ${{ secrets.NOTARY_KEY }}
+          NOTARY_KEY_ID: ${{ secrets.NOTARY_KEY_ID }}
+          NOTARY_ISSUER_ID: ${{ secrets.NOTARY_ISSUER_ID }}
+          PUBLISH: ${{ inputs.publish }}
         run: |
-          if [ -z "$MAC_SIGNING_KEY" ]; then
-            echo "::warning::No MAC_SIGNING_KEY: the app is signed ad hoc, so the keychain asks again after this update"
+          if [ -n "$MAC_DEVELOPER_ID" ]; then
+            scripts/ci/mac_release.sh
+          elif [ "$PUBLISH" = true ]; then
+            echo "::error::No MAC_DEVELOPER_ID: an app macOS can't verify isn't published"
+            exit 1
           else
-            scripts/sign_app.sh target/release/bundle/Kagi.app
+            echo "::warning::No MAC_DEVELOPER_ID: the app is signed ad hoc, for trying only"
+            make dmg
           fi
-      - name: macOS disk image
-        if: runner.os == 'macOS'
-        run: make dmg
       # The PKGBUILD names the x86-64 tarball: the ARM job's would clash
       # with it in the release.
       - name: No ARM PKGBUILD

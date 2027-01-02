@@ -107,8 +107,8 @@ const AFTER: Record<
     label: ".dmg",
     steps: [
       "Open the disk image and drag Kagi onto Applications.",
-      "Open Kagi. Apple hasn't notarized it yet, so macOS says it can't verify it: choose Done, not Move to Trash.",
-      "Open System Settings › Privacy & Security, find Kagi under Security and choose Open Anyway. After that it opens like any other app.",
+      "Open Kagi, and choose Open when macOS asks about an app from the internet.",
+      "From then on, Kagi updates itself.",
     ],
     command: `curl -fsSL ${SITE_URL}/install.sh | sh`,
   },

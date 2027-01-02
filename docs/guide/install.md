@@ -1,6 +1,6 @@
 # Install
 
-Get the package for your system from the [latest release](https://github.com/apitamr/kagi/releases/latest) and get past the first start's warning.
+Get the package for your system from the [latest release](https://github.com/apitamr/kagi/releases/latest) and open it the first time.
 
 Kagi runs on Macs with Apple silicon, on Windows on x64, and on Linux on x86_64 and ARM64. The Arch package is for x86_64 only.
 
@@ -12,17 +12,14 @@ In Terminal:
 curl -fsSL https://kagidb.com/install.sh | sh
 ```
 
-It puts the latest Kagi into **Applications**, and macOS doesn't warn about it.
+It puts the latest Kagi into **Applications**.
 
 Or by hand:
 
 1. Open the `.dmg` and drag **Kagi** into **Applications**.
-2. Open Kagi. macOS says it can't verify it: click **Done**, not Move to Trash.
-3. In **System Settings › Privacy & Security**, under **Security**, click **Open Anyway** next to the message about Kagi, and confirm.
+2. Open Kagi, and click **Open** when macOS asks about an app from the internet.
 
-Instead of steps 2 and 3, you can run this in Terminal: `xattr -dr com.apple.quarantine /Applications/Kagi.app`
-
-After each update by hand you may need to allow it again. The first time you update from 0.15.0 or older, macOS also asks once more before Kagi reads your saved passwords: click **Always Allow**. (Right-click › Open no longer works for this on macOS 15 and later.)
+The first time you update from 0.17.1 or older, macOS asks once more before Kagi reads your saved passwords: click **Always Allow**.
 
 ## Windows
 

@@ -18,6 +18,7 @@ What changed in each release of Kagi, for the people who use it.
 - **Security fixes in what reads zip files and encrypts connections.** Kagi opens KMZ files and zipped Shapefiles with zip 9, and connects with rustls 0.23.49.
 
 ### macOS
+- **Kagi opens without a warning.** It is now signed with an Apple Developer ID and notarized, so macOS no longer says it can't verify it. After this update, macOS asks once more for your saved passwords: click Always Allow, and later updates keep it.
 - **Restarting into an update keeps Kagi's icon in the Dock.** On a Mac, the new version showed up as a second icon beside the one you had. The update that brings this fix still does it once.
 
 ### Windows and Linux

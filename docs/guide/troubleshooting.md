@@ -4,7 +4,9 @@ The problems people meet first, and the questions they ask.
 
 ## It won't open
 
-**macOS says it can't verify Kagi, or Windows protected your PC.** Kagi isn't signed by Apple or Microsoft yet: both certificates cost money every year, and [sponsors](https://github.com/sponsors/apitamr) help pay for them. [Install](install.md) shows how to open it on each.
+**macOS says it can't verify Kagi.** Apple hasn't checked 0.17.1 and older, only the versions after. Get the latest one, or click **Done**, then **Open Anyway** in **System Settings › Privacy & Security**.
+
+**Windows protected your PC.** Kagi isn't signed for Windows yet: the certificate costs money every year, and [sponsors](https://github.com/sponsors/apitamr) help pay for it. Click **More info**, then **Run anyway**.
 
 **The AppImage does nothing.** It needs FUSE 2: `sudo apt install libfuse2`, or `libfuse2t64` on Ubuntu 24.04 and later.
 

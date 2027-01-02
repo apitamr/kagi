@@ -4,8 +4,7 @@
 #   curl -fsSL https://kagidb.com/install.sh | sh
 #
 # It downloads the .dmg from GitHub, checks it and copies Kagi into
-# /Applications. It never uses sudo. Kagi isn't notarized by Apple yet;
-# macOS asks about that only for files a browser downloaded.
+# /Applications. It never uses sudo.
 set -eu
 
 fail() {
