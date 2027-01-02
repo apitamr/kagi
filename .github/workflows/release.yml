@@ -335,7 +335,7 @@ jobs:
   # every hour as well, but GitHub starts scheduled runs late or not at all.
   homebrew:
     name: homebrew
-    needs: [plan, release]
+    needs: release
     # Not held back by the repositories failing: only the release matters here.
     if: always() && needs.release.result == 'success'
     runs-on: ubuntu-24.04
@@ -355,17 +355,17 @@ jobs:
           repository: apitamr/homebrew-tap
           ref: main
           ssh-key: ${{ secrets.TAP_DEPLOY_KEY }}
-      # The push starts the tap's tests, which install the cask on a Mac.
+      # To the latest release, not this run's: an old run started again would
+      # take the cask back. The push starts the tap's tests, which install the
+      # cask on a Mac.
       - name: Update the cask
         if: steps.key.outputs.present == 'true'
-        env:
-          TAG: ${{ needs.plan.outputs.tag }}
         run: |
-          ./update-kagi-db.sh "${TAG#v}"
+          ./update-kagi-db.sh
           git diff --quiet && exit 0
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -qam "Update kagi-db to ${TAG#v}"
+          git commit -qam "Update kagi-db to $(sed -n 's/^  version "\(.*\)"/\1/p' Casks/kagi-db.rb)"
           git push origin HEAD:main
 
   # The package repositories on this repository's GitHub Pages
