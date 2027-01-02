@@ -50,9 +50,10 @@ They show made-up sample data.
 
 ## Install
 
-**macOS** (Apple silicon):
+**macOS** (Apple silicon), with Homebrew or without:
 
 ```sh
+brew install --cask apitamr/tap/kagi
 curl -fsSL https://kagidb.com/install.sh | sh
 ```
 

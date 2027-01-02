@@ -98,8 +98,8 @@ const AFTER: Record<
     note: string
     label: string
     steps: Array<string>
-    /** One command that does the download and the steps. */
-    command?: string
+    /** Commands that each do the download and the steps. */
+    commands?: Array<string>
   }
 > = {
   mac: {
@@ -110,7 +110,10 @@ const AFTER: Record<
       "Open Kagi, and choose Open when macOS asks about an app from the internet.",
       "From then on, Kagi updates itself.",
     ],
-    command: `curl -fsSL ${SITE_URL}/install.sh | sh`,
+    commands: [
+      "brew install --cask apitamr/tap/kagi",
+      `curl -fsSL ${SITE_URL}/install.sh | sh`,
+    ],
   },
   windows: {
     note: "For Windows on x64",
@@ -209,7 +212,7 @@ export function DownloadSection() {
 }
 
 function OneFile({ os, release }: { os: "mac" | "windows"; release: Release }) {
-  const { note, label, steps, command } = AFTER[os]
+  const { note, label, steps, commands } = AFTER[os]
   return (
     <>
       <FileButton release={release} kind={ONE_FILE[os]} label={label} />
@@ -221,12 +224,15 @@ function OneFile({ os, release }: { os: "mac" | "windows"; release: Release }) {
           </li>
         ))}
       </ol>
-      {command && (
-        <div className="my-7">
-          <p className="mb-3 text-mute">
-            Or skip these steps: run this in Terminal. It updates Kagi too.
+      {commands && (
+        <div className="my-7 grid gap-3">
+          <p className="text-mute">
+            Or skip these steps: run one of these in Terminal, with Homebrew or
+            without.
           </p>
-          <CommandLine command={command} />
+          {commands.map((command) => (
+            <CommandLine key={command} command={command} />
+          ))}
         </div>
       )}
     </>
