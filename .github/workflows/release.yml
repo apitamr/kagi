@@ -15,6 +15,8 @@
 # MAC_DEVELOPER_ID, NOTARY_KEY, NOTARY_KEY_ID, NOTARY_ISSUER_ID: the Developer
 # ID that signs the macOS app, and the key that has Apple notarize it
 # (scripts/ci/mac_release.sh); nothing is published without them.
+# TAP_DEPLOY_KEY: a deploy key that can push to apitamr/homebrew-tap; without it
+# the Homebrew cask waits for the tap's own hourly update.
 # REPO_GPG_KEY: the private key that signs the package repositories
 # (scripts/linux/repo_key.sh makes it); without it they are not published.
 name: Release
@@ -328,6 +330,43 @@ jobs:
           # An upload leaves the listing's icon, summary and description as they
           # were. Either snap has them; forced, over edits in the dashboard.
           snapcraft upload-metadata --force "$snap"
+
+  # The release's .dmg in the Homebrew tap's cask. The tap looks for a release
+  # every hour as well, but GitHub starts scheduled runs late or not at all.
+  homebrew:
+    name: homebrew
+    needs: release
+    # Not held back by the repositories failing: only the release matters here.
+    if: always() && needs.release.result == 'success'
+    runs-on: ubuntu-24.04
+    steps:
+      - id: key
+        env:
+          TAP_DEPLOY_KEY: ${{ secrets.TAP_DEPLOY_KEY }}
+        run: |
+          if [ -n "$TAP_DEPLOY_KEY" ]; then
+            echo "present=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::warning::TAP_DEPLOY_KEY is not set: the Homebrew cask waits for the tap's own update"
+          fi
+      - uses: actions/checkout@v7
+        if: steps.key.outputs.present == 'true'
+        with:
+          repository: apitamr/homebrew-tap
+          ref: main
+          ssh-key: ${{ secrets.TAP_DEPLOY_KEY }}
+      # To the latest release, not this run's: an old run started again would
+      # take the cask back. The push starts the tap's tests, which install the
+      # cask on a Mac.
+      - name: Update the cask
+        if: steps.key.outputs.present == 'true'
+        run: |
+          ./update-kagi-db.sh
+          git diff --quiet && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -qam "Update kagi-db to $(sed -n 's/^  version "\(.*\)"/\1/p' Casks/kagi-db.rb)"
+          git push origin HEAD:main
 
   # The package repositories on this repository's GitHub Pages
   # (https://apitamr.github.io/kagi): APT, pacman and Flatpak,

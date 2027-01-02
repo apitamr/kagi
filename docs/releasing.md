@@ -19,6 +19,7 @@ The workflow reads these secrets. Without the Mac ones nothing is published; wit
 | `NOTARY_KEY`, `NOTARY_KEY_ID`, `NOTARY_ISSUER_ID` | Having Apple notarize it: an App Store Connect team key with the Developer role |
 | `REPO_GPG_KEY` | Signing the APT, pacman and Flatpak repositories |
 | `SNAPCRAFT_STORE_CREDENTIALS` | Uploading the snap to the Snap Store |
+| `TAP_DEPLOY_KEY` | Updating the Homebrew cask: a deploy key with write access to apitamr/homebrew-tap, and to nothing else |
 
 `make downloads` shows how often each file was downloaded.
 
@@ -27,7 +28,7 @@ The workflow reads these secrets. Without the Mac ones nothing is published; wit
 | Package | Built by | Updates |
 | --- | --- | --- |
 | macOS `.dmg` (Apple silicon) | `make bundle`, `make notarize`, `make dmg` | Kagi installs it |
-| Homebrew cask | [apitamr/homebrew-tap](https://github.com/apitamr/homebrew-tap), which takes over a release within about an hour | Kagi installs it |
+| Homebrew cask | [apitamr/homebrew-tap](https://github.com/apitamr/homebrew-tap), which the release updates | Kagi installs it |
 | Windows `.msi` | `make msi` | Kagi installs it |
 | Linux tarball, `.deb`, AppImage, Arch | `scripts/linux/package.sh` | APT and pacman repositories, or Kagi |
 | Flatpak | `scripts/linux/flatpak.sh` | The Flatpak repository, or Kagi |
