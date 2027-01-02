@@ -965,6 +965,8 @@ fn scenes() -> Vec<(&'static str, Vec<Step>)> {
         ),
         // The query history, with a favourite and a failed run.
         ("history", vec![Shortcut("history")]),
+        // The title bar's menu of what is opened now and then.
+        ("title-more", vec![Click(1063., 18.), Wait(50)]),
         ("palette", vec![Key("secondary-p")]),
         ("palette-search", vec![Key("secondary-p"), Type("us")]),
         // The palette that opens or switches connections.

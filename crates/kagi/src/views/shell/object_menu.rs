@@ -24,7 +24,7 @@ fn on_workspace(
         })
 }
 
-fn on_shell(
+pub(super) fn on_shell(
     label: impl Into<SharedString>,
     icon: IconName,
     shell: &WeakEntity<Shell>,
