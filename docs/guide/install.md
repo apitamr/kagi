@@ -6,13 +6,19 @@ Kagi runs on Macs with Apple silicon, on Windows on x64, and on Linux on x86_64 
 
 ## macOS
 
-In Terminal:
+With [Homebrew](https://brew.sh):
+
+```sh
+brew install --cask apitamr/tap/kagi
+```
+
+Or without it, in Terminal:
 
 ```sh
 curl -fsSL https://kagidb.com/install.sh | sh
 ```
 
-It puts the latest Kagi into **Applications**.
+Either puts the latest Kagi into **Applications**, and from then on Kagi updates itself.
 
 Or by hand:
 
