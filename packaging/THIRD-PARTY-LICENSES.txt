@@ -867,7 +867,7 @@ Used by:
 Apache License 2.0
 ------------------------------------------------------------------------
 Used by:
-  pgp 0.21.0 (https://github.com/rpgp/rpgp)
+  pgp 0.23.1 (https://github.com/rpgp/rpgp)
 
 
                                  Apache License
@@ -1090,7 +1090,7 @@ Used by:
   as-raw-xcb-connection 1.0.1 (https://github.com/psychon/as-raw-xcb-connection)
   cmov 0.5.4 (https://github.com/RustCrypto/utils)
   crc32c 0.6.9 (https://github.com/zowens/crc32c)
-  ctutils 0.4.2 (https://github.com/RustCrypto/utils)
+  ctutils 0.4.9 (https://github.com/RustCrypto/utils)
   derive-where 1.7.0 (https://github.com/ModProg/derive-where)
   encoding_rs 0.8.42 (https://github.com/hsivonen/encoding_rs)
   kurbo 0.13.1 (https://github.com/linebender/kurbo)
@@ -1099,8 +1099,6 @@ Used by:
   polycool 0.4.0 (https://github.com/linebender/kurbo)
   raw-window-metal 1.1.0 (https://github.com/rust-windowing/raw-window-metal)
   secrecy 0.10.3 (https://github.com/iqlusioninc/crates/tree/main/secrecy)
-  serdect 0.2.0 (https://github.com/RustCrypto/formats/tree/master/serdect)
-  serdect 0.3.0 (https://github.com/RustCrypto/formats)
   siphasher 1.0.4 (https://github.com/jedisct1/rust-siphash)
   static_assertions 1.1.0 (https://github.com/nvzqz/static-assertions-rs)
   tinyvec 1.13.3 (https://github.com/Lokathor/tinyvec)
@@ -3734,6 +3732,7 @@ Apache License 2.0
 ------------------------------------------------------------------------
 Used by:
   codespan-reporting 0.13.1 (https://github.com/brendanzab/codespan)
+  crypto-primes 0.7.2 (https://github.com/entropyxyz/crypto-primes)
   self_cell 1.3.0 (https://github.com/Voultapher/self_cell)
   sys-locale 0.3.2 (https://github.com/1Password/sys-locale)
   unicode-linebreak 0.1.5 (https://github.com/axelf4/unicode-linebreak)
@@ -6073,7 +6072,7 @@ limitations under the License.
 Apache License 2.0
 ------------------------------------------------------------------------
 Used by:
-  buffer-redux 1.1.0 (https://github.com/dignifiedquire/buffer-redux)
+  buffer-redux 2.0.0 (https://github.com/dignifiedquire/buffer-redux)
 
                               Apache License
                         Version 2.0, January 2004
@@ -6282,7 +6281,7 @@ limitations under the License.
 Apache License 2.0
 ------------------------------------------------------------------------
 Used by:
-  des 0.8.1 (https://github.com/RustCrypto/block-ciphers)
+  des 0.9.0 (https://github.com/RustCrypto/block-ciphers)
 
                               Apache License
                         Version 2.0, January 2004
@@ -7329,10 +7328,11 @@ limitations under the License.
 Apache License 2.0
 ------------------------------------------------------------------------
 Used by:
-  dsa 0.6.3 (https://github.com/RustCrypto/signatures/tree/master/dsa)
-  ecdsa 0.16.9 (https://github.com/RustCrypto/signatures/tree/master/ecdsa)
-  ed25519 2.2.3 (https://github.com/RustCrypto/signatures/tree/master/ed25519)
-  rfc6979 0.4.0 (https://github.com/RustCrypto/signatures/tree/master/rfc6979)
+  dsa 0.7.0 (https://github.com/RustCrypto/signatures)
+  ecdsa 0.17.1 (https://github.com/RustCrypto/signatures)
+  ed25519 3.0.0 (https://github.com/RustCrypto/signatures)
+  ed448 0.5.0 (https://github.com/RustCrypto/signatures)
+  rfc6979 0.6.0 (https://github.com/RustCrypto/signatures)
 
                               Apache License
                         Version 2.0, January 2004
@@ -9429,8 +9429,8 @@ Used by:
   gif 0.14.2 (https://github.com/image-rs/image-gif)
   glow 0.18.0 (https://github.com/grovesNL/glow)
   mysql 28.0.3 (https://github.com/blackbeam/rust-mysql-simple)
-  pgp 0.21.0 (https://github.com/rpgp/rpgp)
-  rsa 0.9.10 (https://github.com/RustCrypto/RSA)
+  pgp 0.23.1 (https://github.com/rpgp/rpgp)
+  rsa 0.10.0 (https://github.com/RustCrypto/RSA)
   weezl 0.1.12 (https://github.com/image-rs/weezl)
 
                               Apache License
@@ -9699,7 +9699,7 @@ Used by:
   futures-timer 3.0.4 (https://github.com/async-rs/futures-timer)
   gethostname 1.1.0 (https://codeberg.org/swsnr/gethostname.rs.git)
   gimli 0.32.3 (https://github.com/gimli-rs/gimli)
-  group 0.13.0 (https://github.com/zkcrypto/group)
+  group 0.14.0 (https://github.com/zkcrypto/group)
   hash32 0.3.1 (https://github.com/japaric/hash32)
   hashbrown 0.14.5 (https://github.com/rust-lang/hashbrown)
   hashbrown 0.15.5 (https://github.com/rust-lang/hashbrown)
@@ -9722,7 +9722,6 @@ Used by:
   log 0.4.34 (https://github.com/rust-lang/log)
   mime 0.3.17 (https://github.com/hyperium/mime)
   mysql_common 0.37.3 (https://github.com/blackbeam/rust_mysql_common)
-  num-bigint-dig 0.8.6 (https://github.com/dignifiedquire/num-bigint)
   num-bigint-dig 0.9.1 (https://github.com/dignifiedquire/num-bigint)
   num-bigint 0.4.8 (https://github.com/rust-num/num-bigint)
   num-complex 0.4.6 (https://github.com/rust-num/num-complex)
@@ -9772,7 +9771,7 @@ Used by:
   rustix 1.1.5 (https://github.com/bytecodealliance/rustix)
   rustls-native-certs 0.8.4 (https://github.com/rustls/rustls-native-certs)
   rustls-pemfile 2.2.0 (https://github.com/rustls/pemfile)
-  rustls 0.23.45 (https://github.com/rustls/rustls)
+  rustls 0.23.49 (https://github.com/rustls/rustls)
   scoped-tls 1.0.1 (https://github.com/alexcrichton/scoped-tls)
   scopeguard 1.2.0 (https://github.com/bluss/scopeguard)
   security-framework-sys 2.17.0 (https://github.com/kornelski/rust-security-framework)
@@ -10023,7 +10022,7 @@ limitations under the License.
 Apache License 2.0
 ------------------------------------------------------------------------
 Used by:
-  ff 0.13.1 (https://github.com/zkcrypto/ff)
+  ff 0.14.0 (https://github.com/zkcrypto/ff)
 
                               Apache License
                         Version 2.0, January 2004
@@ -10662,7 +10661,7 @@ limitations under the License.
 Apache License 2.0
 ------------------------------------------------------------------------
 Used by:
-  aes-kw 0.2.1 (https://github.com/RustCrypto/key-wraps/tree/aes-kw)
+  aes-kw 0.3.1 (https://github.com/RustCrypto/key-wraps)
   hkdf 0.12.4 (https://github.com/RustCrypto/KDFs/)
   hkdf 0.13.0 (https://github.com/RustCrypto/KDFs/)
 
@@ -10872,77 +10871,80 @@ limitations under the License.
 Apache License 2.0
 ------------------------------------------------------------------------
 Used by:
-  aes-gcm 0.10.3 (https://github.com/RustCrypto/AEADs)
+  aes-gcm 0.11.1 (https://github.com/RustCrypto/AEADs)
   aes 0.8.4 (https://github.com/RustCrypto/block-ciphers)
   aes 0.9.4 (https://github.com/RustCrypto/block-ciphers)
-  argon2 0.5.3 (https://github.com/RustCrypto/password-hashes/tree/master/argon2)
-  base16ct 0.2.0 (https://github.com/RustCrypto/formats/tree/master/base16ct)
+  argon2 0.6.0 (https://github.com/RustCrypto/password-hashes)
+  base16ct 1.0.0 (https://github.com/RustCrypto/formats)
   base64ct 1.8.3 (https://github.com/RustCrypto/formats)
-  blake2 0.10.6 (https://github.com/RustCrypto/hashes)
+  blake2 0.11.0 (https://github.com/RustCrypto/hashes)
   block-buffer 0.10.4 (https://github.com/RustCrypto/utils)
   block-buffer 0.12.1 (https://github.com/RustCrypto/utils)
   block-padding 0.3.3 (https://github.com/RustCrypto/utils)
   block-padding 0.4.2 (https://github.com/RustCrypto/utils)
-  blowfish 0.9.1 (https://github.com/RustCrypto/block-ciphers)
-  camellia 0.1.0 (https://github.com/RustCrypto/block-ciphers)
-  cast5 0.11.1 (https://github.com/RustCrypto/block-ciphers)
+  blowfish 0.10.0 (https://github.com/RustCrypto/block-ciphers)
+  bp256 0.14.0 (https://github.com/RustCrypto/elliptic-curves)
+  bp384 0.14.0 (https://github.com/RustCrypto/elliptic-curves)
+  camellia 0.2.1 (https://github.com/RustCrypto/block-ciphers)
+  cast5 0.12.0 (https://github.com/RustCrypto/block-ciphers)
   cbc 0.1.2 (https://github.com/RustCrypto/block-modes)
   cbc 0.2.1 (https://github.com/RustCrypto/block-modes)
-  cfb-mode 0.8.2 (https://github.com/RustCrypto/block-modes)
+  cfb-mode 0.9.1 (https://github.com/RustCrypto/block-modes)
   chacha20 0.10.2 (https://github.com/RustCrypto/stream-ciphers)
   cipher 0.4.4 (https://github.com/RustCrypto/traits)
   cipher 0.5.3 (https://github.com/RustCrypto/traits)
-  cmac 0.7.2 (https://github.com/RustCrypto/MACs)
+  cmac 0.8.0 (https://github.com/RustCrypto/MACs)
   const-oid 0.10.2 (https://github.com/RustCrypto/formats)
-  const-oid 0.9.6 (https://github.com/RustCrypto/formats/tree/master/const-oid)
   cpubits 0.1.1 (https://github.com/RustCrypto/utils)
   cpufeatures 0.2.17 (https://github.com/RustCrypto/utils)
   cpufeatures 0.3.1 (https://github.com/RustCrypto/utils)
-  crypto-bigint 0.5.5 (https://github.com/RustCrypto/crypto-bigint)
+  crypto-bigint 0.7.12 (https://github.com/RustCrypto/crypto-bigint)
   crypto-common 0.1.7 (https://github.com/RustCrypto/traits)
   crypto-common 0.2.2 (https://github.com/RustCrypto/traits)
-  ctr 0.9.2 (https://github.com/RustCrypto/block-modes)
-  dbl 0.3.2 (https://github.com/RustCrypto/utils)
-  der 0.7.10 (https://github.com/RustCrypto/formats/tree/master/der)
+  ctr 0.10.1 (https://github.com/RustCrypto/block-modes)
+  dbl 0.5.0 (https://github.com/RustCrypto/utils)
+  der 0.8.3 (https://github.com/RustCrypto/formats)
   digest 0.10.7 (https://github.com/RustCrypto/traits)
   digest 0.11.3 (https://github.com/RustCrypto/traits)
-  eax 0.5.0 (https://github.com/RustCrypto/AEADs)
-  elliptic-curve 0.13.8 (https://github.com/RustCrypto/traits/tree/master/elliptic-curve)
-  ghash 0.5.1 (https://github.com/RustCrypto/universal-hashes)
+  eax 0.6.1 (https://github.com/RustCrypto/AEADs)
+  ed448-goldilocks 0.14.0-pre.15 (https://github.com/RustCrypto/elliptic-curves/tree/master/ed448-goldilocks)
+  elliptic-curve 0.14.3 (https://github.com/RustCrypto/traits)
+  ghash 0.6.0 (https://github.com/RustCrypto/universal-hashes)
+  hash2curve 0.14.0 (https://github.com/RustCrypto/elliptic-curves)
   hmac 0.12.1 (https://github.com/RustCrypto/MACs)
   hmac 0.13.0 (https://github.com/RustCrypto/MACs)
   hybrid-array 0.4.15 (https://github.com/RustCrypto/hybrid-array)
-  idea 0.5.1 (https://github.com/RustCrypto/block-ciphers)
+  idea 0.6.0 (https://github.com/RustCrypto/block-ciphers)
   inout 0.1.4 (https://github.com/RustCrypto/utils)
   inout 0.2.6 (https://github.com/RustCrypto/utils)
-  k256 0.13.4 (https://github.com/RustCrypto/elliptic-curves/tree/master/k256)
-  keccak 0.1.6 (https://github.com/RustCrypto/sponges/tree/master/keccak)
-  md-5 0.10.6 (https://github.com/RustCrypto/hashes)
+  k256 0.14.0 (https://github.com/RustCrypto/elliptic-curves)
+  keccak 0.2.2 (https://github.com/RustCrypto/sponges)
   md-5 0.11.0 (https://github.com/RustCrypto/hashes)
-  ocb3 0.1.0 (https://github.com/RustCrypto/AEADs)
-  opaque-debug 0.3.1 (https://github.com/RustCrypto/utils)
-  p256 0.13.2 (https://github.com/RustCrypto/elliptic-curves/tree/master/p256)
-  p384 0.13.1 (https://github.com/RustCrypto/elliptic-curves/tree/master/p384)
-  p521 0.13.3 (https://github.com/RustCrypto/elliptic-curves/tree/master/p521)
-  password-hash 0.5.0 (https://github.com/RustCrypto/traits/tree/master/password-hash)
+  ocb3 0.2.0 (https://github.com/RustCrypto/AEADs)
+  p256 0.14.0 (https://github.com/RustCrypto/elliptic-curves)
+  p384 0.14.0 (https://github.com/RustCrypto/elliptic-curves)
+  p521 0.14.1 (https://github.com/RustCrypto/elliptic-curves)
   pbkdf2 0.13.0 (https://github.com/RustCrypto/password-hashes)
-  pem-rfc7468 0.7.0 (https://github.com/RustCrypto/formats/tree/master/pem-rfc7468)
-  pkcs1 0.7.5 (https://github.com/RustCrypto/formats/tree/master/pkcs1)
-  pkcs8 0.10.2 (https://github.com/RustCrypto/formats/tree/master/pkcs8)
-  polyval 0.6.2 (https://github.com/RustCrypto/universal-hashes)
-  primeorder 0.13.6 (https://github.com/RustCrypto/elliptic-curves/tree/master/primeorder)
-  ripemd 0.1.3 (https://github.com/RustCrypto/hashes)
-  sec1 0.7.3 (https://github.com/RustCrypto/formats/tree/master/sec1)
-  sha1-checked 0.10.0 (https://github.com/RustCrypto/hashes)
+  pkcs8 0.11.0 (https://github.com/RustCrypto/formats)
+  polyval 0.7.3 (https://github.com/RustCrypto/universal-hashes)
+  primefield 0.14.0 (https://github.com/RustCrypto/elliptic-curves)
+  primeorder 0.14.0 (https://github.com/RustCrypto/elliptic-curves)
+  ripemd 0.2.0 (https://github.com/RustCrypto/hashes)
+  sec1 0.8.1 (https://github.com/RustCrypto/formats)
+  sha1-checked 0.11.0-rc.0 (https://github.com/RustCrypto/hashes)
   sha1 0.10.7 (https://github.com/RustCrypto/hashes)
   sha1 0.11.0 (https://github.com/RustCrypto/hashes)
   sha2 0.10.9 (https://github.com/RustCrypto/hashes)
   sha2 0.11.0 (https://github.com/RustCrypto/hashes)
-  sha3 0.10.9 (https://github.com/RustCrypto/hashes)
-  signature 2.2.0 (https://github.com/RustCrypto/traits/tree/master/signature)
-  spki 0.7.3 (https://github.com/RustCrypto/formats/tree/master/spki)
-  twofish 0.7.1 (https://github.com/RustCrypto/block-ciphers)
-  universal-hash 0.5.1 (https://github.com/RustCrypto/traits)
+  sha3 0.12.0 (https://github.com/RustCrypto/hashes)
+  shake 0.1.0 (https://github.com/RustCrypto/XOFs)
+  signature 3.0.0 (https://github.com/RustCrypto/traits)
+  spki 0.8.1 (https://github.com/RustCrypto/formats)
+  sponge-cursor 0.1.0 (https://github.com/RustCrypto/utils)
+  twofish 0.8.0 (https://github.com/RustCrypto/block-ciphers)
+  universal-hash 0.6.1 (https://github.com/RustCrypto/traits)
+  wnaf 0.14.1 (https://github.com/RustCrypto/elliptic-curves)
+  x448 0.14.0-pre.12 (https://github.com/RustCrypto/elliptic-curves/tree/master/x448)
 
                               Apache License
                         Version 2.0, January 2004
@@ -11151,7 +11153,7 @@ limitations under the License.
 Apache License 2.0
 ------------------------------------------------------------------------
 Used by:
-  aead 0.5.2 (https://github.com/RustCrypto/traits)
+  aead 0.6.1 (https://github.com/RustCrypto/traits)
 
                               Apache License
                         Version 2.0, January 2004
@@ -11362,7 +11364,6 @@ Apache License 2.0
 ------------------------------------------------------------------------
 Used by:
   rand_core 0.10.1 (https://github.com/rust-random/rand_core)
-  rand_core 0.6.4 (https://github.com/rust-random/rand)
   rand_core 0.9.5 (https://github.com/rust-random/rand)
 
                               Apache License
@@ -11561,7 +11562,6 @@ Used by:
   getrandom 0.2.17 (https://github.com/rust-random/getrandom)
   getrandom 0.3.4 (https://github.com/rust-random/getrandom)
   getrandom 0.4.3 (https://github.com/rust-random/getrandom)
-  rand_chacha 0.3.1 (https://github.com/rust-random/rand)
 
                               Apache License
                         Version 2.0, January 2004
@@ -14566,7 +14566,7 @@ Used by:
   aws-lc-sys 0.45.0 (https://github.com/aws/aws-lc-rs)
   bon-macros 3.10.3 (https://github.com/elastio/bon)
   bon 3.10.3 (https://github.com/elastio/bon)
-  crc24 0.1.6 (https://github.com/sellibitze/crc24-rs.git)
+  constant_time_eq 0.6.2 (https://codeberg.org/cesarb/constant_time_eq)
   derive_utils 0.16.0 (https://github.com/taiki-e/derive_utils)
   dirs-sys 0.5.0 (https://github.com/dirs-dev/dirs-sys-rs)
   dirs 6.0.0 (https://github.com/soc/dirs-rs)
@@ -14632,7 +14632,6 @@ Used by:
   profiling 1.0.18 (https://github.com/aclysma/profiling)
   quote 1.0.47 (https://github.com/dtolnay/quote)
   rand 0.10.3 (https://github.com/rust-random/rand)
-  rand 0.8.8 (https://github.com/rust-random/rand)
   rand 0.9.5 (https://github.com/rust-random/rand)
   rand_chacha 0.9.0 (https://github.com/rust-random/rand)
   range-alloc 0.1.5 (https://github.com/gfx-rs/range-alloc)
@@ -14658,7 +14657,7 @@ Used by:
   sqlformat 0.5.0 (https://github.com/shssoichiro/sqlformat-rs)
   svg_fmt 0.4.5 (https://github.com/nical/rust_debug)
   syn 2.0.119 (https://github.com/dtolnay/syn)
-  syn 3.0.6 (https://github.com/dtolnay/syn)
+  syn 3.0.15 (https://github.com/dtolnay/syn)
   tagptr 0.2.0 (https://github.com/oliver-giersch/tagptr.git)
   tauri-winrt-notification 0.8.1 (https://github.com/tauri-apps/winrt-notification)
   thiserror-impl 1.0.69 (https://github.com/dtolnay/thiserror)
@@ -14669,6 +14668,7 @@ Used by:
   time-core 0.1.9 (https://github.com/time-rs/time)
   time-macros 0.2.32 (https://github.com/time-rs/time)
   time 0.3.55 (https://github.com/time-rs/time)
+  typed-path 0.13.0 (https://github.com/chipsenkbeil/typed-path)
   unicode-ident 1.0.26 (https://github.com/dtolnay/unicode-ident)
   usvg 0.46.0 (https://github.com/linebender/resvg)
   usvg 0.49.0 (https://github.com/linebender/resvg)
@@ -15710,7 +15710,47 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 BSD 3-Clause "New" or "Revised" License
 ------------------------------------------------------------------------
 Used by:
-  ed25519-dalek 2.2.0 (https://github.com/dalek-cryptography/curve25519-dalek/tree/main/ed25519-dalek)
+  curve25519-dalek 5.1.1 (https://github.com/dalek-cryptography/curve25519-dalek/tree/main/curve25519-dalek)
+
+Copyright (c) 2016-2021 isis agora lovecruft. All rights reserved.
+Copyright (c) 2016-2021 Henry de Valence. All rights reserved.
+Copyright (c) 2022-2026 Tony Arcieri. All rights reserved.
+Copyright (c) 2022-2026 Michael Rosenberg. All rights reserved.
+Copyright (c) 2025-2026 The Beneficial AI Foundation. All rights reserved.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are
+met:
+
+1. Redistributions of source code must retain the above copyright
+notice, this list of conditions and the following disclaimer.
+
+2. Redistributions in binary form must reproduce the above copyright
+notice, this list of conditions and the following disclaimer in the
+documentation and/or other materials provided with the distribution.
+
+3. Neither the name of the copyright holder nor the names of its
+contributors may be used to endorse or promote products derived from
+this software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS
+IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED
+TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A
+PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT
+HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED
+TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR
+PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF
+LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING
+NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
+SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+
+------------------------------------------------------------------------
+BSD 3-Clause "New" or "Revised" License
+------------------------------------------------------------------------
+Used by:
+  ed25519-dalek 3.0.0 (https://github.com/dalek-cryptography/curve25519-dalek/tree/main/ed25519-dalek)
 
 Copyright (c) 2017-2019 isis agora lovecruft. All rights reserved.
 
@@ -15746,7 +15786,7 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 BSD 3-Clause "New" or "Revised" License
 ------------------------------------------------------------------------
 Used by:
-  x25519-dalek 2.0.1 (https://github.com/dalek-cryptography/curve25519-dalek/tree/main/x25519-dalek)
+  x25519-dalek 3.0.0 (https://github.com/dalek-cryptography/curve25519-dalek/tree/main/x25519-dalek)
 
 Copyright (c) 2017-2021 isis agora lovecruft. All rights reserved.
 Copyright (c) 2019-2021 DebugSteven. All rights reserved.
@@ -15859,8 +15899,6 @@ BSD 3-Clause "New" or "Revised" License
 ------------------------------------------------------------------------
 Used by:
   aws-lc-sys 0.45.0 (https://github.com/aws/aws-lc-rs)
-  curve25519-dalek 4.1.3 (https://github.com/dalek-cryptography/curve25519-dalek/tree/main/curve25519-dalek)
-  cx448 0.1.1 (https://github.com/dignifiedquire/cx448)
   exr 1.74.2 (https://github.com/johannesvollmer/exrs)
   sha1_smol 1.0.1 (https://github.com/mitsuhiko/sha1-smol)
 
@@ -18410,7 +18448,7 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
 MIT License
 ------------------------------------------------------------------------
 Used by:
-  libduckdb-sys 1.10506.0 (https://github.com/duckdb/duckdb-rs)
+  libduckdb-sys 1.10506.1 (https://github.com/duckdb/duckdb-rs)
 
 Copyright 2021-2026 Stichting DuckDB Foundation
 
@@ -19331,6 +19369,36 @@ SOFTWARE.
 MIT License
 ------------------------------------------------------------------------
 Used by:
+  bitfields-impl 3.3.0 (https://github.com/gregorygaines/bitfields-rs)
+  bitfields 3.3.0 (https://github.com/gregorygaines/bitfields-rs)
+
+MIT License
+
+Copyright (c) 2024 Gregory Gaines
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+
+------------------------------------------------------------------------
+MIT License
+------------------------------------------------------------------------
+Used by:
   core_maths 0.1.1 (https://github.com/robertbastian/core_maths)
 
 MIT License
@@ -19387,10 +19455,8 @@ SOFTWARE.
 MIT License
 ------------------------------------------------------------------------
 Used by:
-  bitfields-impl 1.0.3 (https://github.com/gregorygaines/bitfields-rs)
-  bitfields 1.0.3 (https://github.com/gregorygaines/bitfields-rs)
   block2 0.6.2 (https://github.com/madsmtm/objc2)
-  duckdb 1.10506.0 (https://github.com/duckdb/duckdb-rs)
+  duckdb 1.10506.1 (https://github.com/duckdb/duckdb-rs)
   harfrust 0.5.2 (https://github.com/harfbuzz/harfrust)
   libm 0.2.16 (https://github.com/rust-lang/compiler-builtins)
   objc-sys 0.3.5 (https://github.com/madsmtm/objc2)
@@ -19468,6 +19534,35 @@ Used by:
 MIT License
 
 Copyright (c) [2021] [Marvin Countryman]
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+
+------------------------------------------------------------------------
+MIT License
+------------------------------------------------------------------------
+Used by:
+  getset 0.1.8 (https://github.com/jbaublitz/getset)
+
+MIT License
+
+Copyright (c) [year] [fullname]
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -19700,6 +19795,7 @@ MIT License
 ------------------------------------------------------------------------
 Used by:
   tracing-core 0.1.36 (https://github.com/tokio-rs/tracing)
+  zip 9.10.1 (https://github.com/zip-rs/zip2)
 
 The MIT License (MIT)
 
@@ -19723,37 +19819,6 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
-
-------------------------------------------------------------------------
-MIT License
-------------------------------------------------------------------------
-Used by:
-  zip 6.0.0 (https://github.com/zip-rs/zip2.git)
-
-The MIT License (MIT)
-
-Copyright (c) 2014 Mathijs van de Nes
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
-
-Some files in the "tests/data" subdirectory of this repository are under other
-licences; see files named LICENSE.*.txt for details.
 
 ------------------------------------------------------------------------
 MIT License
@@ -19834,6 +19899,35 @@ Used by:
 The MIT License (MIT)
 
 Copyright (c) 2015 Andrew Gallant
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+
+
+------------------------------------------------------------------------
+MIT License
+------------------------------------------------------------------------
+Used by:
+  nix 0.32.0 (https://github.com/nix-rust/nix)
+
+The MIT License (MIT)
+
+Copyright (c) 2015 Carl Lerche + nix-rust Authors
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal

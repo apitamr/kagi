@@ -119,7 +119,7 @@ sqlformat = "0.5"
 # Checks a downloaded update against the checksum GitHub reports.
 sha2 = "0.10"
 # Checking the PGP signature MongoDB gives its tools' Linux and Windows archives.
-pgp = { version = "0.21", default-features = false }
+pgp = { version = "0.23", default-features = false }
 # Unpacking MongoDB's database tools for Linux, a gzipped tarball.
 tar = { version = "0.4", default-features = false }
 flate2 = { version = "1", default-features = false, features = ["zlib-rs"] }
