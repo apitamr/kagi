@@ -2,7 +2,7 @@
 
 What changed in each release of Kagi, for the people who use it.
 
-## Unreleased
+## 0.18.1
 
 ### Changed
 - **The title bar is calmer.** Its buttons are plain icons, and the query history, the diagram, opening a `.sql` file and splitting the view are in its **…** menu. The shortcuts are the same.

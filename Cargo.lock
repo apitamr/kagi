@@ -4540,7 +4540,7 @@ dependencies = [
 
 [[package]]
 name = "kagi"
-version = "0.18.0"
+version = "0.18.1"
 dependencies = [
  "anyhow",
  "ashpd 0.13.13",
@@ -4571,7 +4571,7 @@ dependencies = [
 
 [[package]]
 name = "kagi-core"
-version = "0.18.0"
+version = "0.18.1"
 dependencies = [
  "flate2",
  "pgp",
@@ -4592,7 +4592,7 @@ dependencies = [
 
 [[package]]
 name = "kagi-drivers"
-version = "0.18.0"
+version = "0.18.1"
 dependencies = [
  "anyhow",
  "apache-avro",
@@ -4637,7 +4637,7 @@ dependencies = [
 
 [[package]]
 name = "kagi-ui"
-version = "0.18.0"
+version = "0.18.1"
 dependencies = [
  "anyhow",
  "base64 0.22.1",

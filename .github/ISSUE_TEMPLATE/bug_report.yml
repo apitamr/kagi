@@ -10,7 +10,7 @@ body:
     attributes:
       label: Kagi version
       description: Settings › About, or the release you downloaded.
-      placeholder: "0.18.0"
+      placeholder: "0.18.1"
     validations:
       required: true
   - type: dropdown
