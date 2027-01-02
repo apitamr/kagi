@@ -2,7 +2,7 @@
 
 What changed in each release of Kagi, for the people who use it.
 
-## Unreleased
+## 0.18.0
 
 ### New
 - **What's new, after an update.** The first time a new version opens, Kagi says so and shows the notes of every version since the one you had, also offline. Turn it off in Settings › About.
