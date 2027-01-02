@@ -5,7 +5,7 @@ What changed in each release of Kagi, for the people who use it.
 ## Unreleased
 
 ### macOS
-- **Kagi is in Homebrew.** `brew install --cask apitamr/tap/kagi` installs it, and Kagi still updates itself.
+- **Kagi is in Homebrew.** `brew install --cask apitamr/tap/kagi-db` installs it, and Kagi still updates itself.
 
 ## 0.18.0
 

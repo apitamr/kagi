@@ -53,7 +53,7 @@ They show made-up sample data.
 **macOS** (Apple silicon), with Homebrew or without:
 
 ```sh
-brew install --cask apitamr/tap/kagi
+brew install --cask apitamr/tap/kagi-db
 curl -fsSL https://kagidb.com/install.sh | sh
 ```
 

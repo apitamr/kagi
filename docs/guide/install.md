@@ -9,7 +9,7 @@ Kagi runs on Macs with Apple silicon, on Windows on x64, and on Linux on x86_64 
 With [Homebrew](https://brew.sh):
 
 ```sh
-brew install --cask apitamr/tap/kagi
+brew install --cask apitamr/tap/kagi-db
 ```
 
 Or without it, in Terminal:
