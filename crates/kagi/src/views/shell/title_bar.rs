@@ -1,4 +1,4 @@
-//! The workspace window's title bar: the front connection with its safe mode on the left; on the right the main actions, Commit, Rollback, Update, Reload, Find and Settings.
+//! The workspace window's title bar: the front connection with its safe mode on the left; on the right Commit, Rollback, Update, Reload, the assistant, the "…" menu, then New query, Find and Settings.
 
 use crate::state::keymap;
 use gpui::{ClickEvent, Context, FontWeight, IntoElement, Pixels, Window, div, prelude::*, px};
@@ -7,6 +7,7 @@ use ui::{Badge, BadgeVariant, DropdownMenu, MenuItem, prelude::*};
 
 use super::{
     Shell, ShellEvent,
+    object_menu::on_shell,
     tabs::{front_button, title_button},
 };
 use crate::{
@@ -67,8 +68,6 @@ impl Shell {
         let c = cx.theme().colors;
         let inset = self.slide_inset(window);
         let alone = self.sidebar_hidden() && inset.is_none();
-        // Narrower, the actions keep to their icons and leave the name its room.
-        let labelled = window.viewport_size().width > LABELS_FROM * ui::theme::ui_scale();
         let bar = TitleBar::new()
             .height(window_options::TITLE_BAR)
             .transparent()
@@ -103,7 +102,7 @@ impl Shell {
                     .gap_1()
                     .child(self.render_actions(cx))
                     .child(div().h_4().mx_1().child(Separator::vertical()))
-                    .child(self.render_title_end(labelled, cx)),
+                    .child(self.render_title_end(cx)),
             );
         div()
             .id("main-title")
@@ -151,13 +150,10 @@ impl Shell {
             )
     }
 
-    /// What acts on the front session, as icons: its transaction, its view, then what it opens.
+    /// What acts on the front session, as icons: its transaction, Reload and the assistant, then a menu of the rest.
     fn render_actions(&self, cx: &mut Context<Self>) -> impl IntoElement + use<> {
         let front = self.active_workspace().map(|workspace| workspace.read(cx));
-        let open = front.is_some();
         let queries = front.is_some_and(Workspace::takes_queries);
-        let can_split = front.is_some_and(Workspace::can_split);
-        let split_label = front.map_or("Split", Workspace::split_label);
         let in_transaction = front.is_some_and(Workspace::transaction_open);
         div()
             .id("title-actions")
@@ -193,50 +189,7 @@ impl Shell {
                 .child(div().h_4().mx_1().child(Separator::vertical()))
             })
             .children(updater::title_button(cx))
-            .when(can_split, |end| {
-                end.child(front_button(
-                    "split-view",
-                    IconName::Columns2,
-                    split_label,
-                    "split-view",
-                    Workspace::toggle_split,
-                    cx,
-                ))
-            })
             .child(self.reload_button(cx))
-            .child(
-                front_button(
-                    "title-open-file",
-                    IconName::FolderOpen,
-                    "Open a .sql file in a query tab",
-                    "open-file",
-                    Workspace::open_file,
-                    cx,
-                )
-                .disabled(!queries),
-            )
-            .child(
-                front_button(
-                    "title-history",
-                    IconName::Clock,
-                    "Query history",
-                    "history",
-                    Workspace::open_history,
-                    cx,
-                )
-                .disabled(!queries),
-            )
-            .child(
-                front_button(
-                    "title-diagram",
-                    IconName::Network,
-                    "Diagram of the schema",
-                    "diagram",
-                    Workspace::open_diagram,
-                    cx,
-                )
-                .disabled(!open),
-            )
             .child(
                 title_button(
                     "title-assistant",
@@ -248,6 +201,66 @@ impl Shell {
                 .disabled(!queries)
                 .on_click(cx.listener(|this, _, window, cx| this.toggle_assistant(window, cx))),
             )
+            .child(self.more_menu(cx))
+    }
+
+    /// What the front session opens now and then, by name, so the bar keeps to what is pressed all day.
+    fn more_menu(&self, cx: &mut Context<Self>) -> impl IntoElement + use<> {
+        let front = self.active_workspace().map(|workspace| workspace.read(cx));
+        let open = front.is_some();
+        let queries = front.is_some_and(Workspace::takes_queries);
+        let can_split = front.is_some_and(Workspace::can_split);
+        let split_label = front.map_or("Split the view", Workspace::split_label);
+        let shell = cx.weak_entity();
+        let item =
+            |label: &'static str,
+             icon: IconName,
+             shortcut: &str,
+             enabled: bool,
+             action: fn(&mut Workspace, &mut Window, &mut Context<Workspace>)| {
+                on_shell(label, icon, &shell, move |this, window, cx| {
+                    this.on_front(action, window, cx);
+                })
+                .shortcut(keymap::hint(shortcut, cx).unwrap_or_default())
+                .disabled(!enabled)
+            };
+        let trigger = Button::new("title-more")
+            .icon(IconName::Ellipsis)
+            .ghost()
+            .xsmall()
+            .tooltip("More: history, diagram, open a file, split")
+            .disabled(!open);
+        let menu = DropdownMenu::new("title-more-menu", trigger)
+            .align(PopupAlign::End)
+            .item(item(
+                "History",
+                IconName::Clock,
+                "history",
+                queries,
+                Workspace::open_history,
+            ))
+            .item(item(
+                "Diagram",
+                IconName::Network,
+                "diagram",
+                open,
+                Workspace::open_diagram,
+            ))
+            .item(item(
+                "Open file\u{2026}",
+                IconName::FolderOpen,
+                "open-file",
+                queries,
+                Workspace::open_file,
+            ))
+            .item(item(
+                split_label,
+                IconName::Columns2,
+                "split-view",
+                can_split,
+                Workspace::toggle_split,
+            ));
+        div().debug_selector(|| "title-more".into()).child(menu)
     }
 
     fn reload_button(&self, cx: &mut Context<Self>) -> Button {
@@ -284,21 +297,11 @@ impl Shell {
             }))
     }
 
-    /// The bar's two main actions, named where there is room, then Settings.
-    fn render_title_end(&self, labelled: bool, cx: &mut Context<Self>) -> impl IntoElement + use<> {
+    /// The bar's two main actions, then Settings: icons as the rest, so nothing on the bar is boxed.
+    fn render_title_end(&self, cx: &mut Context<Self>) -> impl IntoElement + use<> {
         let queries = self
             .active_workspace()
             .is_some_and(|workspace| workspace.read(cx).takes_queries());
-        let query = front_button(
-            "title-new-query",
-            IconName::Code,
-            "New query tab",
-            "new-query",
-            Workspace::new_query_tab,
-            cx,
-        )
-        .keys(keymap::hint("new-query", cx).unwrap_or_default())
-        .disabled(!queries);
         div()
             .id("title-end")
             .debug_selector(|| "title-end".into())
@@ -307,12 +310,27 @@ impl Shell {
             .flex_none()
             .items_center()
             .gap_1()
-            .child(if labelled {
-                query.label("Query").outline()
-            } else {
-                query
-            })
-            .child(find_button(labelled, cx))
+            .child(
+                front_button(
+                    "title-new-query",
+                    IconName::Plus,
+                    "New query tab",
+                    "new-query",
+                    Workspace::new_query_tab,
+                    cx,
+                )
+                .disabled(!queries),
+            )
+            .child(
+                title_button(
+                    "title-find",
+                    IconName::Search,
+                    "Find tables, tabs, connections and commands",
+                    "palette",
+                    cx,
+                )
+                .on_click(cx.listener(|this, _, window, cx| this.open_everything(window, cx))),
+            )
             .child(settings_button(cx))
     }
 
@@ -349,26 +367,7 @@ struct FrontTransaction {
     manual: bool,
 }
 
-fn find_button(labelled: bool, cx: &mut Context<Shell>) -> Button {
-    let keys = keymap::hint("palette", cx).unwrap_or_default();
-    Button::new("title-find")
-        .icon(IconName::Search)
-        .xsmall()
-        .map(|find| {
-            if labelled {
-                find.label("Find anything").outline()
-            } else {
-                find.ghost()
-            }
-        })
-        .keys(keys.clone())
-        .tooltip_keys("Tables, tabs, connections and commands", keys)
-        .on_click(cx.listener(|this, _, window, cx| this.open_everything(window, cx)))
-}
-
 const PILL_MAX_WIDTH: Pixels = px(360.);
-/// The window's width, at scale 1, from which the actions carry their names.
-const LABELS_FROM: Pixels = px(1000.);
 
 fn connection_pill(
     profile: Option<&ConnectionProfile>,

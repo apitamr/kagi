@@ -1514,6 +1514,23 @@ fn the_title_bar_s_safe_mode_menu_asks_for_another_mode(cx: &mut TestAppContext)
 }
 
 #[gpui::test]
+fn the_title_bar_s_more_menu_opens_the_history(cx: &mut TestAppContext) {
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("a.db");
+    let (shell, _, cx) = open(&path, &["shop"], cx);
+    connect(&shell, &path, "shop", cx);
+    cx.run_until_parked();
+    let at = cx.debug_bounds("title-more").expect("drawn").center();
+    cx.simulate_click(at, gpui::Modifiers::none());
+    cx.run_until_parked();
+    cx.simulate_keystrokes("down enter");
+    cx.run_until_parked();
+    let tab = shell.read_with(cx, Shell::active_tab);
+    let tab = tab.expect("a tab in front");
+    assert!(tab.ends_with("history"), "{tab}");
+}
+
+#[gpui::test]
 fn the_title_bar_offers_an_update_once_one_is_found(cx: &mut TestAppContext) {
     let dir = tempfile::tempdir().unwrap();
     let (_, _, cx) = open(&dir.path().join("a.db"), &["shop"], cx);
