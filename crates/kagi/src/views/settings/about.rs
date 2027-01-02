@@ -117,8 +117,8 @@ fn sponsor() -> FormGroup {
         )
         .label("Sponsor on GitHub")
         .description(
-            "Kagi is free. Sponsors pay for Apple's notarization and Windows code \
-             signing, so installing it stops warning.",
+            "Kagi is free. Sponsors pay for Apple's notarization, and for Windows code \
+             signing next, so installing it there stops warning too.",
         ),
     )
 }

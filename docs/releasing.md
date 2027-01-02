@@ -11,11 +11,12 @@ For maintainers. `.github/workflows/release.yml` builds every package and publis
 
 To try the packages without publishing, run the workflow by hand on any branch with publish off.
 
-The workflow reads three secrets. Without one, its part is skipped with a warning:
+The workflow reads these secrets. Without the Mac ones nothing is published; without another, its part is skipped with a warning:
 
 | Secret | For |
 | --- | --- |
-| `MAC_SIGNING_KEY` | Signing the macOS app with the same certificate every time |
+| `MAC_DEVELOPER_ID` | Signing the macOS app: the Developer ID's private key and certificate, as PEM |
+| `NOTARY_KEY`, `NOTARY_KEY_ID`, `NOTARY_ISSUER_ID` | Having Apple notarize it: an App Store Connect team key with the Developer role |
 | `REPO_GPG_KEY` | Signing the APT, pacman and Flatpak repositories |
 | `SNAPCRAFT_STORE_CREDENTIALS` | Uploading the snap to the Snap Store |
 
@@ -46,7 +47,13 @@ The `.dmg`'s window is laid out by `packaging/macos/dmg_settings.py` with dmgbui
 
 ## Signing
 
-- **macOS:** `make dev-cert`, once per Mac, makes a certificate for local builds, so the keychain remembers "Always Allow". Releases are signed with a self-signed one, made once by `scripts/release_cert.sh`, so the keychain takes each update for the same app. **Never replace it**: everyone would be asked for their passwords again. Gatekeeper still warns. With a Developer ID, pass `SIGN_IDENTITY="Developer ID Application: …"` and `NOTARY_PROFILE=<notarytool profile>`.
+- **macOS:** `make dev-cert`, once per Mac, makes a certificate for local builds, so the keychain remembers "Always Allow". Releases are signed with a Developer ID and notarized by `scripts/ci/mac_release.sh`, so Gatekeeper opens them. **Always sign with the same Apple team**: under another, everyone would be asked for their passwords again. To do it on a Mac, pass `SIGN_IDENTITY="Developer ID Application: …"` and `NOTARY_PROFILE=<notarytool profile>` to `make bundle notarize dmg`.
+- **Renewing the Developer ID** (this one ends on 1 February 2028; what it signed keeps opening): make a key and a request, have [Apple](https://developer.apple.com/account/resources/certificates/add) make a Developer ID Application certificate (G2 Sub-CA) from the request, set the secret, and keep both files in a password manager.
+
+  ```sh
+  openssl req -new -newkey rsa:2048 -nodes -keyout developer-id.key -out developer-id.csr -subj "/CN=Kagi Developer ID"
+  { cat developer-id.key; openssl x509 -inform DER -in developerID_application.cer; } | gh secret set MAC_DEVELOPER_ID
+  ```
 - **Linux repositories** are signed with one key, made once by `scripts/linux/repo_key.sh`. Its public half is `packaging/repo/kagi.asc`; the private half is the `REPO_GPG_KEY` secret. Without it, packages still build and the repositories aren't published.
 
 ## Linux repositories

@@ -24,7 +24,7 @@ uvx dmgbuild@1.6.7 -s "$look/dmg_settings.py" -D app="$app" -D here="$look" \
 if [ -n "${SIGN_IDENTITY:-}" ]; then
 	codesign --force --timestamp --sign "$SIGN_IDENTITY" "$dmg"
 	if [ -n "${NOTARY_PROFILE:-}" ]; then
-		xcrun notarytool submit "$dmg" --keychain-profile "$NOTARY_PROFILE" --wait
+		xcrun notarytool submit "$dmg" --keychain-profile "$NOTARY_PROFILE" ${NOTARY_KEYCHAIN:+--keychain "$NOTARY_KEYCHAIN"} --wait
 		xcrun stapler staple "$dmg"
 	fi
 fi
