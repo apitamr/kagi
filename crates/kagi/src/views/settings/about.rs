@@ -31,7 +31,8 @@ fn header(cx: &App) -> impl IntoElement {
                     div()
                         .text_size(cx.theme().metrics.font_size_sm)
                         .text_color(cx.theme().colors.muted_foreground)
-                        .child(concat!("Version ", env!("CARGO_PKG_VERSION"))),
+                        .child(concat!("Version ", env!("CARGO_PKG_VERSION")))
+                        .child(div().child("Not affiliated with Kagi Search.")),
                 )
                 .child(
                     div()
