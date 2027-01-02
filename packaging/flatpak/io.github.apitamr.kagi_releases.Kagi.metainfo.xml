@@ -25,6 +25,7 @@
       <li>Import and export CSV and JSON, dump and restore databases</li>
       <li>Connect through SSH tunnels and TLS, with passwords kept in the system keyring</li>
     </ul>
+    <p>Kagi is Japanese for key. Not affiliated with Kagi Search.</p>
   </description>
   <launchable type="desktop-id">io.github.apitamr.kagi_releases.Kagi.desktop</launchable>
   <provides>
